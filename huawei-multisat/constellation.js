@@ -18,7 +18,7 @@ function constellationLesson() {
  });
  const mark=(id,s)=>$(id).innerHTML=s;
  const skyColors={sun:'#ffc269',blue:'#68c4ff',earth:'#52efd0'};
- for (let id of ['starId','starCalc','starLength']){
+ for (let id of ['starId','starInverse','starCalc','starLength']){
    mark(id,range(7).map(j=>'<button data-star="'+j+'" aria-label="选择卫星 S'+j+'">S'+j+'</button>').join(''));
    $(id).onclick=e=>{if(e.target.dataset.star!=null)pick(+e.target.dataset.star)};
  }
@@ -132,12 +132,16 @@ function constellationLesson() {
   }
   if(globe){let [x,y]=coords[star];textAt([x+16,Math.max(11,y-8)],'S'+star,hilite,12)}
   if(!flat){
-   const origin=[31,h-32],d=21,off=project([0,0,0]);
+   const origin=[42,h-43],d=24,off=project([0,0,0]),axisLabels=[];
    for(let j=0;j<3;j++){
     const v=project([+(j===0),+(j===1),+(j===2)]),dx=(v[0]-off[0])/k,dy=(v[1]-off[1])/k,c=['#ffb785','#80dfce','#8cc3ff'][j];
-    drawPath([origin,[31+dx*d,h-32+dy*d]],c,1.5);
-    if(Math.hypot(dx,dy)>.18)textAt([31+dx*28,h-32+dy*28],'XYZ'[j],c,10)
+    const a=Math.atan2(dy,dx),len=Math.hypot(dx,dy);
+    const where=[0,.49,-.49,.98,-.98].map(t=>[origin[0]+33*cos(a+t),origin[1]+33*sin(a+t)]).find(([x,y])=>axisLabels.every(([s,t])=>Math.hypot(s-x,t-y)>14));
+    const end=[origin[0]+dx*d,origin[1]+dy*d];
+    drawPath([origin,end],c,1.65);
+    if(where){axisLabels.push(where);if(len<.4||Math.hypot(where[0]-end[0],where[1]-end[1])>17)drawPath([end,where],c,.7,'',[1.5,2]);textAt(where,'XYZ'[j],c,11)}
    }
+   disk(origin,2,'#d2e4f9');
   }
   let unit=globe?2000:scene&&!flat?250:500;
   drawPath([[w-15-unit*k,h-17],[w-15,h-17]],'#b2cde2',1.6);
@@ -221,8 +225,11 @@ function constellationLesson() {
   txt('angleFormula','α = 360° / Q = 360° / '+q+' = '+a+'°');
   txt('psiNow',angle+'°');txt('chordNow',fmt(L,1)+' km');txt('slantNow',fmt(D,1)+' km');
   all('button[data-star]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.star===star)));
-  mark('angleRows','<div class="angleRow"><span>上行</span><b>S2、S3</b><span>β = ±'+a/2+'°</span><span>γ = +'+a+'°</span></div><div class="angleRow"><span>中行</span><b>S1、S0、S4</b><span>β = −'+a+'°、0°、+'+a+'°</span><span>γ = 0°</span></div><div class="angleRow"><span>下行</span><b>S6、S5</b><span>β = ±'+a/2+'°</span><span>γ = −'+a+'°</span></div>');
-  const rs=rows[scene][star];
+  mark('angleRows','<div class="angleRow"><span>上行</span><b>S2、S3</b><span>β = −'+a/2+'°、+'+a/2+'°</span><span>γ = +'+a+'°</span></div><div class="angleRow"><span>中行</span><b>S1、S0、S4</b><span>β = −'+a+'°、0°、+'+a+'°</span><span>γ = 0°</span></div><div class="angleRow"><span>下行</span><b>S6、S5</b><span>β = −'+a/2+'°、+'+a/2+'°</span><span>γ = −'+a+'°</span></div>');
+  const rs=rows[scene][star],actualRho=Math.hypot(v[0],v[2]);
+  const betaRead=Math.atan2(v[1],actualRho)/rad,gammaRead=Math.atan2(v[2],v[0])/rad;
+  const where=j===0?'中央星位于正 X 轴上，两个角都为零。':(g?'它在'+(g>0?'上':'下')+'方一行，沿 Y 的方向相对中央星错开半个标称角间隔。':'它与中央星在同一行，沿 Y 的方向相差一个标称角间隔。');
+  mark('inverseValues','<p><strong>S'+j+' · 附件第 '+rs+' 行</strong>　(x, y, z) = '+xyz(v)+' km</p><div class="math">ρ = √[('+fmt(v[0])+')² + ('+fmt(v[2])+')²] ≈ '+fmt(actualRho)+' km<br>β = atan2('+fmt(v[1])+', '+fmt(actualRho)+') ≈ '+fmt(betaRead,5)+'°<br>γ = atan2('+fmt(v[2])+', '+fmt(v[0])+') ≈ '+fmt(gammaRead,5)+'°</div><p>'+where+' 取 β = '+deg(b)+'、γ = '+deg(g)+'，下一步把它们代回坐标公式。</p>');
   mark('workedValues','<p><strong>S'+j+' · 第 '+rs+' 行</strong>　β = '+deg(b)+'，γ = '+deg(g)+'</p><div class="math">y = 6978 sin('+deg(b)+') ≈ '+fmt(ideal[1])+' km<br>ρ = 6978 cos('+deg(b)+') ≈ '+fmt(rho)+' km<br>x = ρ cos('+deg(g)+') ≈ '+fmt(ideal[0])+' km<br>z = ρ sin('+deg(g)+') ≈ '+fmt(ideal[2])+' km</div><p>反推坐标（km）<br><b>'+xyz(ideal)+'</b></p><p>附件坐标（km）<br><b>'+xyz(v)+'</b></p><p class="mini">两点相距约 '+fmt(1000*dist(v,ideal),2)+' m。附件的 X 分量通常只保留到 0.01 km，显示时末尾补零便于对比。</p>');
   txt('coordSource','当前工作表为 '+(scene?'Satellite Locations (45 x 90)':'Satellite Location (22 x 45)')+'。卫星编号按表 10 排列，附件第 1 行是表头。X、Y、Z 取附件数据，β、γ 是反推出的标称角。点击任意行可切换验算对象。');
   mark('satTable',arr.map((p,j)=>'<tr data-j="'+j+'" class="'+(j===star?'selectedStar':'')+'"><td><button aria-label="验算 S'+j+'">S'+j+'</button></td><td>'+rows[scene][j]+'</td><td>'+deg(signs[j][0]*a)+'</td><td>'+deg(signs[j][1]*a)+'</td>'+p.map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+fmt(psi(p)/rad)+'°</td><td>'+fmt(dist(p,arr[0]))+'</td></tr>').join(''));

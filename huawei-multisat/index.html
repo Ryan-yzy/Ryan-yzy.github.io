@@ -8,7 +8,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
 <link rel="stylesheet" href="style.css?v=geometry2">
-<script defer src="geometry.js"></script><script defer src="constellation.js?v=geometry2"></script><script defer src="app.js?v=geometry2"></script>
+<script defer src="geometry.js"></script><script defer src="constellation.js?v=geometry3"></script><script defer src="app.js?v=geometry2"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -40,10 +40,10 @@
   <section class="split">
    <div class="explain">
     <div class="tag">Proposal 31 <span>图 18 · 表 10</span></div>
-    <h2>从整座星座到局部七星</h2>
+    <h2>从参考星座到局部七星</h2>
     <p>先看同一时刻的空间位置。华为用一颗中央星 S0 和六颗邻星 S1–S6，研究多颗卫星如何服务同一片地面。<strong>七星的位置由参考星座决定。</strong>切换星座，观察邻星间距和下方的地面区域一起变化。</p>
     <div class="scenepick"></div>
-    <div class="numbers"><div><small>全星座</small><b id="satTotal"></b></div><div><small>沿行角间隔</small><b id="satAngle"></b></div><div><small>地面网格</small><b id="satTier"></b></div></div>
+    <div class="numbers"><div><small>全星座</small><b id="satTotal"></b></div><div><small>标称角间隔</small><b id="satAngle"></b></div><div><small>地面网格</small><b id="satTier"></b></div></div>
     <p id="deployHint" class="insight"></p>
     <p class="mini" style="margin-top:1em">华为先定义感兴趣区域（ROI），再部署卫星。这里先讲天空中的七个位置，下一节再回到地面解释网格层数。</p>
    </div>
@@ -79,7 +79,7 @@
    </div>
    <p class="mini">附录中的 P 写为 (6378000, 0, 0)，按米换算到千米后与附件一致。下文三角函数示例以度标角，程序用弧度计算，换算时将角度数乘以 π/180，π 是圆周率。</p>
    <div class="stephead"><span>03</span><h3>六颗邻星为什么要错开半格？</h3></div>
-   <p>把图 18 沿 X 轴看成一张 Y–Z 投影图。中间一行是 S1、S0、S4。上方一行的 S2、S3 分别落在中间两个间隔的附近，下方一行的 S6、S5 与之对称。这种错位使中央星周围形成六个邻位。<strong>表 10 给出了位置，以下两角构造是由附件反推的几何解释。</strong></p>
+   <p>把图 18 沿 X 轴看成一张 Y–Z 投影图。中间一行是 S1、S0、S4。上方的 S2、S3 在水平方向上分别接近 S1 与 S0、S0 与 S4 的中点，下方一行的 S6、S5 与之对称。这种错位使中央星周围形成六个邻位。<strong>表 10 给出了位置。以下用两个角描述这些位置，构造方法由附件坐标反推。</strong></p>
    <div class="twoUp alignMid">
     <figure class="diagram"><div id="satViz" class="viz"></div><figcaption id="yzNote"></figcaption></figure>
     <div>
@@ -90,6 +90,11 @@
      <div id="angleRows"></div>
      <p class="mini">沿行相差 α。上、下两行相对中间行错开 α/2。γ 是这里定义的几何角，不宜将它直接用作轨道升交点赤经差。</p>
     </div>
+   </div>
+   <div class="worked">
+    <div class="equalend"><h4>从坐标反求角度</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+    <div class="satbuttons" id="starInverse"></div>
+    <div id="inverseValues" aria-live="polite"></div>
    </div>
    <div class="stephead"><span>04</span><h3>把两个角换成三维坐标</h3></div>
    <div class="twoUp">
@@ -117,7 +122,7 @@
    <div class="stephead"><span>05</span><h3>星间距离、地面距离和斜距怎么区分？</h3></div>
    <p>以 S0 和所选卫星 Sⱼ 为例。j 是卫星编号，sⱼ 是表中位置向量。符号 ‖·‖ 表示向量长度，点乘 s₀ · sⱼ 表示把同名坐标分别相乘再相加。以地心 O 为顶点，两条向量的夹角记为 ψ。</p>
    <div class="math">ψ = arccos[(s₀ · sⱼ) / (‖s₀‖ ‖sⱼ‖)]　<span id="psiEq"></span></div>
-   <p>点乘除以两个长度得到夹角的余弦，再用反余弦 arccos 还原角度。由于 s₀ 沿 X 轴，理想球壳上 cos ψ = x/r = cos β cos γ。因此只有中间行的 S1、S4 与中央星之间的夹角等于 α。</p>
+   <p>点乘除以两个长度得到夹角的余弦，再用反余弦 arccos 还原角度。由于 s₀ 沿 X 轴，理想球壳上 cos ψ = x/r = cos β cos γ。因此在这六颗邻星中，只有中间行的 S1、S4 与中央星之间的夹角等于 α。</p>
    <div class="cols3">
     <div><h4>星间直线距离 L</h4><p>两星间连线是半径 r 的圆上的弦。将等腰三角形沿顶角平分，每半段弦长等于 r 乘以半角的正弦。</p><div class="math">L = 2r sin(ψ/2)<br><span id="chordEq"></span></div></div>
     <div><h4>两个星下点的地表弧长 G</h4><p>沿地心到卫星的方向投回地表，地心角不变。两星下点的大圆短弧长度等于地球半径乘以弧度制的 ψ。</p><div class="math">G = R<sub>E</sub> ψ<sub>rad</sub><br><span id="arcEq"></span></div></div>
