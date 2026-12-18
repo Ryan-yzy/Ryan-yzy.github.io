@@ -11,3 +11,110 @@
 
 .pointread{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:#355374;border-top:1px solid #d8e4ed;padding-top:12px;margin-top:15px;font-size:.89rem}.pointread strong{color:#086e74;font-weight:600}
 @media(max-width:720px){.pointread{font-size:.83rem}.picks button{padding-inline:10px}.scenepick button{padding-inline:5px}.viz svg{max-width:100%}#timeViz+.numbers>div{padding-left:4px}#timeViz+.numbers b{font-size:1.08rem}#timeViz+.numbers b i{font-size:.79rem}}
+
+/* Orbital geometry and worked examples */
+.orbPanel{min-width:0;background:radial-gradient(110% 110% at 20% 5%,#143353,#07182f 78%);color:white;border:1px solid #192e49;border-radius:16px;padding:18px 20px;overflow:hidden}
+.orbBar,.probe,.probeRead,.stephead,.compareInline,.angleRow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.orbPanel .textbutton{color:#91fff0;font-size:.89rem}
+.orbPanel .check,.orbPanel .legend,.orbPanel .caption{color:#cae1f1}
+.orbPanel .switch{background:#203c57}
+.orbPanel .switch button{color:#dceffd;padding:6px 12px}
+.orbPanel .switch button[aria-pressed=true]{background:#effafa;color:#056068}
+.orbPanel .opt{font-size:.8rem;color:#a6c8dd;gap:9px;flex-wrap:wrap;justify-content:flex-start}
+.orbPanel .check{font-size:.84rem;gap:4px}
+.orbPanel .opt span{margin-left:auto}
+.orbPanel input{margin:2px 1px}
+.orbPanel .legend{padding:13px 0 0;margin-top:12px;border-top:1px solid #9ebfdb38;justify-content:start;font-size:.81rem}
+.orbPanel .caption{margin-top:.55rem;font-size:.83rem;min-height:2.75em}
+#orbitSpace{position:relative;height:clamp(320px,27vw,401px);margin:7px -6px;touch-action:none;cursor:grab;user-select:none;border-radius:8px;overflow:hidden}
+#orbitSpace.flatMode{touch-action:pan-y;cursor:pointer}
+#orbitSpace:active{cursor:grabbing}
+#orbCanvas{width:100%;height:100%;display:block}
+.probe{padding:22px 28px;margin:24px 0 32px;background:#f0f7fa;border:1px solid #dbe8ef;border-radius:12px;gap:28px}
+.probeTitle{font-size:1rem;font-weight:600}
+.satbuttons{display:grid;gap:6px;grid-template-columns:repeat(7,minmax(0,1fr));max-width:430px;min-width:0;margin-top:12px}
+.satbuttons button{min-height:38px;padding:4px 9px;background:white;border-radius:7px;border:1px solid #c7d9e7;color:#174c72;font:600 15px/1.35 Arial,sans-serif}
+.satbuttons button[aria-pressed=true]{border-color:#106a7f;background:#106a7f;color:#fff}
+.satbuttons button:hover:not([aria-pressed=true]){border-color:#007e83;background:#eafafa}
+.probeRead{flex:1;justify-content:space-around}
+.probeRead>div{display:flex;flex-direction:column;gap:5px}
+.probeRead b{white-space:nowrap;font-size:1.3rem;color:#153c5b}
+.stephead{justify-content:start;margin-bottom:18px}
+.stephead span{color:#087882;font:600 1.04rem/1.2 Arial,sans-serif;border-right:1px solid #b9cfd9;padding-right:12px;letter-spacing:.04em}
+.steps>.stephead:not(:first-child){margin-top:38px;padding-top:32px;border-top:1px solid var(--line)}
+.twoUp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(22px,4vw,62px);align-items:start;margin-top:20px}
+.twoUp>*{min-width:0}
+.twoUp.alignMid{align-items:center;grid-template-columns:1fr 1.14fr}
+.twoUp p+p,.worked p,.why p{margin-top:.7rem}
+.diagram,.worked{background:#f6fafd;border:1px solid #dde8f0;border-radius:12px;padding:20px 22px}
+.diagram svg,#triangles svg{max-width:100%;width:100%;height:auto;margin:auto}
+#orbitRing svg{max-width:410px}
+#triangles svg{max-width:455px}
+.worked{background:#eff9f8;border-color:#d3ebe8;padding:22px 26px}
+.worked .math{background:#fff;font-size:1.055rem}
+.worked b{font-family:Arial,sans-serif;color:#135468;overflow-wrap:anywhere}
+.worked h4,.steps h4,.why h4{color:#0d5b66}
+.worked .tiny button{font-size:.85rem;padding:4px 11px}
+#angleRows{margin:1em 0}
+.angleRow{font-size:.93rem;padding:10px 0;border-bottom:1px solid #d5e6ec;display:grid;grid-template-columns:1fr 2.4fr 3.6fr 1.65fr;gap:5px;color:#2a4a68}
+.angleRow b{font-weight:570}
+#satTable tr{cursor:pointer}
+#satTable tr:hover,#satTable .selectedStar{background:#e4f5f4}
+#satTable button{padding:2px 10px 2px 0;text-decoration:underline;text-underline-offset:4px}
+.compareInline{margin:20px 0;justify-content:start;gap:24px;background:#f2f8fb;border-radius:10px;padding:17px 21px}
+.compareInline .satbuttons{margin-top:0;flex:0 0 38%}
+.why{margin:1.2rem 0 1.5rem;max-width:1020px}
+.why h4{margin-top:22px}
+.why .math{margin:.65rem 0 .9rem}
+.why strong,.steps strong{color:#0d4456}
+.why .insight{margin-bottom:1rem}
+.math sub,.math sup{font-size:.73em;line-height:0}
+#prev[hidden]+#next{margin-left:auto}
+@media(max-width:1100px){
+ .probe{padding:18px;gap:15px}
+ .orbPanel{padding:15px}
+ .satbuttons button{padding:4px 6px}
+ .twoUp,.twoUp.alignMid{gap:22px}
+ .angleRow{font-size:.86rem}
+}
+@media(max-width:900px){
+ .twoUp,.twoUp.alignMid{grid-template-columns:1fr}
+ .diagram{margin:auto;max-width:590px;width:100%}
+ .probe,.compareInline{align-items:stretch;flex-direction:column;gap:17px}
+ .probeRead{justify-content:space-between}
+ .probeRead b{font-size:1.12rem}
+ .probeRead small{font-size:.85rem}
+ #orbitSpace{height:clamp(292px,65vw,385px)}
+ .compareInline .satbuttons{flex:auto}
+ .steps>.stephead:not(:first-child){margin-top:28px;padding-top:25px}
+ .twoUp.alignMid>.diagram{order:1}
+ #starCalc{max-width:none}
+}
+@media(max-width:520px){
+ .orbPanel{padding:11px 12px 14px;border-radius:12px}
+ .orbPanel .switch button{font-size:.8rem;padding:5px 8px}
+ .orbPanel .check,.orbPanel .legend,.orbPanel .opt{font-size:.76rem}
+ .orbPanel .legend{gap:7px 10px}
+ .orbPanel .opt{gap:8px}
+ .orbPanel .opt span{margin-left:0}
+ .orbBar{gap:5px}
+ .probe,.compareInline,.worked,.diagram{padding:14px}
+ .probeRead{gap:5px}
+ .probeRead small{font-size:clamp(.68rem,3.05vw,.82rem);letter-spacing:-.02em}
+ .probeRead b{font-size:clamp(.85rem,3.7vw,1.06rem)}
+ .satbuttons{gap:4px}
+ .satbuttons button{font-size:.87rem;padding:3px 4px}
+ .stephead{gap:9px;align-items:baseline}
+ .stephead span{padding-right:9px;font-size:.93rem}
+ .angleRow{grid-template-columns:1fr 2.3fr 3.3fr 1.55fr;font-size:clamp(.75rem,3.15vw,.88rem);gap:3px}
+ .worked .math{font-size:1rem}
+ .worked b{font-size:.91rem}
+ .twoUp{gap:15px}
+ .twoUp .math{font-size:1.01rem}
+ .diagram figcaption{font-size:.83rem}
+}
+@media(max-width:365px){
+ .orbPanel .switch button{font-size:.76rem;padding-inline:5px}
+ .probe{padding:12px 9px}
+ .angleRow{font-size:.705rem}
+}

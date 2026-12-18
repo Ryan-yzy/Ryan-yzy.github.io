@@ -31,7 +31,7 @@ function fromRing(total){return Math.ceil((Math.sqrt(12*total-3)+3)/6-1e-10)}
 function ring(i){return fromRing(i+1)-1}
 const blue='#1767d2',mint='#008b8b',orange='#e67c26',navy='#103153';
 let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',distrib='mixed',other=-1;
-const names=['地面网格','星座部署','波位映射','动态跳波束','干扰时序'],slugs=['grid','constellation','mapping','hopping','timing'];
+const names=['星座部署','地面网格','波位映射','动态跳波束','干扰时序'],slugs=['constellation','grid','mapping','hopping','timing'];
 function go(k,scroll=true){
  if(k===5){$('audit').scrollIntoView();return}
  pause();section=k;
@@ -40,7 +40,7 @@ function go(k,scroll=true){
  $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看复算核对':'下一节 · '+names[k+1]);
  draw();if(scroll){history.replaceState(null,'','#'+slugs[k]);$('lab').scrollIntoView({block:'start'})}
 }
-function draw(){[drawGrid,drawSat,drawMap,drawHop,drawTime][section]()}
+function draw(){[drawSat,drawGrid,drawMap,drawHop,drawTime][section]()}
 $('prev').onclick=()=>go(section-1);$('next').onclick=()=>go(section+1);
 all('[data-view]').forEach((b,i)=>{b.onclick=()=>go(i);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=e.key==='Home'?0:e.key==='End'?4:(i+(e.key==='ArrowRight'?1:4))%5;go(k);$('t'+k).focus({preventScroll:true})}}});
 all('[data-go]').forEach(e=>e.onclick=()=>go(+e.dataset.go));
@@ -56,6 +56,7 @@ all('.scenepick').forEach(el=>{
 function changeScene(i,render=true){
  scene=i;
  if(spot>=(i?1141:4681))spot=91;
+ if(render&&section===0){$('tiers').value=i?20:40;tint($('tiers'))}
  other=-1;
  all('button[data-s]').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.s===i)));
  if(render)draw()
@@ -63,6 +64,7 @@ function changeScene(i,render=true){
 all('button[data-s]').forEach(e=>e.onclick=()=>changeScene(+e.dataset.s));
 function drawGrid(){
  let n=+$('tiers').value,total=N(n),is3=mode==='3d';
+ txt('groundCase',n===1?'当前只有中心点 P，还没有外围顶点。':'当前第 '+n+' 层的顶点距离 P 约 '+((n-1)*Math.sqrt(3)*25).toFixed(2)+' km（沿地表），对应地心角约 '+((n-1)*Math.sqrt(3)*25/6378*180/Math.PI).toFixed(3)+'°。这一层增加 '+6*(n-1)+' 个波位，共 '+num(total)+' 个。');
  txt('nLabel',n+' 层');txt('nSpots',num(total));txt('gridEq','N = 1 + 3n(n − 1) = '+num(total));
  all('#presets button').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.n===n)));
  const w=size('gridViz'),h=Math.round(Math.min(w*.78,Math.max(306,w*.61))),cx=w/2,cy=h*.49,aspect=is3?.68:1;
@@ -108,29 +110,8 @@ function drawGrid(){
 slider('tiers',drawGrid);
 all('[data-n]').forEach(e=>e.onclick=()=>setSlider('tiers',e.dataset.n));
 seg('gridMode','3d',v=>{mode=v;drawGrid()});seg('gridStage','3',v=>{stage=+v;drawGrid()});
-function drawSat(){
- const arr=S[scene],n=scene?20:40,sp=dist(arr[0],arr[4]);
- txt('satAngle',scene?'4°':'8°');$('satSpace').innerHTML=sp.toFixed(1)+' <i>km</i>';txt('satTier',n);
- txt('deployHint',scene?'45 个轨道面，每轨 90 星。4,050 星的参考星座中，附件提供了 61 颗候选星。保留七星时，地面区域取 20 层。':'22 个轨道面，每轨 45 星。990 星的参考星座中，附件提供了 19 颗候选星。保留七星时，地面区域取 40 层。');
- const w=size('satViz'),h=Math.min(442,w*.87),cx=w/2+12,cy=h/2-6,z=Math.min((w-58)/4600,(h-40)/4240),f=sz(w,13,11),sub=p=>[cx+p[1]*z,cy-p[2]*z];
- let s='';
- for(let i=-2;i<=2;i++){
-  const x=cx+i*z*1000,y=cy-i*z*1000;
-  s+=line(x,cy-z*2050,x,cy+z*2050,i?'#d6e4ef':'#9eb6c8')+line(cx-2050*z,y,cx+2050*z,y,i?'#d6e4ef':'#9eb6c8');
-  if(w>440||i%2===0)s+=label(x,cy+z*2050+18,i*1000,'#617893',f)+label(cx-2050*z-6,y+4,i*1000,'#617893',f,'end');
- }
- s+=label(cx+2050*z+6,cy-6,'y',navy,14,'end')+label(cx+8,cy-2040*z,'z',navy,14,'start');
- s+=poly(P.slice(N(n-1),N(n)).map(sub),'#9fe8df55','#008e8b',1.7,'5 3');
- if($('extras').checked)for(let p of DATA.extra[scene])s+=dot(...sub(p),3.5,'#9fb6cb');
- for(let j=1;j<=6;j++)s+=line(cx,cy,...sub(arr[j]),'#5e94c7',1.2,'3 3');
- for(let j=0;j<7;j++){
-  const [x,y]=sub(arr[j]),r=w<390?9:12;
-  s+=dot(x,y,r,blue,'white',1.4)+label(x,y+4,j,'white',f,'middle',620)
- }
- svg('satViz',w,h,'星座坐标，七星以蓝色标示',s);
- $('satTable').innerHTML=arr.map((p,j)=>'<tr><td>S'+j+'</td>'+[...p,dist(p,arr[0])].map(v=>'<td>'+(Math.abs(v)<1e-6?'0':v.toFixed(3))+'</td>').join('')+'</tr>').join('')
-}
-$('extras').onchange=drawSat;
+const constellation=constellationLesson();
+function drawSat(){constellation.update()}
 function prepare(s){
  const count=s?1141:4681,pts=P.slice(0,count),d=pts.map(p=>S[s].map(v=>dist(p,v)));
  const idx=d.map(row=>row.indexOf(Math.min(...row))),ref=d.filter((r,i)=>idx[i]===0).map(row=>row[0]);
@@ -167,6 +148,10 @@ function drawMap(){
  $('rownum').max=g.count+1;$('rownum').value=spot+2;txt('rowinfo','第 '+(spot+2)+' 行 · 第 '+(ring(spot)+1)+' 层 · ECEF ('+P[spot].map(q=>q.toFixed(3)).join(', ')+') km');
  $('bars').innerHTML='<p class="mini">橙线为当前斜距门限 '+limit.toFixed(2)+' km</p>'+row.map((q,j)=>'<div class="bar"><strong>S'+j+'</strong><div class="track" style="--mark:'+pct(limit/dmax)+'"><i class="'+(q<=limit?'ok':'')+'" style="width:'+pct(q/dmax)+'"></i></div><span>'+q.toFixed(2)+' km</span><span class="'+(q<=limit?'yes':'')+'">'+(q>limit?'门限外':id===j?'最近星':'可选')+'</span></div>').join('');
  let inside=row.map((d,i)=>d<=limit?'S'+i:'').filter(Boolean);
+ const v=S[scene][id],vec=P[spot].map((x,a)=>x-v[a]),ext=g.d.findIndex((rr,ii)=>g.idx[ii]===0&&rr[0]===g.base);
+ txt('slantExample','当前第 '+(spot+2)+' 行，最近星为 S'+id+'。波位坐标减去卫星坐标为 ('+vec.map(v=>v.toFixed(3)).join(', ')+') km。取长度得到 '+row[id].toFixed(3)+' km。');
+ txt('thresholdExample','S0 初次分到 '+num(g.refcount)+' 个波位，其中第 '+(ext+2)+' 行达到最大斜距 '+g.base.toFixed(3)+' km。乘以 '+f.toFixed(2)+' 后，共同门限为 '+limit.toFixed(3)+' km。');
+ txt('directionExample','对第 '+(spot+2)+' 行，满足门限的卫星为 '+(inside.join('、')||'零颗')+'。S'+id+' 指向这个波位的单位向量为 ('+vec.map(v=>(v/row[id]).toFixed(4)).join(', ')+')。'+(!inside.length?'这是几何方向，该波位未通过筛选。':''));
  let least=Math.min(...row)/g.base;
  let two=range(7).sort((a,b)=>row[a]-row[b]).slice(0,2);
  $('livePoint').innerHTML='<strong>第 '+(spot+2)+' 行 · '+inside.length+' 星可选</strong><span>最近两星　'+two.map(j=>'S'+j+'　'+row[j].toFixed(1)+' km').join('　')+'</span>';
@@ -201,6 +186,8 @@ function schedule(load,k,kind){
 function drawHop(){
  const load=distrib==='mixed'?mixed:Array(19).fill(10),k=+$('limitB').value,t=+$('slot').value-1;
  const rr=schedule(load,k,'rr'),dyn=schedule(load,k,'dynamic'),active=(algo==='rr'?rr:dyn).slots[t],busy=load.indexOf(Math.max(...load));
+ const hits=dyn.slots.slice(0,t).filter(v=>v.includes(busy)).length;
+ txt('weightExample','看按需求分配策略中的第 '+(busy+2)+' 行。第 '+(t+1)+' 个时刻开始前有 '+load[busy]+' 人，已激活 '+hits+' 次。分数为 '+load[busy]+' ÷ (1 + '+hits+') ≈ '+(load[busy]/(1+hits)).toFixed(2)+'，本时刻'+(dyn.slots[t].includes(busy)?'入选':'未入选')+'。'+(algo==='rr'?'当前图中采用固定轮询，分数供对照。':''));
  txt('limitLabel',k+' 束');
  let w=size('hopViz'),h=Math.min(340,w*.84),z=Math.min((h-14)/202,(w-20)/220),r=23.7*z,s='';
  P.slice(0,19).forEach((p,i)=>{
@@ -246,7 +233,8 @@ function drawTime(){
  svg('timeViz',w,h,'收发时间轴，服务星 S'+serv+'，干扰星 S'+other+'，到达重叠 '+pct(over),s);
  $('delta').innerHTML=delay.toFixed(3)+' <i>ms</i>';$('rxOverlap').innerHTML=(over*1000).toFixed(1)+' <i>μs</i>';txt('rxRatio',pct(over));
  txt('timeExplain','邻星信号到达于 '+rx.toFixed(3)+' ms，到 '+(rx+1).toFixed(3)+' ms 结束。'+(over>1e-6?'橙色表示与服务信号在 UE 侧的重叠。':'此时 UE 侧没有重叠。')+(a>near?'该点超出当前映射门限，本节仅作假设链路的时延计算。':b>near?'干扰星在映射门限外，本例假设它的其他波束在该位置仍产生干扰。':''));
- $('timeEq').innerHTML='Δτ = ('+b.toFixed(3)+' − '+a.toFixed(3)+') km / (0.299792458 km/μs) ≈ '+(delay*1000).toFixed(2)+' μs<br>邻星到达起点 = '+tx.toFixed(1)+' ms + '+delay.toFixed(3)+' ms = '+rx.toFixed(3)+' ms';
+ $('timeEq').innerHTML='τₛᵤ ≈ '+(a/299.792458).toFixed(4)+' ms　 τⱼᵤ ≈ '+(b/299.792458).toFixed(4)+' ms<br>Δτ = ('+b.toFixed(3)+' − '+a.toFixed(3)+') / 299.792458 ≈ '+delay.toFixed(4)+' ms<br>Δt<sub>rx</sub> = Δt<sub>tx</sub> + Δτ ≈ '+tx.toFixed(1)+' ms + '+delay.toFixed(4)+' ms ≈ '+rx.toFixed(4)+' ms';
+ txt('overExample','当前较早的结束时刻为 '+Math.min(1,rx+1).toFixed(4)+' ms，较晚的开始时刻为 '+Math.max(0,rx).toFixed(4)+' ms。接收端重叠 '+(1000*over).toFixed(1)+' μs，重叠比例 η 为 '+pct(over)+'。1 ms 等于 1,000 μs。');
 }
 $('rxSat').onchange=()=>{other=+$('rxSat').value;drawTime()};
 $('rx93').onclick=()=>{spot=91;other=-1;drawTime()};
@@ -254,4 +242,4 @@ $('resetTime').onclick=()=>{spot=91;changeScene(0,false);setSlider('txOffset',-1
 slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
-changeScene(0,false);const start=slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
+changeScene(0,false);if(location.hash!=='#grid'){$('tiers').value=40;tint($('tiers'))}const start=slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
