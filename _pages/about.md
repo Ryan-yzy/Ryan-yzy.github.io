@@ -22,6 +22,7 @@ redirect_from:
         <a class="btn home-btn home-btn--primary" href="{{ '/publications/' | relative_url }}">View Publications</a>
         <a class="btn home-btn home-btn--secondary" href="{{ '/life-notes/' | relative_url }}">Life &amp; Notes</a>
         <a class="btn home-btn home-btn--secondary" href="{{ '/3gpp-schedule/' | relative_url }}">3GPP 会议日程 · 北京时间</a>
+        <a class="btn home-btn home-btn--secondary" href="{{ '/ntn-huawei-sls/' | relative_url }}" lang="zh-CN">华为多星仿真详解</a>
       </div>
     </div>
     <figure class="home-hero__media">
