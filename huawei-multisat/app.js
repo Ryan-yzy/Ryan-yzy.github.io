@@ -116,7 +116,9 @@ const geolab=geometryLesson();
 const ground=groundLesson();
 const gridLinks=['beam-radius','grid-corners','slerp','grid-count'];
 all('.groundNav a').forEach(link=>link.onclick=e=>{
- e.preventDefault();if(section!==1)go(1,false);
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const k=lessonPanel(link.hash.slice(1));if(k<0)return;
+ e.preventDefault();if(section!==k)go(k,false);
  history.replaceState(null,'',link.hash);$(link.hash.slice(1)).scrollIntoView({block:'start'})
 });
 function drawSat(){flights.update(scene);constellation.update()}
@@ -222,8 +224,20 @@ let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
 const hopLinks=['hop-scope','hop-evidence','hop-rule','hop-demo'];
 const powerLinks=['rf-start','rf-time','rf-beam','rf-link','rf-sum','rf-measure'];
+function lessonPanel(id){
+ const k=[lessonIds,gridLinks,assocLinks,hopLinks,powerLinks].findIndex(group=>group.includes(id));
+ return k>=0?k:id==='planes'?0:slugs.indexOf(id)
+}
+function openLesson(initial=false){
+ const id=location.hash.slice(1),k=lessonPanel(id);
+ if(!initial&&k<0)return;
+ if(initial||k!==section)go(Math.max(k,0),false);
+ if(k<0)return;
+ const target=slugs.includes(id)||id==='planes'?$('lab'):$(id);
+ if(target)target.scrollIntoView({behavior:'instant',block:'start'});
+}
+changeScene(0,false);
 const deep=location.hash.slice(1);
-changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=powerLinks.includes(deep)?4:hopLinks.includes(deep)?3:assocLinks.includes(deep)?2:gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
-go(Math.max(start,0),false);
-if(powerLinks.includes(deep)||hopLinks.includes(deep)||lessonIds.includes(deep)||gridLinks.includes(deep)||assocLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
-else if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
+if(lessonPanel(deep)!==1){$('tiers').value=40;tint($('tiers'))}
+openLesson(true);
+window.addEventListener('hashchange',()=>openLesson());
