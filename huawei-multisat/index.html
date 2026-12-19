@@ -7,13 +7,14 @@
 <meta name="description" content="沿华为与海思 R1-2609325 的星座部署、地表布局、卫星关联、跳波束和接收时序，交互复算两个七星场景。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
-<link rel="stylesheet" href="style.css?v=geometry2">
-<script defer src="geometry.js"></script><script defer src="constellation.js?v=xyz1"></script><link rel="stylesheet" href="planes.css?v=xyz1">
+<link rel="stylesheet" href="style.css?v=project1">
+<script defer src="geometry.js"></script><script defer src="constellation.js?v=project1"></script><link rel="stylesheet" href="planes.css?v=project1">
 <script defer src="land110.js"></script>
-<script defer src="planes.js?v=xyz1"></script>
-<link rel="stylesheet" href="coordinates.css?v=xyz1">
-<script defer src="coordinates.js?v=xyz1"></script>
-<script defer src="app.js?v=xyz1"></script>
+<script defer src="planes.js?v=project1"></script>
+<link rel="stylesheet" href="coordinates.css?v=project1">
+<script defer src="projection.js?v=project1"></script>
+<script defer src="coordinates.js?v=project1"></script>
+<script defer src="app.js?v=project1"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -54,7 +55,7 @@
     <button data-step="1"><span>2</span>三轨道面</button>
     <button data-step="2"><span>3</span>中间三颗</button>
     <button data-step="3"><span>4</span>错开半格</button>
-    <button data-step="4"><span>5</span>七星核对</button>
+    <button data-step="4"><span>5</span>选出七星</button>
    </div>
    <div class="walkBody">
     <div class="worldCard">
@@ -80,14 +81,14 @@
      <button class="textbutton" id="goStar" hidden>查看选中星的三维坐标 ↓</button>
     </div>
    </div>
-   <div class="orbitNote"><strong>图中轨道面如何确定？</strong>华为给出表 10 的七星坐标和一个时刻的候选星位置。第 1 步用均匀分布的轨道面说明星座规模。第 2 至 4 步依据附件反推局部几何，第 5 步核对附件坐标。p 是参考面的相对编号，正负号只区分两侧。快照无法唯一确定实际轨道编号和运动方向。</div>
+   <div class="orbitNote"><strong>图中轨道面如何确定？</strong>华为给出表 10 的七星坐标和一个时刻的候选星位置。第 1 步用均匀分布的轨道面说明星座规模。第 2 至 4 步依据附件反推局部几何，第 5 步展示附件中的七星位置。p 是参考面的相对编号，正负号只区分两侧。快照无法唯一确定实际轨道编号和运动方向。</div>
    <a class="coordContinue" href="#coordinates">接着看　从轨道面和星位推算 X、Y、Z <span>↓</span></a>
   </section>
   <section id="coordinates" class="learn steps geoLab" aria-labelledby="coordHeading">
    <div class="tag">ECEF <span>从选星到定位</span></div>
    <h2 id="coordHeading">选好七颗星，怎样写出它们的坐标？</h2>
    <p class="geoLead">把上一步的排布想成三排座位。<strong>哪一排</strong>决定轨道面转了多少，<strong>排里的哪个位置</strong>决定沿轨道走了多远。再加上轨道半径，就能把每颗星放回三维空间。</p>
-   <div class="geoNav"><a href="#frame">01　确定坐标轴</a><a href="#slots">02　星位换成角度</a><a href="#cartesian">03　算出坐标</a><a href="#sevenDetail">04　比较距离</a><a href="#link-geometry">05　计算星地链路</a></div>
+   <div class="geoNav"><a href="#frame">01　确定坐标轴</a><a href="#slots">02　星位换成角度</a><a href="#cartesian">03　看两次投影</a><a href="#sevenDetail">04　比较距离</a><a href="#link-geometry">05　计算星地链路</a></div>
    <div class="stephead" id="frame"><span>01</span><h3>先固定地球上的三根坐标轴</h3></div>
    <div class="framePair">
     <div class="frameBox">
@@ -140,53 +141,70 @@
     </div>
    </div>
    <p class="mini">这里 γ 的步长恰好等于 α，依据是附件坐标。只知道每轨星数 Q，只能在等间距假设下算出 α = 360°/Q。仅凭轨道面数和每轨星数，无法推出轨道面朝向或半格相位。β、γ 是局部几何角，不能直接当作经纬度或轨道根数。</p>
-   <div class="stephead" id="cartesian"><span>03</span><h3>通过两次投影得到 x、y、z</h3></div>
-   <p id="projectionLead"></p>
-   <div class="twoUp">
-    <div>
-     <p>用 S 表示所选卫星的位置。图中 H 为卫星在 X–Z 平面的投影点，K 为 H 在 X 轴上的投影点。第一个直角三角形的斜边 OS 长 r，对边 HS 给出 y，邻边 OH 长 ρ。第二个三角形以 OH 为斜边，对边 KH 给出 z，邻边 OK 给出 x。</p>
-     <div class="math">y = r sin β　　 ρ = r cos β<br>x = ρ cos γ　　 z = ρ sin γ</div>
-     <div id="triangles"></div>
-     <p class="mini">为便于阅读，两图分别放大非零夹角。对边朝上表示分量为正，朝下表示为负。角度为 0 时，两点重合。</p>
-    </div>
-    <div class="worked">
-     <div class="equalend"><h4>用附件验算</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+   <div class="stephead" id="cartesian"><span>03</span><h3>两次投影，共用一条边 OH</h3></div>
+   <p>从地心 O 连到卫星 S，得到半径 OS。<strong>先把 OS 投到 X–Z 平面，得到 OH，再把 OH 投到 X 轴，得到 OK。</strong>图中的两个直角三角形沿着金色的 OH 相接。拖动进度条，观察金色光点从 S 走到 H，再走到 K。</p>
+   <section class="projector" aria-label="卫星位置向量的两步正交投影">
+    <div class="projHeader">
      <div class="satbuttons" id="starCalc"></div>
-     <div id="workedValues" aria-live="polite"></div>
+     <div class="switch tiny"><button data-s="0">稀疏 · 22 × 45</button><button data-s="1">稠密 · 45 × 90</button></div>
     </div>
-   </div>
+    <div class="projBody">
+     <div class="projVisual">
+      <div class="projTabs" id="projTabs" role="group" aria-label="投影观察方向">
+       <button data-key="both">立体合看</button><button data-key="first">正看 △OHS</button><button data-key="second">正看 △OKH</button>
+      </div>
+      <div id="projDock"><canvas id="projCanvas" role="img" aria-describedby="projCaption"></canvas></div>
+      <div class="projScale"><span id="projNote"></span><label><input id="projTrue" type="checkbox">真实角度</label></div>
+      <div class="projTransport">
+       <button id="projPlay">▶ 播放投影</button>
+       <div class="projTrack">
+        <input id="projTime" type="range" min="0" max="200" step="1" value="200" aria-label="投影进度">
+        <div><span>S</span><span>H</span><span>K</span></div>
+       </div>
+      </div>
+      <p id="projCaption" aria-live="polite"></p>
+     </div>
+     <div class="projGuide">
+      <div id="projAngles"></div>
+      <article id="projOne">
+       <h4><span>1</span>△OHS　从卫星落到平面</h4>
+       <p id="projIntroOne"></p>
+       <div id="projEqOne" class="projMath"></div>
+      </article>
+      <article id="projTwo">
+       <h4><span>2</span>△OKH　从平面落到 X 轴</h4>
+       <p id="projIntroTwo"></p>
+       <div id="projEqTwo" class="projMath"></div>
+      </article>
+      <p id="projResult"></p>
+     </div>
+    </div>
+   </section>
+   <p><strong>为什么第二次要用 ρ？</strong> 第一次投影已经把 Y 方向的分量分了出去，剩下的 OH 完全落在 X–Z 平面内。它在 △OHS 中是直角边，在 △OKH 中成了斜边。因此 x 和 z 都要从 ρ 算起。</p>
    <div class="math">s = (r cos β cos γ,　r sin β,　r cos β sin γ)</div>
    <p id="symmetry"></p>
-   <p><strong>两项自检。</strong> 理想位置满足 x² + y² + z² = r²。图 18 的卫星都在正 X 一侧，所以如果已知 y、z 和 r，也可取 x = +√(r² − y² − z²)。单看投影无法区分正负两个解。卫星的离地高度由 ‖s‖ − R<sub>E</sub> 得到，只有天顶的 S0 可以直接用 x − R<sub>E</sub>。</p>
-   <details><summary>用附件坐标反求 β、γ，检查三排的角度规律</summary><div class="detailbody"><p>H 的坐标为 (x, 0, z)，令 ρ = √(x² + z²)。先在 OHS 三角形求 β = atan2(y, ρ)，再在 OKH 三角形求 γ = atan2(z, x)。函数 atan2 接受带符号的对边与邻边分量，能保留左右和上下方向。</p>   <div class="worked">
-    <div class="equalend"><h4>从坐标反求角度</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
-    <div class="satbuttons" id="starInverse"></div>
-    <div id="inverseValues" aria-live="polite"></div>
-   </div>
-</div></details>
+   <p class="mini">这里用附件反推的标称角计算坐标。长度 HS 和 KH 分别等于 |y| 和 |z|，分量的正负取决于方向。后续链路计算沿用华为附件的坐标精度。</p>
+   <details><summary>已知投影位置，怎样反求角度和深度？</summary><div class="detailbody">
+    <p>把卫星 S = (x, y, z) 沿 Y 方向投到 H = (x, 0, z)，再沿 Z 方向投到 K = (x, 0, 0)。用两个带符号的分量求角度时，atan2 可以区分正负方向。</p>
+    <div class="math">ρ = √(x² + z²)<br>β = atan2(y, ρ)　 γ = atan2(z, x)</div>
+    <p>华为图 18 从正 X 方向观察，只能直接读出 y 和 z。已知轨道半径 r，且这些星都在正 X 一侧，才可以用 x = +√(r² − y² − z²) 算出深度。卫星离地高度是 ‖s‖ − R<sub>E</sub>，在这组星中只有 S0 的高度等于 x − R<sub>E</sub>。</p>
+   </div></details>
    <details id="planeDetails"><summary>用星间距离检验半格错位与七星选择</summary><div class="detailbody">
      <p>p 为参考面编号，k 是 S0 的参考星位。邻面正半格处记为 k，负半格处记为 k−1。两面都选取相同的两个相对星位。</p>
-     <div class="tableouter"><table><thead><tr><th>局部轨道面</th><th>相对星位</th><th>卫星</th><th>沿轨角 β</th><th>面旋转角 γ</th></tr></thead><tbody id="orderRows"></tbody></table></div>
      <p><strong>错开半格为什么会选出两颗？</strong>用 L 表示某颗星到 S0 的空间直线距离。S0 的位置为 (r, 0, 0)，把上面的三个坐标分量分别减去 S0 的分量，平方后相加，就得到距离的平方。</p>
      <div class="math">L² = (x − r)² + y² + z² = 2r² (1 − cos β cos γ)</div>
      <p>同一邻面上的 γ 固定，在本例中 cos γ 为正，所以 |β| 越小，距离越短。以稀疏星座为例，对齐时最近的星在 0°。错开半格后，−4° 和 +4° 的余弦相同，两颗星并列最近。再往外就是 −12° 和 +12°，它们距离更远。另一侧轨道面的 γ 变号，余弦不变，结论相同。</p>
      <p id="rankTest"></p>
     </div>
    </details>
-   <h4>逐颗对照表 10 和坐标附件</h4>
-   <p id="coordSource" class="mini"></p>
-   <div class="tableouter"><table><thead><tr><th>卫星</th><th>附件行</th><th>β</th><th>γ</th><th>X / km</th><th>Y / km</th><th>Z / km</th><th>ψ</th><th>L / km</th></tr></thead><tbody id="satTable"></tbody></table></div>
-   <details><summary>同一组公式能解释附件中其余候选星吗？</summary><div class="detailbody">
-    <p>这里检验的是附件内的候选位置。若要生成全球其余卫星，还需补全每个面的空间朝向、每轨初相位及其编号约定。用 m 表示相对中间行的行号，向上为正。用 w 表示包括半格偏移在内、沿行偏离中心的格数，向右为正。取 J 为最上方一行的行号，19 颗候选星对应 J = 2，61 颗对应 J = 4。</p>
-    <div class="math">γ = mα，β = wα<br>m 从 −J 到 J 取整数<br>w 从 −(J − |m|/2) 到 J − |m|/2，每次增加 1</div>
-    <p>奇数行自然错开半格。J = 1 得到表 10 的七个位置，J = 2 时五行分别有 3、4、5、4、3 颗星。先枚举位置，再与同一张工作表逐点就近匹配。</p><p class="insight" id="allResidual"></p>
-    <div class="tableouter fullCheck"><table><thead><tr><th>附件行</th><th>星号</th><th>m</th><th>w</th><th>β</th><th>γ</th><th>推导 x / km</th><th>y / km</th><th>z / km</th><th>残差 / m</th></tr></thead><tbody id="outerStars"></tbody></table></div>
-    <p>残差取反推坐标与附件坐标之间的三维直线距离。这个检验只说明构造与给定快照吻合。后续波位映射始终读取附件坐标，保留其舍入精度。</p>
+   <details><summary>同样的投影方法怎样用于更外层的星？</summary><div class="detailbody">
+    <p>换星只需要改变两个角。以 α 为一格，m 是相对参考面的行号，w 是包含半格错位的沿轨格数。用 γ = mα 和 β = wα 代入上面的投影公式即可。比如把稀疏星座的 S3 沿同一面向前再移一格，γ 仍为 8°，β 从 4° 变为 12°。</p>
+    <p>附件中的候选星还可按圈数 J 枚举。m 从 −J 到 J 取整数，每一行的 w 从 −(J − |m|/2) 到 J − |m|/2 以 1 为步长取值。J = 1、2、4 分别得到 7、19、61 个位置。这是对局部快照的描述，推算全球星位仍需各轨道面的朝向和初相位。</p>
    </div></details>
   </section>
   <section id="sevenDetail" class="split">
    <div class="explain">
-    <div class="tag">04 <span>距离核对 · 图 18 与表 10</span></div>
+    <div class="tag">04 <span>星间与星地距离 · 图 18 与表 10</span></div>
     <h2>把七颗星放回地球上空</h2>
     <p>现在回到附件的七星快照。选中任意一颗卫星，比较它到中央星 S0 的直线距离和到地面中心 P 的斜距。切换星座，观察星间距怎样影响地面区域。</p>
     <div class="scenepick"></div>
@@ -217,7 +235,7 @@
     <div><h4>卫星到地面中心的斜距 D</h4><p>从卫星坐标减去 P 的坐标再取长度，即卫星到地面参考点的直线距离。把 P 换成任意波位就得到映射所需的斜距。</p><div class="math">D = √[(x − R<sub>E</sub>)² + y² + z²]<br><span id="slantEq"></span></div></div>
    </div>
    <div class="compareInline"><div class="satbuttons" id="starLength"></div><p id="whyAngle"></p></div>
-   <p class="mini">上方查询栏和表格直接计算附件坐标之间的距离。这里的弦长公式假定两星严格等高，因此最后几米可能随坐标舍入略有变化。</p>
+   <p class="mini">上方查询栏直接计算附件坐标之间的距离。这里的弦长公式假定两星严格等高，因此最后几米可能随坐标舍入略有变化。</p>
    <div class="stephead" id="link-geometry"><span>05</span><h3>从卫星坐标算到地面波位</h3></div>
    <p>判断一颗星能否服务某个波位，要把距离的起点从 S0 换到地面。先把终端放在地面中心 P，再点“换到两星之间”，观察位置改变后哪颗星更近。仰角在地面量，离轴角在卫星上量。</p>
    <div class="pathCalc">
@@ -444,7 +462,7 @@
   <details><summary>查看复算假设、仿真校准和会议结论</summary><div class="detailbody"><p><strong>坐标与顺序</strong>　附件第一张表给出 4,681 个波位中心。中心占第 2 行，后续按环排列，20 层使用前 1,141 个数据点。其余两张表包含 19 和 61 颗候选星。以表 10 确认七星编号，计算保留附件坐标精度。</p><p><strong>基线校准</strong>　华为提议先以卫星接入节点和终端各自的单天线阵元计算耦合损耗与几何指标，关闭波束赋形增益，再引入阵列、调度与业务负载进行系统级评估。</p><p><strong>会议结论</strong>　#127 会议纪要草案记录了七星、地球球面均匀六边形区域、固定布局、按 RSRP 关联以及 0 dB 切换余量等假设。卫星位置、区域间距、最小仰角、复用因子与波束占空比由公司报告。两套星座、25 km 半径和 F = 1.25 是华为的示例。</p></div></details>
  </div>
 </section>
-<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置。两角构造、逐行残差检验、调度分数和功率算例为本页推导与演示。</p>
+<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置。两角构造、投影动画、调度分数和功率算例为本页推导与演示。</p>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 11、30–35，表 10、附录及 SLS_BeamLayout_SatelliteLocations.xlsx</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29。地表网格、参考星座与非均匀用户分布的早期方案</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>

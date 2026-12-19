@@ -327,12 +327,6 @@ function planeWalk(selectStar) {
   changeText('globeHint',step<2?'拖动球体改变视角':step===4?'点击任意入选星，查看与 S0 的距离':'星下方数字为沿轨角 β，拖动可旋转');
   canvas.setAttribute('aria-label',caseText+'星座，第 '+(step+1)+' 步。'+$('walkHeading').textContent+'。'+$('walkDesc').textContent);
   viewButtons.forEach((b,j)=>b.setAttribute('aria-current',j===step?'step':'false'));
-  if($('orderRows').dataset.scene===caseText)return;
-  $('orderRows').dataset.scene=caseText;
-  $('orderRows').innerHTML=[2,3,1,0,4,6,5].map(j=>{
-   let [x,y]=angles[j];
-   return '<tr><td>'+['p−1','p','p+1'][1+y]+'</td><td>'+(x<0?'k−1':x===1?'k+1':'k')+'</td><td>S'+j+'</td><td>'+digits(x*a)+'</td><td>'+digits(y*a)+'</td></tr>'
-  }).join('');
   changeText('rankTest','按'+caseText+'场景的 '+summary.total+' 个候选位置复算，六颗邻星中最远的距离为 '+summary.diagonal+' km，下一颗为 '+summary.next+' km。按距离选六颗邻星能复现这个快照。提案没有将这一选法规定为任意时刻的统一规则。');
  }
  function stop(){

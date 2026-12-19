@@ -28,11 +28,7 @@
 .slotGrid{grid-template-columns:1fr 1.1fr;gap:clamp(20px,3vw,36px);align-items:center}
 .angleWork .math{margin:.7rem 0 .2rem;padding:9px 13px}
 #slotId{font-weight:600;color:#09635d}
-#triangles svg,#sightSketch svg{display:block;width:100%;height:auto}
-#triangles svg{max-width:465px}
-.fullCheck{max-height:374px}
-.fullCheck th{position:sticky;top:0;background:#e7f1f8}
-#outerStars td{font-variant-numeric:tabular-nums}
+#sightSketch svg{display:block;width:100%;height:auto}
 .pathCalc{margin:18px 0 10px;grid-template-columns:minmax(0,.98fr) minmax(0,1fr);gap:0;background:#f5fafc;border:1px solid #d7e8ee;border-radius:16px;overflow:hidden}
 .pathPick,.pathShow{min-width:0;padding:clamp(15px,2vw,27px)}
 .pathPick{display:flex;flex-direction:column;justify-content:center;align-self:stretch;background:#eaf4f7}
@@ -81,3 +77,82 @@
  #pathStats{gap:9px}#pathStats b{font-size:1rem}
  .pathPick .tiny button,.worked .tiny button{padding:4px 8px}
 }
+
+/* The two perpendicular projection planes share OH. */
+.projector{background:#f3f8fb;margin:22px 0;border-radius:16px;overflow:hidden;border:1px solid #d7e5ef}
+.projHeader,.projTabs,.projScale,.projScale label,.projTransport,.projTrack div,.projGuide h4,#projAngles{display:flex;align-items:center}
+.projHeader,.projScale,.projTrack div{justify-content:space-between}
+.projHeader{padding:14px 21px;background:#f3f8fb;gap:9px 30px;flex-wrap:wrap}
+.projHeader .satbuttons{margin-top:0;flex:1;max-width:440px;min-width:min(100%,272px)}
+.projHeader .switch{margin:0}
+.projBody{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(354px,1fr)}
+.projVisual{padding:17px 20px 19px;background:#06182e;color:white;min-width:0;display:flex;flex-direction:column}
+.projTabs{background:#132f4b;border-radius:8px;padding:4px;gap:4px;max-width:475px;width:100%;margin:0 auto}
+.projTabs button{flex:1;white-space:nowrap;color:#d3e7ff;border-radius:6px;font-size:.91rem;font-weight:600;min-height:36px}
+.projTabs button[aria-pressed=true]{background:#def5ff;color:#0a354f}
+.projTabs button[aria-pressed=true]:nth-child(3){background:#c9ffed}
+.projTabs button:hover:not([aria-pressed=true]){background:#2a4c68;color:white}
+#projDock{position:relative;min-height:clamp(330px,29vw,425px);flex:1;margin:3px -8px}
+#projCanvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.projScale{gap:4px 12px;font-size:.825rem;color:#bcd4e5;line-height:1.65}
+.projScale label{gap:6px;white-space:nowrap;color:#e2f2ff;cursor:pointer;min-height:31px}
+#projTrue{margin:0;width:15px;height:15px;accent-color:#47d5b2}
+.projTransport{gap:22px;border-top:1px solid #274055;padding:14px 5px 0 0;margin-top:7px}
+#projPlay{min-width:110px;min-height:41px;border:1px solid #32708a;border-radius:8px;background:#123f59;color:#eafaff;font-size:.9rem;font-weight:650;white-space:nowrap}
+#projPlay:hover{background:#175475}
+.projTrack{flex:1;min-width:0}
+#projTime{margin:0;display:block;width:100%;cursor:ew-resize;appearance:none;accent-color:#ffc45f;height:22px;background:transparent;outline-offset:4px;padding:0}
+#projTime::-webkit-slider-runnable-track{background:linear-gradient(to right,#75c1ff 0 50%,#62e3c7 50%);border-radius:6px;height:5px}
+#projTime::-webkit-slider-thumb{appearance:none;background:#ffd178;width:16px;height:16px;border-radius:50%;margin-top:-5px;border:2px solid #ffefcf}
+.projTrack div{padding:3px 3px 0;line-height:1.1;color:#cde0f4;font:600 13px Arial,sans-serif}
+.projTrack div span:nth-child(2){color:#ffd16f}
+#projCaption{color:#d7ebfb;min-height:3.4em;font-size:.92rem;margin:11px 0 0;line-height:1.7}
+.projGuide{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:20px 23px;gap:16px;background:linear-gradient(135deg,#f0f7fc,#f8fbfd)}
+#projAngles{font-size:.95rem;font-weight:600;color:#254967;line-height:1.6;flex-wrap:wrap;gap:3px 13px}
+.projGuide article{padding:15px 16px 16px;background:white;border:1px solid #dce7f0;border-radius:11px;border-left:4px solid var(--stroke);transition:background .15s}
+#projOne{--ink:#135fa6;--stroke:#4b9be1;--chosen:#e3f2ff}
+#projTwo{--ink:#066959;--stroke:#0baf96;--chosen:#def8f1}
+.projGuide article[data-active=true]{background:var(--chosen)}
+.projGuide h4{color:var(--ink);gap:9px;font-size:1.035rem;letter-spacing:0}
+.projGuide h4 span{width:23px;flex-shrink:0;text-align:center;color:white;line-height:23px;background:var(--ink);font:600 14px/23px Arial;border-radius:50%}
+.projGuide article p{font-size:.945rem;color:#324c64;line-height:1.78;margin:9px 0}
+.projMath{font-size:1rem;line-height:1.74;color:var(--ink);font-family:'Cambria Math',Georgia,'Noto Serif',serif;font-variant-numeric:tabular-nums}
+#projResult{line-height:1.76;color:#254967;font-size:.92rem}
+#projResult b{display:block;color:#074d64;font-size:1.025rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:1060px){
+ .projBody{grid-template-columns:minmax(0,1.28fr) minmax(336px,1fr)}
+ .projGuide{padding:18px 15px;gap:12px}
+ .projVisual{padding-inline:14px}
+ .projGuide article{padding:13px 11px}
+ .projHeader{gap:8px 13px}
+ .projHeader .switch button{padding-inline:10px}
+}
+@media(max-width:845px){
+ .projBody{grid-template-columns:minmax(0,1fr)}
+ .projGuide{display:grid;grid-template-columns:1fr 1fr;padding:16px}
+ #projAngles,#projResult{grid-column:1/-1}
+ #projDock{min-height:0;height:clamp(260px,59vw,425px);flex:none}
+ #projCaption{min-height:1.7em}
+}
+@media(max-width:630px){
+ .projHeader{padding:10px 12px 13px;display:grid;grid-template-columns:minmax(0,1fr)}
+ .projHeader .satbuttons{max-width:none;order:1}
+ .projHeader .switch button{flex:1;font-size:.82rem;min-height:31px}
+ .projGuide{display:flex;gap:12px;padding:14px 12px}
+ .projVisual{padding:12px}
+ .projTabs{gap:2px;padding:3px}
+ .projTabs button{font-size:clamp(.72rem,3.35vw,.9rem);min-height:34px}
+ #projDock{height:clamp(234px,71vw,362px);margin:4px -8px}
+ .projScale{font-size:.76rem;gap:6px}
+ .projScale label{gap:4px}
+ .projTransport{padding-top:11px;gap:14px}
+ #projPlay{min-width:94px;font-size:.85rem}
+ #projCaption{font-size:.875rem;min-height:3.4em}
+ .projGuide h4{font-size:1rem}
+ .projMath{font-size:1rem}
+ #projAngles{font-size:.87rem;gap:4px 9px}
+}
+
+#projTime::-moz-range-track{background:linear-gradient(to right,#75c1ff 0 50%,#62e3c7 50%);border-radius:6px;height:5px}
+#projTime::-moz-range-thumb{background:#ffd178;width:14px;height:14px;border-radius:50%;border:2px solid #ffefcf}
+#projPlay:disabled,#projTime:disabled{opacity:.55;cursor:default}

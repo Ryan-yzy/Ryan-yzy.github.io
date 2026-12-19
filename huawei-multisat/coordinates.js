@@ -9,7 +9,7 @@ function geometryLesson(){
  const sign=x=>(x>0?'+':'')+String(x).replace('-','−'),deg=x=>sign(x)+'°',tup=(v,p=3)=>'('+v.map(x=>f(x,p)).join(', ')+')';
  const write=(i,s)=>$(i).innerHTML=s;
  const elev=(b,s)=>asin(clip(dp(unit(minus(s,b)),unit(b))))/rd;
- let state,view='solid',pointMode='origin',i=0,oldScene=-1,minKey='',lastFrame='';
+ let state,view='solid',pointMode='origin',i=0,minKey='',lastFrame='';
  seg('frameMode',view,v=>{view=v;drawEarth()});
  function drawEarth(){
   if(!state||section!==0)return;
@@ -89,39 +89,15 @@ function geometryLesson(){
   txt('frameHint',note);cv.setAttribute('aria-label',note)
  }
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(drawEarth).observe($('frameDock'));
- function triangleChart(j,b,g){
-  function tri(x,t,glyph,foot,leg,corners,H){
-   const y=91,dy=t===0?0:t>0?-58:58,w=124,X=x+w,Y=y+dy,sg=dy>0?1:-1;
-   const ink='#0b6775',a='#1964bf',org='#ba540b';
-   let s=label(x+70,15,H,navy,14,'middle',620);
-   if(dy!==0){
-    s+=poly([[x,y],[X,y],[X,Y]],'#e3f6fa',ink,1.7)+line(x,y,X,Y,a,2.6);
-    s+='<path d="M '+(X-9)+' '+y+'v'+(sg*9)+'h9" fill="none" stroke="#548399"/>';
-    s+='<path d="M '+(x+35)+' '+y+'a35 35 0 0 '+(sg>0?1:0)+' -3.3 '+(sg*14.8)+'" fill="none" stroke="'+org+'" stroke-width="1.6"/>';
-    s+=label(x+48,y+sg*10+4,glyph,org,15)+label(x+57,y+sg*43+4,H==='沿轨分解'?'r':'ρ',a,17);
-    s+=label(X+13,y+dy/2+5,leg,ink,16)+label(X+14,Y+4,corners[2],navy,13,'middle',650);
-    s+=label(X,y-sg*15+4,corners[1],navy,13);
-   }else{
-    s+=line(x,y,X,y,a,2.3)+label(x+63,y-19,leg+' = 0',org,15)+label(X,y+23,corners[1]+'='+corners[2],navy,13);
-   }
-   s+=dot(x,y,2.9,ink)+dot(X,y,2.9,ink)+dot(X,Y,2.9,a);
-   return s+label(x-9,y+4,'O',navy,13)+label(x+55,y-sg*19+4,foot,ink,16)+label(x+65,177,glyph+' = '+deg(t),org,14,'middle',620)
-  }
-  svg('triangles',373,186,'两次带符号投影，β 为 '+deg(b)+'，γ 为 '+deg(g),tri(18,b,'β','ρ','y',['O','H','S'+j],'沿轨分解')+tri(205,g,'γ','x','z',['O','K','H'],'面内投影'));
- }
+ const projected=projectionLesson();
  function computeSlot(){
-  const {j,a,b,g,rows}=state,dk=b/a-(g?.5:0),m=g/a;
+  const {j,a,b,g}=state,dk=b/a-(g?.5:0),m=g/a;
   const p=m?'p'+sign(m):'p',k=dk?'k'+sign(dk):'k';
   txt('slotId','S'+j+' 取自 '+p+' 面的 '+k+' 星位。每轨 '+(scene?90:45)+' 颗，α = '+a+'°。');
   write('planeValue','γ = mα = ('+sign(m)+') × '+a+'° = '+deg(g));
   write('slotValue','β = (Δk + f) α<br> = ('+sign(dk)+' + '+(m?'½':'0')+') × '+a+'° = '+deg(b));
-  txt('projectionLead','沿用 S'+j+'，轨道半径 r = 6,978 km，β = '+deg(b)+'，γ = '+deg(g)+'。先沿轨道走到星位，得到 y 和投影长度 ρ。此时剩下一个长度为 ρ 的向量，再把它拆成 x 和 z。');
-  txt('symmetry','以 S3 为起点，换到 S2 只改变 β 的正负，只有 y 变号。换到 S5 只改变 γ 的正负，只有 z 变号。S6 的 y、z 都取负。S1 和 S4 在参考面上，γ = 0°，所以 z = 0。');
-  triangleChart(j,b,g);
-  if(oldScene!==scene){
-   const order=rows.slice().sort((a,b)=>a.row-b.row);
-   write('outerStars',order.map(({row,j,m,k,v,d})=>'<tr>'+[row,j<7?'S'+j:'—',sign(m),sign(k),deg(k*a),deg(m*a),...v.map(x=>f(x)),f(d*1000,2)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''));
-  }
+  txt('symmetry','从 S3 换到 S2，只有 y 变号。换到 S5，只有 z 变号。选 S4 时，H 就落在 X 轴上，第二个三角形会收成一条线。');
+  projected.update(state);
  }
  function crossSection(j,E,theta,D){
   const y=E<.29?133+60*E/.29:193,h=242,w=424,dx=Math.max(0,cos(E)*D),dy=sin(E)*D;
@@ -206,7 +182,7 @@ function geometryLesson(){
  $('beamMid').onclick=()=>{pointMode='mid';groundGeometry()};
  $('carryBeam').onclick=()=>{spot=i;other=-1;go(2)};
  function update(s){
-  state=s;computeSlot();groundGeometry();drawEarth();oldScene=scene;
+  state=s;computeSlot();groundGeometry();drawEarth();
  }
  return {update};
 }

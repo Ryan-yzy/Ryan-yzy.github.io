@@ -2,30 +2,20 @@
 // The two-angle parameterization is fitted to the workbook, not an orbit propagator.
 function constellationLesson() {
  const R=6378, r=6978, rad=Math.PI/180, sin=Math.sin,cos=Math.cos;
- const rows=[[2,3,5,6,4,8,7],[2,4,6,5,3,7,8]], signs=[[0,0],[-1,0],[-.5,1],[.5,1],[1,0],[.5,-1],[-.5,-1]];
+ const signs=[[0,0],[-1,0],[-.5,1],[.5,1],[1,0],[.5,-1],[-.5,-1]];
  const pos=(b,g,R0=r)=>[R0*cos(b*rad)*cos(g*rad),R0*sin(b*rad),R0*cos(b*rad)*sin(g*rad)];
- const fmt=(x,p=3)=>(Math.abs(x)<1e-8?0:x).toFixed(p).replace('-','−'), deg=x=>String(x).replace('-','−')+'°', xyz=a=>'('+a.map(x=>fmt(x)).join(', ')+')';
+ const fmt=(x,p=3)=>(Math.abs(x)<1e-8?0:x).toFixed(p).replace('-','−');
  const psi=v=>Math.acos(Math.min(1,Math.max(-1,v[0]/Math.hypot(...v))));
  const node=$('orbitSpace'),cv=$('orbCanvas'),ctx=cv.getContext('2d');
  let star=3,view='local',az=8,el=42,drag=null,hits=[],frame=0;
- const cases=[0,1].map(i=>{
-  const a=i?4:8,J=i?4:2,pts=S[i].concat(DATA.extra[i]),seen=new Set(),checks=[];let max=0;
-  for(let m=-J;m<=J;m++)for(let k=-J+Math.abs(m)/2;k<=J-Math.abs(m)/2;k++){
-   const v=pos(a*k,a*m),ds=pts.map(p=>dist(p,v)),d=Math.min(...ds);
-   const ix=ds.indexOf(d);
-   checks.push({row:ix<7?rows[i][ix]:ix+2,j:ix,m,k,v,d});
-   seen.add(ix);max=Math.max(max,d);
-  }
-  return {a,J,pts,checks,max,matched:seen.size,q:i?90:45,m:i?45:22,n:i?20:40};
- });
+ const cases=[0,1].map(i=>({a:i?4:8,pts:S[i].concat(DATA.extra[i]),q:i?90:45,m:i?45:22,n:i?20:40}));
  const mark=(id,s)=>$(id).innerHTML=s;
  const skyColors={sun:'#ffc269',blue:'#68c4ff',earth:'#52efd0'};
- for (let id of ['starId','starInverse','starCalc','starLength','starSlot','starLink']){
+ for (let id of ['starId','starCalc','starLength','starSlot','starLink']){
    mark(id,range(7).map(j=>'<button data-star="'+j+'" aria-label="选择卫星 S'+j+'">S'+j+'</button>').join(''));
    $(id).onclick=e=>{if(e.target.dataset.star!=null)pick(+e.target.dataset.star)};
  }
  function pick(j){star=j;update()}
- $('satTable').onclick=e=>{let row=e.target.closest('[data-j]');if(row)pick(+row.dataset.j)};
  function resizeCanvas(){
   const w=Math.max(260,node.clientWidth),h=node.clientHeight||370,dpr=Math.min(2,window.devicePixelRatio||1);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
@@ -209,7 +199,7 @@ function constellationLesson() {
   svg('orbitRing',400,320,'单个轨道面有 '+q+' 颗卫星，角间隔 '+a+' 度',s);
  }
  function update(){
-  const {a,m,q,pts,n,max,matched}=cases[scene],arr=S[scene],v=arr[star],b=signs[star][0]*a,g=signs[star][1]*a,ideal=pos(b,g),rho=r*cos(b*rad);
+  const {a,m,q,pts,n}=cases[scene],arr=S[scene],v=arr[star],b=signs[star][0]*a,g=signs[star][1]*a,ideal=pos(b,g),rho=r*cos(b*rad);
   const p=psi(v),angle=fmt(p/rad),D=dist(P[0],v),L=dist(v,arr[0]),j=star;
   txt('satTotal',num(m*q));txt('satAngle',a+'°');txt('satTier',n+' 层');
   txt('deployHint',m+' 个轨道面，每轨 '+q+' 颗。附件列出 '+pts.length+' 颗局部候选星，表 10 从中标出 7 颗。S0 到 S4 的直线距离约 '+fmt(dist(arr[0],arr[4]),1)+' km。');
@@ -218,20 +208,12 @@ function constellationLesson() {
   txt('psiNow',angle+'°');txt('chordNow',fmt(L,1)+' km');txt('slantNow',fmt(D,1)+' km');
   all('button[data-star]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.star===star)));
   mark('angleRows','<div class="angleRow"><span>上行</span><b>S2、S3</b><span>β = −'+a/2+'°、+'+a/2+'°</span><span>γ = +'+a+'°</span></div><div class="angleRow"><span>中行</span><b>S1、S0、S4</b><span>β = −'+a+'°、0°、+'+a+'°</span><span>γ = 0°</span></div><div class="angleRow"><span>下行</span><b>S6、S5</b><span>β = −'+a/2+'°、+'+a/2+'°</span><span>γ = −'+a+'°</span></div>');
-  const rs=rows[scene][star],actualRho=Math.hypot(v[0],v[2]);
-  const betaRead=Math.atan2(v[1],actualRho)/rad,gammaRead=Math.atan2(v[2],v[0])/rad;
-  const where=j===0?'中央星位于正 X 轴上，两个角都为零。':(g?'它在'+(g>0?'上':'下')+'方一行，沿 Y 的方向相对中央星错开半个标称角间隔。':'它与中央星在同一行，沿 Y 的方向相差一个标称角间隔。');
-  mark('inverseValues','<p><strong>S'+j+' · 附件第 '+rs+' 行</strong>　(x, y, z) = '+xyz(v)+' km</p><div class="math">ρ = √[('+fmt(v[0])+')² + ('+fmt(v[2])+')²] ≈ '+fmt(actualRho)+' km<br>β = atan2('+fmt(v[1])+', '+fmt(actualRho)+') ≈ '+fmt(betaRead,5)+'°<br>γ = atan2('+fmt(v[2])+', '+fmt(v[0])+') ≈ '+fmt(gammaRead,5)+'°</div><p>'+where+' 取 β = '+deg(b)+'、γ = '+deg(g)+'，这与按星位得到的两个角一致。</p>');
-  mark('workedValues','<p><strong>S'+j+' · 第 '+rs+' 行</strong>　β = '+deg(b)+'，γ = '+deg(g)+'</p><div class="math">y = 6978 sin('+deg(b)+') ≈ '+fmt(ideal[1])+' km<br>ρ = 6978 cos('+deg(b)+') ≈ '+fmt(rho)+' km<br>x = ρ cos('+deg(g)+') ≈ '+fmt(ideal[0])+' km<br>z = ρ sin('+deg(g)+') ≈ '+fmt(ideal[2])+' km</div><p>反推坐标（km）<br><b>'+xyz(ideal)+'</b></p><p>附件坐标（km）<br><b>'+xyz(v)+'</b></p><p class="mini">两点相距约 '+fmt(1000*dist(v,ideal),2)+' m。附件的 X 分量通常只保留到 0.01 km，显示时末尾补零便于对比。</p>');
-  txt('coordSource','当前工作表为 '+(scene?'Satellite Locations (45 x 90)':'Satellite Location (22 x 45)')+'。卫星编号按表 10 排列，附件第 1 行是表头。X、Y、Z 取附件数据，β、γ 是反推出的标称角。点击任意行可切换验算对象。');
-  mark('satTable',arr.map((p,j)=>'<tr data-j="'+j+'" class="'+(j===star?'selectedStar':'')+'"><td><button aria-label="验算 S'+j+'">S'+j+'</button></td><td>'+rows[scene][j]+'</td><td>'+deg(signs[j][0]*a)+'</td><td>'+deg(signs[j][1]*a)+'</td>'+p.map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+fmt(psi(p)/rad)+'°</td><td>'+fmt(dist(p,arr[0]))+'</td></tr>').join(''));
-  txt('allResidual','当前场景共匹配 '+matched+' / '+pts.length+' 个不同的附件坐标，最大位置残差约 '+fmt(max*1000,2)+' m。');
   txt('psiEq','S0 与 S'+j+' 的夹角约为 '+angle+'°');
   txt('chordEq','≈ '+fmt(2*r*sin(p/2),2)+' km');txt('arcEq','≈ '+fmt(R*p,2)+' km');txt('slantEq','≈ '+fmt(D,2)+' km');
   txt('whyAngle','当前选择 S'+j+'。'+(j===0?'S0 与自身相距 0 km，星下点就是 P，到 P 的斜距为 600 km。':(g?'两个方向同时偏移，ψ 约为 '+angle+'°，比 '+a+'° 大。':'因为 γ 为 0，ψ 等于 |β|，约为 '+a+'°。'))+' 比较 S4 和 S3，星间直线距离分别为 '+fmt(dist(arr[4],arr[0]),1)+' km 和 '+fmt(dist(arr[3],arr[0]),1)+' km。');
   projection();ringFig();paint();
   flights.select(j);
-  geolab.update({j,a,b,g,v,ideal,rho,rows:cases[scene].checks});
+  geolab.update({j,a,b,g,v,ideal,rho});
  
  }
  return {update,selectStar:pick}

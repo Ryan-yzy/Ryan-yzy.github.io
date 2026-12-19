@@ -47,7 +47,7 @@
 .twoUp.alignMid{align-items:center;grid-template-columns:1fr 1.14fr}
 .twoUp p+p,.worked p,.why p{margin-top:.7rem}
 .diagram,.worked{background:#f6fafd;border:1px solid #dde8f0;border-radius:12px;padding:20px 22px}
-.diagram svg,#triangles svg{max-width:100%;width:100%;height:auto;margin:auto}
+.diagram svg{max-width:100%;width:100%;height:auto;margin:auto}
 #orbitRing svg{max-width:410px}
 #triangles svg{max-width:455px}
 .worked{background:#eff9f8;border-color:#d3ebe8;padding:22px 26px}
@@ -58,9 +58,6 @@
 #angleRows{margin:1em 0}
 .angleRow{font-size:.93rem;padding:10px 0;border-bottom:1px solid #d5e6ec;display:grid;grid-template-columns:1fr 2.4fr 3.6fr 1.65fr;gap:5px;color:#2a4a68}
 .angleRow b{font-weight:570}
-#satTable tr{cursor:pointer}
-#satTable tr:hover,#satTable .selectedStar{background:#e4f5f4}
-#satTable button{padding:2px 10px 2px 0;text-decoration:underline;text-underline-offset:4px}
 .compareInline{margin:20px 0;justify-content:start;gap:24px;background:#f2f8fb;border-radius:10px;padding:17px 21px}
 .compareInline .satbuttons{margin-top:0;flex:0 0 38%}
 .why{margin:1.2rem 0 1.5rem;max-width:1020px}
