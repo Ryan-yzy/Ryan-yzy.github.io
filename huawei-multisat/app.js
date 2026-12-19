@@ -138,49 +138,10 @@ function calc(g,f){
  const lv=g.d.map(row=>{let x=row.filter(v=>v<=limit).length;counts[Math.min(x,4)]++;return x});
  return {limit,counts,lv}
 }
-const scheme=['#35445e','#87c9ed','#0ba89c','#f9ae49','#9468ce'];
-let currentCoords=[];
-function drawMap(){
- const g=sets[scene],f=+$('factor').value,{limit,counts,lv}=calc(g,f);
- txt('facVal',f.toFixed(2));txt('thEq','门限 = '+f.toFixed(2)+' × '+g.base.toFixed(2)+' ≈ '+limit.toFixed(2)+' km');
- txt('nTotal',num(g.count));txt('nocand',num(counts[0]));txt('overlap',pct(1-(counts[0]+counts[1])/g.count));
- txt('mapHint','S0 初始关联 '+num(g.refcount)+' 个波位。多星可选的比例按至少两颗卫星满足门限的波位数除以全部波位数计算。');
- let w=size('mapViz'),h=Math.min(465,w*.89),cx=w/2,cy=h/2;
- let z=Math.min((w/2-12)/Math.max(...g.pts.map(p=>Math.abs(p[1]))),(h/2-12)/Math.max(...g.pts.map(p=>Math.abs(p[2]))));
- let xy=p=>[cx+p[1]*z,cy-p[2]*z],r=z*22.1;
- currentCoords=g.pts.map(xy);
- let groups=['','','','',''];
- currentCoords.forEach(([x,y],i)=>{groups[Math.min(4,lv[i])]+='M'+hex(x,y,r).map(pair).join('L')+'Z'});
- let s=groups.map((d,i)=>'<path fill="'+scheme[i]+'" d="'+d+'"/>').join('');
- S[scene].forEach((v,j)=>{const [x,y]=xy(v.map(a=>a*6378/Math.hypot(...v))),a=sz(w,13,10);s+=dot(x,y,a,'#102d4c','#fff',1)+label(x,y+4,'S'+j,'white',sz(w,12,10),'middle',650)});
- s+=dot(...currentCoords[spot],8,'none','#fff',4)+dot(...currentCoords[spot],8,'none',navy,1.9);
- let unit=scene?200:400;
- s+=line(4,20,4+z*unit,20,navy,1.4)+label(4,15,unit+' km',navy,12,'start');
- svg('mapViz',w,h,'每个波位的候选星数量，当前选中附件第 '+(spot+2)+' 行',s);
- $('mapLegend').innerHTML=counts.map((q,i)=>'<span><b class="swatch" style="background:'+scheme[i]+'"></b>'+['无','1 星','2 星','3 星','≥4 星'][i]+' · '+num(q)+'</span>').join('');
- let row=g.d[spot],id=g.idx[spot],dmax=Math.max(limit,...row)*1.03;
- $('rownum').max=g.count+1;$('rownum').value=spot+2;txt('rowinfo','第 '+(spot+2)+' 行 · 第 '+(ring(spot)+1)+' 层 · ECEF ('+P[spot].map(q=>q.toFixed(3)).join(', ')+') km');
- $('bars').innerHTML='<p class="mini">橙线为当前斜距门限 '+limit.toFixed(2)+' km</p>'+row.map((q,j)=>'<div class="bar"><strong>S'+j+'</strong><div class="track" style="--mark:'+pct(limit/dmax)+'"><i class="'+(q<=limit?'ok':'')+'" style="width:'+pct(q/dmax)+'"></i></div><span>'+q.toFixed(2)+' km</span><span class="'+(q<=limit?'yes':'')+'">'+(q>limit?'门限外':id===j?'最近星':'可选')+'</span></div>').join('');
- let inside=row.map((d,i)=>d<=limit?'S'+i:'').filter(Boolean);
- const v=S[scene][id],vec=P[spot].map((x,a)=>x-v[a]),ext=g.d.findIndex((rr,ii)=>g.idx[ii]===0&&rr[0]===g.base);
- txt('slantExample','当前第 '+(spot+2)+' 行，最近星为 S'+id+'。波位坐标减去卫星坐标为 ('+vec.map(v=>v.toFixed(3)).join(', ')+') km。取长度得到 '+row[id].toFixed(3)+' km。');
- txt('thresholdExample','S0 初次分到 '+num(g.refcount)+' 个波位，其中第 '+(ext+2)+' 行达到最大斜距 '+g.base.toFixed(3)+' km。乘以 '+f.toFixed(2)+' 后，共同门限为 '+limit.toFixed(3)+' km。');
- txt('directionExample','对第 '+(spot+2)+' 行，满足门限的卫星为 '+(inside.join('、')||'零颗')+'。S'+id+' 指向这个波位的单位向量为 ('+vec.map(v=>(v/row[id]).toFixed(4)).join(', ')+')。'+(!inside.length?'这是几何方向，该波位未通过筛选。':''));
- let least=Math.min(...row)/g.base;
- let two=range(7).sort((a,b)=>row[a]-row[b]).slice(0,2);
- $('livePoint').innerHTML='<strong>第 '+(spot+2)+' 行 · '+inside.length+' 星可选</strong><span>最近两星　'+two.map(j=>'S'+j+'　'+row[j].toFixed(1)+' km').join('　')+'</span>';
- txt('pointReadout',inside.length?'共有 '+inside.length+' 颗候选星，分别为 '+inside.join('、')+'。最近的是 S'+id+'。几何筛选只决定可服务范围，实际服务星还要结合关联和调度选择。':'最近的 S'+id+' 也超出门限。该波位需要 F 至少约为 '+least.toFixed(4)+' 才能入选。这里保留空缺，以便核对提案。')
-}
+const assocLinks=['map-walk','map-distance','map-reference','map-limit','map-meaning'];
+const assoc=associationLesson();
+function drawMap(){assoc.render()}
 function chooseSpot(i){spot=i;other=-1;drawMap()}
-$('mapViz').addEventListener('click',e=>{
- let svg=$('mapViz').firstElementChild,pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
- let a=0,best=1e9;currentCoords.forEach(([x,y],i)=>{let q=Math.hypot(x-pt.x,y-pt.y);if(q<best){a=i;best=q}});
- if(best<18)chooseSpot(a)
-});
-$('chooseRow').onclick=()=>{let el=$('rownum');if(!el.reportValidity()||!el.value)return;chooseSpot(+el.value-2)};
-$('rownum').required=true;$('rownum').onkeydown=e=>{if(e.key==='Enter')$('chooseRow').click()};
-$('samplePoint').onclick=()=>chooseSpot(91);$('centerPoint').onclick=()=>chooseSpot(0);$('boundaryPoint').onclick=()=>chooseSpot(sets[scene].far);
-$('resetF').onclick=()=>setSlider('factor',1.25);slider('factor',drawMap);
 $('saveMap').onclick=()=>{
  let g=sets[scene],F=+$('factor').value,{limit,lv}=calc(g,F);
  let csv=['附件行号,层数,X_km,Y_km,Z_km,最邻近卫星,F,门限_km,候选数,候选星,'+range(7).map(i=>'S'+i+'_km').join(',')];
@@ -257,7 +218,7 @@ slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
 const deep=location.hash.slice(1);
-changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
+changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=assocLinks.includes(deep)?2:gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
 go(Math.max(start,0),false);
-if(lessonIds.includes(deep)||gridLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
+if(lessonIds.includes(deep)||gridLinks.includes(deep)||assocLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
 else if(start>=0)$('lab').scrollIntoView({behavior:'instant'});

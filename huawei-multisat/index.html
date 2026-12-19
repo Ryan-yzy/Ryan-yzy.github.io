@@ -16,7 +16,9 @@
 <script defer src="coordinates.js?v=project1"></script>
 <link rel="stylesheet" href="ground.css?v=angles2">
 <script defer src="ground.js?v=angles2"></script>
-<script defer src="app.js?v=land1"></script>
+<link rel="stylesheet" href="association.css?v=map3">
+<script defer src="association.js?v=map3"></script>
+<script defer src="app.js?v=map3"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -475,46 +477,141 @@
   </section>
  </article>
  <article role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-  <section class="split">
-   <div class="explain">
-    <div class="tag">Proposal 33 <span>按附件复算</span></div>
-    <h2>一个波位有几颗候选星？</h2>
-    <p>先把每个波位暂时分给最近卫星，找出 S0 在这一步所分到波位的最大斜距 d。再把 d 乘以重叠因子 F，得到所有卫星共用的斜距门限。</p>
-    <div class="scenepick"></div>
-    <div class="param"><label for="factor">覆盖重叠因子 F</label><output id="facVal"></output></div><input id="factor" type="range" step="0.01" min="1" max="1.5" value="1.25">
-    <div class="equalend mini"><span>1.00</span><button class="textbutton" id="resetF">恢复提案示例 1.25</button><span>1.50</span></div>
-    <div id="thEq" class="math"></div>
-    <div class="numbers"><div><small>多星可选</small><b id="overlap"></b></div><div><small>无候选星</small><b id="nocand"></b></div><div><small>波位总数</small><b id="nTotal"></b></div></div>
-    <p class="mini" id="mapHint"></p>
+  <section id="map-walk" class="assoc">
+   <div class="assocHead">
+    <div><div class="tag">Proposal 33 · Figure 20 <span>华为、海思 · 固定波位</span></div>
+    <h2>同一个地面波位，为什么能选到多颗星？</h2></div>
+    <div class="switch full" id="assocScene" aria-label="映射场景"><button data-s="0">稀疏 · 40 层</button><button data-s="1">稠密 · 20 层</button></div>
    </div>
-   <div class="visual mapvisual">
-    <div class="vtop"><h3>候选星数量分布</h3><button class="textbutton" id="saveMap"><i data-icon="table"></i>导出 CSV</button></div>
-    <div id="mapViz" class="viz clickable"></div>
-    <div id="mapLegend" class="legend"></div><div id="livePoint" class="pointread" aria-live="polite"></div>
-    <p class="caption">点选波位，下方可查全部七条斜距。S0 至 S6 表示星下点，圆环标出当前波位。图中每种颜色代表可选卫星的数量。</p>
+   <p class="assocLead">前两节已经确定了七颗卫星和地面六边形。现在固定其中一个六边形，把中心记作 <strong>G</strong>。先看它离谁最近，再看还有谁足够近。<strong>第一次分区用来定距离门限，第二次筛选才得到候选星。</strong></p>
+   <div class="assocSteps" id="mapSteps" role="group" aria-label="波位映射演示步骤">
+    <button><span>1</span>量斜距</button><button><span>2</span>找最近星</button><button><span>3</span>定基准</button><button><span>4</span>看单星</button><button><span>5</span>叠加七星</button>
+   </div>
+   <div class="assocLab" id="assocLab">
+    <figure class="assocFigure">
+     <div class="assocLine"><b id="assocFigTitle"></b><span id="assocFigInfo"></span></div>
+     <div id="mapViz"></div>
+     <div class="legend" id="stageLegend"></div>
+     <figcaption id="mapHint"></figcaption>
+    </figure>
+    <div class="assocStory">
+     <div aria-live="polite">
+      <small id="assocKicker"></small><h3 id="assocTitle"></h3>
+      <p id="assocText"></p><div id="assocResult"></div>
+     </div>
+     <div id="footControls" hidden>
+      <div class="satbuttons" id="footStars" role="group" aria-label="查看这颗星的候选范围"><button>S0</button><button>S1</button><button>S2</button><button>S3</button><button>S4</button><button>S5</button><button>S6</button></div>
+     </div>
+     <div id="mapAdjust" hidden>
+      <div class="param"><label for="factor">覆盖重叠因子 F</label><output id="facVal" for="factor"></output></div>
+      <input id="factor" type="range" step="0.01" min="1" max="1.5" value="1.25">
+      <div class="assocLine"><button class="textbutton" id="unitF">F = 1</button><button class="textbutton" id="resetF">恢复提案示例 1.25</button></div>
+     </div>
+     <p id="assocReason"></p>
+     <div class="assocMove"><button class="textbutton" id="assocBack">← 上一步</button><button class="bluebtn" id="assocNext"></button></div>
+    </div>
+   </div>
+   <div class="assocQuick">
+    <div><b id="livePoint"></b><p class="mini" id="rowinfo"></p></div>
+    <div class="picks" id="placePicks" role="group" aria-label="选择地面波位 G">
+     <button id="samplePoint">第 7 层示例</button><button id="centerPoint">中心 P</button><button id="edgePoint">S0 分区最远点 E</button><button id="boundaryPoint">区域边缘</button>
+    </div>
+   </div>
+   <div class="groundNav" aria-label="映射推导">
+    <a href="#map-distance">01　斜距和波束方向</a><a href="#map-reference">02　基准距离从哪来</a><a href="#map-limit">03　谁能通过门限</a><a href="#map-meaning">04　关联后做什么</a>
    </div>
   </section>
-  <section class="learn">
-   <div class="equalend rowtop"><h3>逐星判断这个波位能否入选</h3><div class="rowjump"><label for="rownum">附件行号</label><input type="number" min="2" max="4682" value="93" id="rownum"><button id="chooseRow" class="bluebtn">定位</button></div></div>
-   <div id="rowinfo"></div><div class="picks"><button id="samplePoint">第 93 行</button><button id="centerPoint">中心点</button><button id="boundaryPoint">边界最远点</button></div>
-   <div id="bars" class="barset"></div>
-   <p class="insight" id="pointReadout"></p>
-   <div class="why">
-    <h4>第一步　从两个三维坐标算一条斜距</h4>
-    <p>波位编号 i 按附件第一张表从 0 起算，行号为 i + 2。卫星编号 j 取 0 到 6。记 bᵢ = (Xᵢ, Yᵢ, Zᵢ) 为地面中心，sⱼ = (xⱼ, yⱼ, zⱼ) 为卫星位置，均以 km 为单位。把三个坐标差分别平方、求和再开方，得到直线传播距离 dᵢⱼ。</p>
-    <div class="math">dᵢⱼ = ‖bᵢ − sⱼ‖₂<br>= √[(Xᵢ − xⱼ)² + (Yᵢ − yⱼ)² + (Zᵢ − zⱼ)²]</div>
-    <p class="insight" id="slantExample"></p>
-    <h4>第二步　用中央星初始分到的波位确定门限</h4>
-    <p>对每个波位比较七条斜距。arg min 返回最小距离对应的卫星编号 j*(i)。本页在精确等距时选择编号较小者。只取初次分给 S0 的波位，在其中取最大斜距 d，作为所有卫星共用的标尺。</p>
-    <div class="math">j*(i) = arg minⱼ dᵢⱼ<br>d = max {dᵢ₀ | j*(i) = 0}<br>d<sub>th</sub> = F × d</div>
-    <p>F 是无量纲的覆盖重叠因子，提案要求 F ≥ 1，图 20 取 1.25。此值让斜距门限 d<sub>th</sub> 比 d 大 25%，地面覆盖半径和重叠面积不会按相同比例增加。</p>
-    <p class="insight" id="thresholdExample"></p>
-    <h4>第三步　重新检查所有卫星，确定候选波位与波束方向</h4>
-    <div class="math">Bⱼ = { i | dᵢⱼ ≤ d<sub>th</sub> }<br>uⱼᵢ = (bᵢ − sⱼ) / dᵢⱼ</div>
-    <p>Bⱼ 收集卫星 j 满足门限的全部波位编号，同一波位可进入多个集合。uⱼᵢ 是卫星指向波位的单位向量。先用目标位置减去发射点位置，再除以距离把向量长度归一。要计算离轴增益，还需把这个方向变换到天线自身的坐标系。</p>
-    <p id="directionExample" class="insight"></p>
-    <p class="mini">页面严格使用同一门限，未强制保留初始分配。没有卫星满足门限时仍保留该波位并计入空缺。即使 F = 1，也可能存在重叠或空缺。实际服务还需结合接收功率和调度。</p>
+  <section class="learn assocNotes steps">
+   <div class="stephead" id="map-distance"><span>01</span><h3>从星上看 G，往哪里指？有多远？</h3></div>
+   <p>第 1 节给出卫星坐标，第 2 节给出地面中心坐标。两者都在地心地固坐标系（ECEF）里。将卫星与 G 连成一条直线，就得到一条星地链路。<strong>线段长度是斜距，从卫星指向 G 的方向是波束轴的目标方向。</strong>上一节沿地表走的弧长用于排布波位，这一步用的是空间直线长度。</p>
+   <div class="assocTwo">
+    <div>
+     <h4>坐标相减得到指向，取长度得到斜距</h4>
+     <p>波位编号 i 从 0 开始，卫星编号 j 取 0 到 6。把 G 的坐标写成 bᵢ = (Xᵢ, Yᵢ, Zᵢ)，把卫星 Sⱼ 的坐标写成 sⱼ = (xⱼ, yⱼ, zⱼ)，单位均为 km。从卫星出发，终点减起点得到向量 vⱼᵢ。</p>
+     <div class="math">vⱼᵢ = bᵢ − sⱼ<br>dᵢⱼ = ‖vⱼᵢ‖ = √[(Xᵢ − xⱼ)² + (Yᵢ − yⱼ)² + (Zᵢ − zⱼ)²]<br>uⱼᵢ = vⱼᵢ / dᵢⱼ</div>
+     <p>三个轴互相垂直，所以用勾股定理求长度。再除以自身长度，得到只保留方向的单位向量 uⱼᵢ。它给出地固系中的波束指向。计算天线增益时还需换到星载天线坐标系。</p>
+    </div>
+    <div class="assocWork">
+     <h4>固定 G，换一颗卫星试试</h4>
+     <div class="satbuttons" id="rangeStars" role="group" aria-label="计算这颗星到 G 的斜距"><button>S0</button><button>S1</button><button>S2</button><button>S3</button><button>S4</button><button>S5</button><button>S6</button></div>
+     <div id="rayValues"></div>
+     <p id="slantExample"></p>
+    </div>
    </div>
+   <div class="stephead" id="map-reference"><span>02</span><h3>为什么先找最近星，再找 S0 的最远点？</h3></div>
+   <p>只用“最近”这个条件，每个波位都能分到一颗星，但看不出两颗星的覆盖范围能重叠多少。华为先用七星的位置划出自然分区，再从中央分区量出一个基准距离 d。这样换一套星座，基准距离也会跟着星间距变化。</p>
+   <div class="assocTwo">
+    <div>
+     <h4>先对每个波位做一次最小值比较</h4>
+     <div class="math">j*(i) = arg min<sub>j = 0,…,6</sub> dᵢⱼ<br>A₀ = { i | j*(i) = 0 }</div>
+     <p>把同一波位的七条斜距放在一起比较。arg min 返回最短那条线对应的卫星编号 j*(i)。把最近星为 S0 的所有波位放在一起，得到初始集合 A₀。精确等距时本页取编号较小者。</p>
+     <h4>然后只在 A₀ 内取一次最大值</h4>
+     <div class="math">d = max<sub>i ∈ A₀</sub> dᵢ₀<br><span id="baseRead"></span></div>
+     <p>把达到最大值的一个波位记为 E。E 是地面上的波位中心。用 S0 到 E 的斜距作基准，就能在 F = 1 时保留 S0 原分区内的全部中心。直接拿全图最远的点来算，会把本来靠近邻星的外圈波位也算进 S0 的基准范围。</p>
+    </div>
+    <figure class="assocCut">
+     <div class="assocLine"><b>沿 S0、P、E 所在的平面切开</b><span>局部截面</span></div>
+     <div id="refCut"></div>
+     <figcaption id="refLegend"></figcaption>
+     <div class="param"><label for="cutF">拖动 F，看门限落点 T 怎么移动</label><output id="cutFValue" for="cutF"></output></div>
+     <input id="cutF" type="range" step=".01" min="1" max="1.5" value="1.25">
+     <div class="assocLine"><button id="cutOne" class="textbutton">让 T 回到 E</button><button id="cutReset" class="textbutton">恢复 F = 1.25</button></div>
+    </figure>
+   </div>
+   <p class="insight" id="thresholdExample"></p>
+   <details><summary>25 km、600 km、d 和门限各量在哪里？为什么放宽 25% 后地面半径不会同步增大 25%？</summary>
+    <div class="detailbody">
+     <p>25 km 是一个小六边形中心到顶点的参考半径。600 km 是中央星 S0 到星下点 P 的高度 h。d 是 S0 到初始边界波位 E 的斜距。乘上 F 后的 d<sub>th</sub> 是 S0 到门限落点 T 的斜距。T 可以落在两个网格中心之间。</p>
+     <p>把局部截面向下延伸到地心 O。三角形 OS0T 的三条边长已知，OS0 = R<sub>E</sub> + h，OT = R<sub>E</sub>，S0T = d<sub>th</sub>。用余弦定理求出 P 和 T 所对的地心角 β，再用上一节的弧长公式换回地面距离。这里 R<sub>E</sub> = 6,378 km。</p>
+     <div class="math">β = arccos { [(R<sub>E</sub> + h)² + R<sub>E</sub>² − d<sub>th</sub>²] / [2R<sub>E</sub>(R<sub>E</sub> + h)] }<br>弧 PT 长度 = R<sub>E</sub> β　（β 用弧度）<br><span id="arcChange"></span></div>
+     <p>这个截面用于解释门限在地球表面圈出多大范围。实际判定直接比较各波位的三维斜距，保留附件坐标精度。</p>
+    </div>
+   </details>
+   <div class="stephead" id="map-limit"><span>03</span><h3>用同一条门限，重新判断七颗星</h3></div>
+   <p>现在回到 G。让所有卫星使用同一个斜距上限 d<sub>th</sub> = F × d。每颗星独立比较一次，小于或等于门限就入选。这里 F 是无量纲的覆盖重叠因子，提案取 F ≥ 1，图 20 用 1.25。滑块上限 1.50 仅用于演示。</p>
+   <div class="assocTwo decision">
+    <div>
+     <h4 id="pointTitle"></h4><p class="mini" id="localScene"></p>
+     <div class="picks" id="checkPicks" role="group" aria-label="切换波位并比较斜距"><button>第 7 层示例</button><button>中心 P</button><button>最远点 E</button><button>区域边缘</button></div>
+     <div class="param"><label for="barF">覆盖重叠因子 F</label><output id="barFValue" for="barF"></output></div>
+     <input id="barF" type="range" step=".01" min="1" max="1.5" value="1.25">
+     <div class="assocLine"><button id="barOne" class="textbutton">F = 1</button><button id="barReset" class="textbutton">恢复 F = 1.25</button></div>
+     <div class="math" id="thEq"></div>
+     <p id="pointReadout" aria-live="polite"></p>
+     <button class="bluebtn" id="nextAssociation"></button>
+    </div>
+    <div class="assocWork">
+     <h4>从近到远排好，看哪几条线达标</h4>
+     <p class="mini">橙线是共同门限，绿色条是已入选的卫星。</p>
+     <div id="bars" class="barset"></div>
+     <p id="nextReason" class="mini"></p>
+    </div>
+   </div>
+   <p class="insight" id="fContrast"></p>
+   <details><summary>为什么 F = 1 时也会有重叠，甚至有的波位一颗星都选不到？</summary><div class="detailbody">
+    <p>最近星分区的边界由相邻卫星共同决定。按相同斜距截出的范围在理想球面上是以各星下点为中心的圆形区域。这些区域叠在一起，边界不会刚好拼成原来的分区。</p>
+    <p id="gapsExplained"></p>
+    <p>本页对全部七颗星重新比较，不强制保留最近星，也不截断候选星数量。零颗表示在这组七星和当前门限下没有中心映射，无法据此认定真实系统在此没有信号。</p>
+   </div></details>
+   <div class="stephead" id="map-meaning"><span>04</span><h3>把同一组结果，从地面和星上各读一次</h3></div>
+   <p>想象每次通过门限，就从卫星到波位画一条线。固定地面一点，数连到它的卫星。固定一颗卫星，数它能够指向的地面波位。两种读法用的是同一批线。</p>
+   <div class="assocTwo assocRead">
+    <div><h4>从 G 看，哪些星是候选？</h4><div class="math">Cᵢ = { j | dᵢⱼ ≤ d<sub>th</sub> }</div><p id="directionExample"></p><button class="textbutton" id="showMany">在全图看候选星数量 ↑</button></div>
+    <div><h4>从一颗星看，哪些波位组成它的覆盖范围？</h4><div class="math">Bⱼ = { i | dᵢⱼ ≤ d<sub>th</sub> }</div><p id="satRead"></p><button class="textbutton" id="showOne"></button></div>
+   </div>
+   <div class="assocLine"><strong id="statTitle"></strong><button class="textbutton" id="saveMap"><i data-icon="table"></i>导出当前映射 CSV</button></div>
+   <div class="numbers"><div><small>波位总数</small><b id="nTotal"></b></div><div><small>多星可选占比</small><b id="overlap"></b></div><div><small>无候选星</small><b id="nocand"></b></div></div>
+   <div id="mapLegend" class="legend"></div>
+   <p id="statNote" class="mini"></p>
+   <details><summary>按附件行号定位其他波位</summary><div class="detailbody">
+    <p>波位编号 i 从 0 起，附件第一张表第 1 行是标题，第 i + 2 行对应波位 i。选择后会回到七星叠加图。</p>
+    <div class="rowjump"><label for="rownum">附件行号</label><input type="number" min="2" max="4682" value="93" id="rownum" required><button id="chooseRow" class="bluebtn">定位到图上</button></div>
+   </div></details>
+   <h4>到这一步，仿真还缺哪些决定？</h4>
+   <p><strong>候选映射</strong>给每颗星一组可以瞄准的中心，集合中所有六边形合在一起就是这里所说的卫星覆盖范围（footprint）。卫星移动时，固定地面网格不动，用新星位重新计算距离和映射。</p>
+   <p><strong>终端关联</strong>决定一个具体用户由谁服务。会议纪要草案中，用户设备（UE）按参考信号接收功率（RSRP）关联。用户可以偏离六边形中心，接收功率也受波束增益等因素影响，因此仿真中还要根据终端处的接收功率选择服务小区。</p>
+   <p><strong>波束激活</strong>决定当前时刻哪些方向真正发射。即使两颗卫星都能指向 G，也要结合调度、时频资源和天线增益，才能算终端收到的干扰。下一节用一个小规模例子解释如何分配点亮时间。</p>
+   <p class="mini">依据华为、海思 R1-2609325 的 Proposal 32、33 和图 20，以及 RAN1 #127 会议纪要草案第 10.7.1 节。图中使用附件的 25 km 波位网格与两套七星坐标。数值、门限截面和临界 F 均为本页复算。稠密场景只取原图黑框对应的 20 层。与原图的差异见<a href="#audit">复算核对</a>。</p>
   </section>
  </article>
  <article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
