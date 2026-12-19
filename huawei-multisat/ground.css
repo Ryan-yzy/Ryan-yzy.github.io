@@ -1,0 +1,91 @@
+#beam-radius,#grid-corners,#slerp,#grid-count{scroll-margin-top:96px}
+.terrain{--sea:#006c72;--navy:#051b32}
+.terrain p{line-height:1.88}
+.groundFlex,.groundFlex label,.groundNav,.groundNav a,.arcControls,.arcDetail{display:flex;align-items:center}
+.groundFlex,.arcControls,.arcDetail{gap:10px;justify-content:space-between;flex-wrap:wrap}
+.groundFlex label{gap:4px;cursor:pointer;font-size:.91rem}
+.groundNav{gap:8px;flex-wrap:wrap;margin:17px 0}
+.groundNav a{border-radius:7px;background:#eff6fa;border:1px solid #d7e6f0;font-size:.9rem;padding:6px 11px;color:#075674;font-weight:630}
+.groundNav a:hover{color:#00585f;background:#d8f1ef}
+.earthPair,.arcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:clamp(19px,3.3vw,52px);margin:23px 0}
+.earthPair p{margin-top:.65rem}
+.earthPair .param{margin-top:1rem}
+.earthPair .math{margin:.7rem 0}
+.earthPair .math span,.terrain .math span{display:block;color:var(--sea);margin-top:.32em;font-size:1.01rem;font-family:inherit}
+.earthPair.equations{align-items:start}
+.earthPair figcaption,.arcPair figcaption{margin:0;line-height:1.74;text-align:left;font-size:.9rem}
+.radFrame{border:1px solid #dce7f0;background:#f5f9fc;border-radius:16px;overflow:hidden;padding:22px 15px 17px}
+.radFrame figcaption{text-align:center;color:#506781}
+#radiusHint{font-size:.86rem;color:#516a81;flex:1;min-width:160px}
+#radReset{padding:5px 11px;min-height:36px;font-size:.92rem}
+.terrain svg,.terrain canvas{width:100%;height:auto;display:block}
+.earthCut,.arcPair{color:white;background:var(--navy);border-radius:16px;overflow:hidden}
+.earthCut{padding:15px 18px 17px}
+.earthCut canvas{margin:13px 0;border-radius:9px;overflow:hidden}
+.earthCut figcaption,.arcPair figcaption,.arcPair small{color:#c5d9ea}
+.earthCut .groundFlex strong,.arcPair strong{color:#effaff;font-size:1.03rem}
+.earthCut input,.arcPair input{accent-color:#68ebc7}
+.terrain .geoPicks{gap:6px}
+.terrain .geoPicks button{font-size:.875rem;padding-inline:12px}
+.arcTool{border:1px solid #cddfea;border-radius:16px;overflow:hidden;margin:20px 0 25px;background:#f1f7fb}
+.arcOptions{padding:13px 18px;background:#f1f7fb}
+.arcOptions .picks{margin:0}
+.arcOptions strong{font-size:.95rem}
+.arcPair{margin:0;border-radius:0;gap:0;align-items:stretch}
+.arcPair figure{min-width:0;padding:20px 22px 16px}
+.arcPair figure+figure{border-left:1px solid #27405b;background:#071f39}
+.arcPair svg{margin:10px 0}
+.arcPair svg text{paint-order:stroke;stroke:#071831;stroke-width:3.5px;stroke-linejoin:round}
+.arcControls{background:#071f39;border-top:1px solid #274762;padding:13px 20px;color:white;gap:14px;flex-wrap:nowrap}
+.arcControls button{border:1px solid #386681;color:#e2f1f8;background:#103853;border-radius:8px;min-height:38px;min-width:39px;font-weight:600}
+.arcControls button:hover:not(:disabled){background:#1d5373;color:white}
+.arcControls button:disabled{cursor:default}
+#walkArc{font-size:.92rem;min-width:114px;min-height:42px}
+.arcControls input{flex:1;min-width:40px}
+.arcControls output{min-width:94px;color:#ffd077;text-align:right;white-space:nowrap;font-size:.95rem}
+#arcIndex::-webkit-slider-runnable-track{background:linear-gradient(to right,#5fdfc5 0 var(--pct),#50718c var(--pct) 100%)}
+#arcIndex::-webkit-slider-thumb{border-color:#ecd4a4;background:#ffcf6b}
+.arcDetail{padding:16px 20px;line-height:1.75;color:#243f59;font-size:.96rem}
+.arcDetail b{color:#09656b}
+.sendGround{background:#e8f6f6;padding:18px;border-radius:10px;margin-top:17px;color:#095361}
+.sendGround span{flex:1;min-width:min(282px,100%);font-size:.95rem}
+@media(max-width:980px){
+ .earthPair{gap:22px}
+ .arcPair figure{padding:16px 13px}
+ .arcPair figcaption{font-size:.86rem}
+ .terrain .geoPicks button{padding-inline:9px}
+}
+@media(max-width:815px){
+ .earthPair,.arcPair{grid-template-columns:1fr}
+ .earthPair figure{max-width:580px;width:100%;margin:auto}
+ .arcPair svg{max-width:510px;margin:6px auto}
+ .arcPair figure+figure{border-left:none;border-top:1px solid #27405b}
+ .arcControls{padding:11px 14px;gap:9px}
+ .arcDetail{gap:2px;padding:12px 16px}
+ .arcOptions{gap:8px}
+}
+@media(max-width:600px){
+ #beam-radius,#grid-corners,#slerp,#grid-count{scroll-margin-top:76px}
+ .groundNav{gap:6px}
+ .groundNav a{font-size:.82rem;padding:6px 9px}
+ .earthPair{gap:16px;margin:17px 0}
+ .earthPair figcaption,.arcPair figcaption{font-size:.815rem}
+ .radFrame,.earthCut{padding:12px}
+ .terrain .math span{font-size:.98rem}
+ .arcOptions{padding:12px 10px;justify-content:center}
+ .arcOptions .picks{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+ .arcPair .groundFlex strong,.earthCut .groundFlex strong{font-size:.94rem}
+ .arcPair .groundFlex,.earthCut .groundFlex{gap:5px}
+ .arcPair .groundFlex label,.earthCut .groundFlex label{font-size:.8rem}
+ .arcPair svg text{font-size:21px}
+ .arcControls{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px}
+ #walkArc{grid-column:1/3;grid-row:1;justify-self:start;min-height:37px}
+ .arcControls output{grid-column:2/4;grid-row:1;justify-self:end;min-width:0}
+ #arcPrev,.arcControls input,#arcNext{grid-row:2}
+ .arcDetail{font-size:.92rem}
+ .sendGround{padding:14px}
+}
+.terrain .sinePair{grid-template-columns:minmax(255px,.78fr) minmax(0,1.22fr)}
+.terrain .sinePair .radFrame{max-width:465px;padding:9px 10px 16px}
+.terrain .sinePair figcaption{font-size:.85rem}
+@media(max-width:815px){.terrain .sinePair{grid-template-columns:1fr}}

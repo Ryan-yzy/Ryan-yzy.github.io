@@ -34,7 +34,7 @@ let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',di
 const names=['星座部署','地面网格','波位映射','动态跳波束','干扰时序'],slugs=['constellation','grid','mapping','hopping','timing'];
 function go(k,scroll=true){
  if(k===5){$('audit').scrollIntoView();return}
- pause();if(k!==0)flights.stop();section=k;
+ pause();if(k!==1)ground.stop();if(k!==0)flights.stop();section=k;
  all('[role="tabpanel"]').forEach((a,i)=>a.hidden=k!==i);
  all('[role="tab"]').forEach((a,i)=>{a.setAttribute('aria-selected',String(i===k));a.tabIndex=i===k?0:-1});
  $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看复算核对':'下一节 · '+names[k+1]);
@@ -64,7 +64,7 @@ function changeScene(i,render=true){
 all('button[data-s]').forEach(e=>e.onclick=()=>changeScene(+e.dataset.s));
 function drawGrid(){
  let n=+$('tiers').value,total=N(n),is3=mode==='3d';
- txt('groundCase',n===1?'当前只有中心点 P，还没有外围顶点。':'当前第 '+n+' 层的顶点距离 P 约 '+((n-1)*Math.sqrt(3)*25).toFixed(2)+' km（沿地表），对应地心角约 '+((n-1)*Math.sqrt(3)*25/6378*180/Math.PI).toFixed(3)+'°。这一层增加 '+6*(n-1)+' 个波位，共 '+num(total)+' 个。');
+ ground.render();
  txt('nLabel',n+' 层');txt('nSpots',num(total));txt('gridEq','N = 1 + 3n(n − 1) = '+num(total));
  all('#presets button').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.n===n)));
  const w=size('gridViz'),h=Math.round(Math.min(w*.78,Math.max(306,w*.61))),cx=w/2,cy=h*.49,aspect=is3?.68:1;
@@ -113,6 +113,12 @@ seg('gridMode','3d',v=>{mode=v;drawGrid()});seg('gridStage','3',v=>{stage=+v;dra
 const constellation=constellationLesson();
 const flights=planeWalk(j=>constellation.selectStar(j));
 const geolab=geometryLesson();
+const ground=groundLesson();
+const gridLinks=['beam-radius','grid-corners','slerp','grid-count'];
+all('.groundNav a').forEach(link=>link.onclick=e=>{
+ e.preventDefault();if(section!==1)go(1,false);
+ history.replaceState(null,'',link.hash);$(link.hash.slice(1)).scrollIntoView({block:'start'})
+});
 function drawSat(){flights.update(scene);constellation.update()}
 const lessonIds=['coordinates','frame','slots','cartesian','sevenDetail','link-geometry'];
 function jumpLesson(id){
@@ -250,6 +256,8 @@ $('resetTime').onclick=()=>{spot=91;changeScene(0,false);setSlider('txOffset',-1
 slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
-changeScene(0,false);if(location.hash!=='#grid'){$('tiers').value=40;tint($('tiers'))}const start=location.hash==='#planes'?0:slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
 const deep=location.hash.slice(1);
-if(lessonIds.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
+changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
+go(Math.max(start,0),false);
+if(lessonIds.includes(deep)||gridLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
+else if(start>=0)$('lab').scrollIntoView({behavior:'instant'});

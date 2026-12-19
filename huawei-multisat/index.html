@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="coordinates.css?v=project1">
 <script defer src="projection.js?v=project1"></script>
 <script defer src="coordinates.js?v=project1"></script>
-<script defer src="app.js?v=project1"></script>
+<link rel="stylesheet" href="ground.css?v=land1">
+<script defer src="ground.js?v=land1"></script>
+<script defer src="app.js?v=land1"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -283,6 +285,7 @@
    <p>相邻星间隔变小，七星对应的地面范围也随之缩小。华为给出两组配套示例，地面六边形半径均为 25 km。40 层和 20 层是表 10 选取的仿真假设，不能只靠 α 唯一算出。</p>
    <div class="tableouter"><table><thead><tr><th>参考星座</th><th>全星座</th><th>附件候选星</th><th>仿真星数</th><th>网格层数</th><th>波位数</th></tr></thead><tbody><tr><td>稀疏 · 22 × 45</td><td>990</td><td>19</td><td>7</td><td>40</td><td>4,681</td></tr><tr><td>稠密 · 45 × 90</td><td>4,050</td><td>61</td><td>7</td><td>20</td><td>1,141</td></tr></tbody></table></div>
    <p>若固定同一片 40 层地面区域，稠密场景要引入更多卫星。附件候选数不等于实际参与服务的卫星数。提案标出了七星基线，但未规定适用于所有区域的选星算法。</p>
+   <div class="groundNav"><a href="#beam-radius">继续看地面波位怎么确定 →</a></div>
    <details><summary>查看图 18 原图，了解静态快照怎样扩展到动态仿真</summary><div class="detailbody"><div class="pair"><figure><img loading="lazy" src="original16.png" alt="稀疏星座的卫星位置"><figcaption>22 × 45 星座</figcaption></figure><figure><img loading="lazy" src="original17.png" alt="稠密星座的卫星位置"><figcaption>45 × 90 星座</figcaption></figure></div><p>原图红色为入选七星。表 10 和附件给出一个时刻的空间位置。要演进到下一时刻，还需要轨道倾角、轨道面方向、初相位、历元以及传播模型等信息。仅用星数和快照无法唯一确定完整的 Walker 星座或运动方向。</p><p>华为举例每秒更新一次几何状态。保持地理区域不变，更新卫星位置、入选集合、波位关联、信道和传播时延。波束调度可用更细的时间步长。直接环绕复制一个服务区及其用户分布，难以体现不同方向的干扰差异。</p></div></details>
   </section>
  </article>
@@ -291,38 +294,148 @@
    <div class="explain">
      <div class="tag">Proposal 30 &amp; 32 <span>地面布局</span></div>
      <h2>在地球表面铺设六边形网格</h2>
-     <p>先确定多颗卫星共同服务的<strong>感兴趣区域（ROI）</strong>，把每个六边形的中心作为一个候选波位。卫星移动时，地面坐标保持不变，波束指向随卫星更新。</p>
+     <p><strong>先在地球上定点，再让卫星对准这些点。</strong>华为的固定布局示例把感兴趣区域（ROI）内的小六边形中心用作波位。以 P 为起点，按选定的间距沿六个方向逐圈放点，再沿每一圈的六条边补点。七颗星共用这张地面网格。</p>
+     <div class="groundNav"><a href="#beam-radius">01　半径与间距</a><a href="#grid-corners">02　六个拐点</a><a href="#slerp">03　球面插值</a><a href="#grid-count">04　完整波位</a></div>
      <div class="param"><label for="tiers">网格层数 <var>n</var></label><output id="nLabel">5 层</output></div>
      <input type="range" id="tiers" min="1" max="40" value="5">
      <div class="picks" id="presets"><button data-n="1">1 层</button><button data-n="5">5 层</button><button data-n="20">20 层</button><button data-n="40">40 层</button></div>
-     <div class="numbers"><div><small>六边形半径</small><b>25 <i>km</i></b></div><div><small>中心间距</small><b>43.30 <i>km</i></b></div><div><small>地面波位</small><b id="nSpots">61</b></div></div>
-     <p class="mini">中心计入第 1 层。滑块只用于本节构造演示。后续波位映射固定使用稀疏 40 层、稠密 20 层。</p>
+     <div class="numbers"><div><small>六边形半径</small><b>25 <i>km</i></b></div><div><small>标称间距</small><b>43.30 <i>km</i></b></div><div><small>地面波位</small><b id="nSpots">61</b></div></div>
+     <p class="mini">中心计入第 1 层。本图从附件读取波位，六边形轮廓仅作示意。下方推导可单独调节半径和层号。后续映射采用稀疏 40 层、稠密 20 层。</p>
    </div>
    <div class="visual">
      <div class="vtop"><h3>球面网格生成</h3><div class="switch" id="gridMode"><button data-key="3d" aria-pressed="true">立体</button><button data-key="2d" aria-pressed="false">俯视</button></div></div>
      <div class="viz" id="gridViz"></div>
-     <div class="legend"><span><b class="dot origin"></b>参考点 P</span><span><b class="dot axial"></b>旋转顶点</span><span><b class="dot midway"></b>插值点</span></div>
+     <div class="legend"><span><b class="dot origin"></b>参考点 P</span><span><b class="dot axial"></b>每圈拐点</span><span><b class="dot midway"></b>插值点</span></div>
      <div class="stages" id="gridStage"><button data-key="0">确定中心</button><button data-key="1">六向旋转</button><button data-key="2">球面插值</button><button data-key="3" aria-pressed="true">完整网格</button></div>
      <p class="caption" id="gridCaption"></p>
+     <p class="mini" id="gridEq"></p>
    </div>
   </section>
-  <section class="learn">
-   <h3>从一个中心点生成整片波位</h3><p>这一节从卫星回到地表。用 R<sub>b</sub> 表示一个六边形的外接圆半径，R<sub>E</sub> 仍表示地球半径。总层数用 n 表示，i 表示正在生成的那一层。网格以中心点 P 为第 1 层。</p>
-   <div class="cols3">
-    <div><h4>在地表选一个参考点</h4><p>用地心地固坐标系（ECEF）表示位置。地球按半径 6,378 km 的球体处理。取赤道与本初子午线的交点为中心，沿经过该点的三条大圆向六个方向延伸。</p><div class="math">P = (6378, 0, 0) km</div></div>
-    <div><h4>按弧长放置六个顶点</h4><p>相邻方向相差 60°。相邻六边形共用一条边，每个中心到这条边的距离是 R<sub>b</sub> cos 30°。两倍这个距离就是标称中心间距 D<sub>b</sub>。第 i 层顶点距 P 的弧长为 (i − 1)D<sub>b</sub>，每跨一层对应约 0.389° 地心角。</p><div class="math">D<sub>b</sub> = 2R<sub>b</sub> cos 30°<br>= √3 × 25 ≈ 43.301 km</div></div>
-    <div><h4>沿各边补齐中心点</h4><p>通过球面线性插值（SLERP）将第 i 层相邻顶点间的大圆弧等分为 i − 1 段。每圈增加 6(i − 1) 个波位。把第 2 层到第 n 层的增量加起来，再加中心 1 个，就得到总数 N。地表曲率使实际间距略有变化。</p><div class="math" id="gridEq">N = 1 + 3n(n − 1) = 61</div></div>
+  <section class="learn steps terrain" id="ground-method">
+   <div class="stephead" id="beam-radius"><span>01</span><h3>25 km 量到哪里？先画两个相邻的六边形</h3></div>
+   <p>先把地球表面的一小块摊平。下面的 C 和 Q 各代表一个波位中心，V 是两个小六边形共用的一个顶点，M 是公共边的中点。图中蓝色三角形 CMV 只占一个小六边形的一部分。</p>
+   <div class="earthPair radiusPair">
+    <figure class="radFrame">
+     <div id="radViz"></div>
+     <figcaption>局部平面近似 · 虚线圆通过六个顶点，圆上没有额外波位。</figcaption>
+    </figure>
+    <div>
+     <h4>从一条半径算出中心间距</h4>
+     <p>华为在图 16、表 10 的七星示例里取 <b>R<sub>b</sub> = 25 km</b>。它量的是中心 C 到顶点 V 的距离，跨过中心的一对顶点相距 50 km。中心到边的距离 CM 会短一些。</p>
+     <p>相邻两条顶点半径夹角为 360° ÷ 6 = 60°。CM 平分这个角，所以 ∠MCV = 30°。在直角三角形 CMV 中，用斜边 CV 乘以 cos 30° 就得到邻边 CM。</p>
+     <div class="param"><label for="demoRadius">试调外接圆半径 R<sub>b</sub></label><output id="radiusValue"></output></div>
+     <input type="range" id="demoRadius" min="10" max="40" step="1" value="25">
+     <div class="math" id="radiusWork"></div>
+     <div class="groundFlex"><span id="radiusHint"></span><button class="plain" id="radReset">恢复 25 km</button></div>
+    </div>
    </div>
-   <div class="why"><h4>按弧长得到第 i 层顶点的三维坐标</h4>
-   <p>圆弧长除以半径就是地心角。记 δᵢ 为从 P 到第 i 层顶点的地心角，φ 为该顶点在 Y–Z 平面内的方位角，从 +Y 向 +Z 量起。pᵢ(φ) 是该顶点的三维位置向量，单位为 km。</p>
-   <div class="math">δᵢ = (i − 1)D<sub>b</sub>/R<sub>E</sub>　（rad）<br>φ 依次取 0°、60°、120°、180°、240°、300°<br>pᵢ(φ) = R<sub>E</sub> (cos δᵢ, sin δᵢ cos φ, sin δᵢ sin φ)</div>
-   <p>X 分量沿 OP 方向。剩下的横向长度 R<sub>E</sub> sin δᵢ 沿 Y 和 Z 分解。第 2 层第一个点取 φ = 0°，可得 (6377.853, 43.301, 0) km，按附件精度舍入后与第 3 行一致。</p>
-   <p class="insight" id="groundCase"></p>
-   <h4>用球面线性插值补齐相邻顶点之间的波位</h4>
-   <p>记 A、B 为同一层相邻顶点的位置向量，两者长度都为 R<sub>E</sub>。点积 A · B 除以 R<sub>E</sub>² 得到夹角余弦，反余弦给出夹角 θ。将弧 AB 等分成 i − 1 段。k 是从 A 数起的分段编号，u 是已走弧长占总弧长的比例。</p>
-   <div class="math">θ = arccos[(A · B)/R<sub>E</sub>²]　　u = k/(i − 1)<br>I(u) = [sin((1 − u)θ) A + sin(uθ) B] / sin θ</div>
-   <p>I(u) 是插值后的地心坐标。两个正弦权重使插出的点保持在球面上。u 为 0、1 时分别得到 A、B。内部点只取 k = 1 到 i − 2，所以从第 3 层才需要插值。例如第 3 层，每条边取一次中点时 u = 1/2，六条边各补一个点，连同顶点共新增 12 个波位。</p>
-   <p class="mini">附录末段举例的层号与“中心算第 1 层”相差一层。这里按附件坐标排列计数。图中波位取自附件，立体模式增强地表弯曲，六边形轮廓仅作示意。</p></div>
+   <p>公共边左右对称，MQ = CM。于是两个中心之间的标称弧长间距（Inter-beam distance，IBD）取 <strong>D = 2 CM = √3 R<sub>b</sub></strong>。反过来，若仿真先给定中心间距 D，则取 R<sub>b</sub> = D / √3。这个换算规定铺点的尺度，下一步才考虑地球曲率。</p>
+   <p class="insight"><strong>为什么恰好用 25 km？</strong>华为用它举例说明如何铺设固定波位。提案的 LEO600 S 频段链路预算也采用过 50 km 直径，但没有给出从轨高、星数或阵列唯一算出 25 km 的规则。Proposal 35 建议各公司报告六边形尺寸。#127 会议纪要草案也将区域间距列为需报告的参数。</p>
+   <details><summary>25 km 与天线的 3 dB 波束半径有什么关系？</summary><div class="detailbody">
+    <p>地面网格规定波束瞄准哪里，天线方向图决定照到各处时的增益。华为在链路预算的一个 LEO600 S 频段、1,296 阵元、50 km 直径的例子里，给出的天底波束中心到边缘损失为 10.4 dB，覆盖边缘处波束的相应损失为 2.6 dB。把每个六边形都当作固定的 −3 dB 轮廓会改变仿真假设。</p>
+    <p><b>若另做一个按半功率宽度定尺寸的设计</b>，先假定波束正对星下点、轴对称、地球为球体。h 是卫星高度，α 是从波束轴到半功率方向的半角，即半功率波束宽度（HPBW）的一半。设边缘点和星下点对应的地心角为 η，地表半径为 r<sub>3dB</sub>。在地心、卫星、边缘点形成的三角形中，与 α 相对的边长为 R<sub>E</sub>，与边缘点内角 π − α − η 相对的边长为 R<sub>E</sub> + h。用正弦定理取朝向地球的近交点。</p>
+    <div class="math">sin(α + η) / (R<sub>E</sub> + h) = sin α / R<sub>E</sub><br>η = arcsin[(1 + h / R<sub>E</sub>) sin α] − α<br>r<sub>3dB</sub> = R<sub>E</sub> η</div>
+    <p>η 用弧度，半功率射线须与地球相交。反向代入 h = 600 km 和地表半径 25 km，所需半角约 2.386°，全宽约 4.771°。这只是指定边缘增益后的几何换算。斜扫时应将各方向的半功率射线分别与地球求交，轮廓通常不再是圆。</p>
+   </div></details>
+   <div class="stephead" id="grid-corners"><span>02</span><h3>从地表 P 出发，先定每一圈的六个波位</h3></div>
+   <p>沿用星座部署一节的地心地固坐标系（ECEF）。O 是地心，地球半径 R<sub>E</sub> = 6,378 km，地面参考点 P = (6,378, 0, 0) km，恰好在 S0 正下方。让三个过 O 和 P 的平面分别切开地球，就得到经过 P 的三条大圆。每条都有两个出发方向。</p>
+   <div class="earthPair">
+    <figure class="earthCut">
+     <div class="groundFlex"><strong>过 P 的三条大圆</strong><label><input type="checkbox" id="cornerReal"> 真实角度</label></div>
+     <canvas id="cornerGlobe" width="560" height="360" role="img" aria-label="地心 O、地表参考点 P 和沿三条大圆向六个方向得到的波位。蓝色扇形对应从 P 到 A 的地心角，绿色弧连接 A、B。"></canvas>
+     <figcaption id="cornerNote"></figcaption>
+    </figure>
+    <div>
+     <h4>在每个方向上走同样长的弧</h4>
+     <p>P 单独算第 1 层。第 i 层在第 m = i − 1 圈，要从 P 沿大圆走 m 个标称间距 D。用弧长 s 除以地球半径，就得到地心角 δ = ∠POA。</p>
+     <div class="param"><label for="groundLayer">选择第 i 层</label><output id="layerLabel"></output></div>
+     <input type="range" id="groundLayer" min="2" max="40" step="1" value="3">
+     <div class="picks geoPicks" id="cornerPicks"><button data-i="2">2 层</button><button data-i="3">3 层</button><button data-i="4">4 层</button><button data-i="20">20 层</button><button data-i="40">40 层</button></div>
+     <div class="math" id="cornerEq"></div>
+     <p id="cornerExplain"></p>
+    </div>
+   </div>
+   <h4>怎样把六个方向写成坐标？</h4>
+   <p>在 P 的切平面上，从 +Y 朝 +Z 量起，每隔 60° 取一个方向。令 j = 0, 1, …, 5，方向角 φ<sub>j</sub> = j × 60°。先把 OP 绕 Z 轴转 δ 到 A，再绕 X 轴按 φ<sub>j</sub> 转动，就能扫出六个点。取 A 为第一个点，B 为第二个点。</p>
+   <div class="math">V<sub>j</sub> = R<sub>E</sub> (cos δ,　sin δ cos φ<sub>j</sub>,　sin δ sin φ<sub>j</sub>)<br><span id="cornerXYZ"></span></div>
+   <p>沿 X 轴的投影是 R<sub>E</sub> cos δ，投到 Y–Z 平面的长度是 R<sub>E</sub> sin δ，再用 φ<sub>j</sub> 分到 Y 和 Z。这里的六个 V<sub>j</sub> 是<b>一整圈的六个拐点，每个都是一个波位中心</b>。第 1 步的 C、Q 属于这一类中心，小六边形的顶点 V 只用来量半径。</p>
+   <div class="stephead" id="slerp"><span>03</span><h3>沿弧 AB 补点，球面插值到底在分什么？</h3></div>
+   <p>取同一圈上相邻的 A、B。想象把地球沿 O、A、B 三点所在的平面切开。切口是一个大圆，<strong>把地心角 θ = ∠AOB 等分，就把短弧 AB 等分了。</strong>这就是球面线性插值（Spherical Linear Interpolation，SLERP）。</p>
+   <div class="arcTool">
+    <div class="arcOptions groundFlex">
+     <div id="arcPicks" class="picks geoPicks"><button data-i="2">第 2 层</button><button data-i="3">第 3 层</button><button data-i="4">第 4 层</button><button data-i="5">第 5 层</button><button data-i="20">第 20 层</button><button data-i="40">第 40 层</button></div>
+     <strong id="arcInputs"></strong>
+    </div>
+    <div class="arcPair">
+     <figure><div class="groundFlex"><strong>① 从 +X 看地面</strong><small>选中一条边</small></div><div id="ringViz"></div><figcaption id="ringNote"></figcaption></figure>
+     <figure><div class="groundFlex"><strong>② 正看 OAB 截面</strong><label><input type="checkbox" id="arcReal"> 真实角度</label></div><div id="arcViz"></div><figcaption id="arcNote"></figcaption></figure>
+    </div>
+    <div class="arcControls">
+     <button id="walkArc">▶ 逐点播放</button>
+     <button id="arcPrev" aria-label="前一个分点">−</button>
+     <input id="arcIndex" type="range" min="0" max="2" value="1" aria-label="从 A 算起的分点序号 k">
+     <button id="arcNext" aria-label="后一个分点">＋</button>
+     <output id="arcCounter" for="arcIndex"></output>
+    </div>
+    <div class="arcDetail" aria-live="polite" id="arcStatus"></div>
+   </div>
+   <div class="earthPair equations">
+    <div><h4>第一步，算出 AB 这一边有多长</h4>
+     <p>把 A 和 B 看成从 O 出发的向量。两个向量点乘等于长度之积乘夹角余弦。除以两个长度，反余弦就给出 θ。设 L 为 AB 的短弧长。</p>
+     <div class="math">θ = arccos[(A · B) / (‖A‖ ‖B‖)]<br>L = R<sub>E</sub> θ<span id="thetaLive"></span></div>
+     <p>理想球面上两个长度均为 R<sub>E</sub>。从附件读入有舍入误差的坐标时，先按各自的模长归一化，求反余弦前把计算值限制在 [−1, 1]。</p>
+    </div>
+    <div><h4>第二步，决定插几个点、走到哪儿</h4>
+     <p>把弧分成 m = i − 1 段。k 从 0 数到 m，u 是已经走过的弧长比例。到第 k 个分点 I 时，OI 相对 OA 转过 uθ，剩下 (1 − u)θ。</p>
+     <div class="math">u = k / m　　每段弧长 = L / m<br>弧 AI 长 = uL<span id="uLive"></span></div>
+     <p>k = 0 和 k = m 对应 A、B，已经存在。只补 k = 1 到 m − 1 的内部点。第 2 层不补点，第 3 层取中点，第 4 层取 1/3、2/3 两处。</p>
+    </div>
+   </div>
+   <h4>第三步，用两个正弦权重算出 I 的三维坐标</h4>
+   <p>设 w<sub>A</sub>、w<sub>B</sub> 分别为 A、B 的权重。把两个端点的 x、y、z 分量分别加权相加，得到 I。整个过程都在 OAB 平面内，OI 的长度始终等于地球半径。</p>
+   <div class="math">w<sub>A</sub> = sin[(1 − u)θ] / sin θ　　w<sub>B</sub> = sin(uθ) / sin θ<br>I = w<sub>A</sub> A + w<sub>B</sub> B<span id="weightsLive"></span></div>
+   <details open><summary>为什么权重中会出现 sin θ？</summary><div class="detailbody">
+    <div class="earthPair sinePair">
+     <figure class="radFrame">
+      <svg viewBox="0 0 438 344" role="img" aria-label="放大后的插值截面。蓝色直角三角形 OGB 的高为 BG，金色直角三角形 OFI 的高为 IF。">
+       <path d="M44 286L218.527 36.978A304 304 0 0 1 348 286Z" fill="#e3f1fa"/>
+       <path d="M44 286L218.527 36.978V286Z" fill="#c4e1fb" stroke="#1464b1" stroke-width="2.5"/>
+       <path d="M44 286L313.651 145.628V286Z" fill="#ffca6580" stroke="#a85a13" stroke-width="2.5"/>
+       <path d="M218.527 36.978A304 304 0 0 1 348 286H44" fill="none" stroke="#096e77" stroke-width="2.5"/>
+       <path d="M44 286L218.527 36.978V286M207 286v-11.53h11.53M81.85 231.94A66 66 0 0 1 110 286" fill="none" stroke="#1464b1" stroke-width="2"/>
+       <path d="M44 286L313.651 145.628V286M301.65 286v-12h12M130.93 240.75A98 98 0 0 1 142 286" fill="none" stroke="#ac5c11" stroke-width="2.3"/>
+       <g fill="#1464b1"><circle cx="218.527" cy="36.978" r="5"/><circle cx="218.527" cy="286" r="5"/></g>
+       <g fill="#ac5c11"><circle cx="313.651" cy="145.628" r="5"/><circle cx="313.651" cy="286" r="5"/></g>
+       <g fill="#096e77"><circle cx="348" cy="286" r="5"/><circle cx="44" cy="286" r="5"/></g>
+       <g font-size="21" font-weight="650" fill="#153d63" text-anchor="middle">
+        <text x="35" y="311">O</text><text x="356" y="311">A</text><text x="201" y="30" fill="#1464b1">B</text>
+        <text x="219" y="311">G</text><text x="313" y="311">F</text><text x="336" y="144" fill="#ac5c11">I</text>
+        <text x="105" y="224" fill="#1464b1">θ</text><text x="167" y="266" fill="#954805">uθ</text>
+       </g>
+      </svg>
+      <figcaption>以弧中点为例，放大 θ。两条垂线均垂直于 OA。</figcaption>
+     </figure>
+     <div><h4>把 B 和 I 向 OA 作垂线，比较高度</h4>
+      <p>图中 G、F 分别是 B、I 的垂足。蓝色直角三角形 OGB 的斜边 OB 和橙色直角三角形 OFI 的斜边 OI 都长 R<sub>E</sub>。</p>
+      <div class="math">BG = R<sub>E</sub> sin θ<br>IF = R<sub>E</sub> sin(uθ)</div>
+      <p>将 I = w<sub>A</sub>A + w<sub>B</sub>B 投到垂直于 OA 的方向。A 在这个方向没有分量，只有 B 能贡献高度，所以 IF = w<sub>B</sub> BG。用两条垂线的长度相除，地球半径消去。</p>
+      <div class="math">w<sub>B</sub> = IF / BG = sin(uθ) / sin θ</div>
+     </div>
+    </div>
+    <p>再投到垂直于 OB 的方向，B 的分量消失。这时 I 和 B 的夹角是 (1 − u)θ，同理得到 w<sub>A</sub>。坐标计算时用弧度。两点重合时直接返回该点，互为对跖点时须额外指定大圆，本例各边均不涉及这两种情况。</p>
+   </div></details>
+   <h4>只取坐标平均会差多少？</h4>
+   <p>图中虚线是穿过球体内部的弦。按相同比例做直线插值得到 J = (1 − u)A + uB。内部点的 ‖J‖ 小于 R<sub>E</sub>。以 u = 1/2 为例，弦中点 J = (A + B)/2 落在地面以下。沿 OJ 方向把长度补回 R<sub>E</sub>，才得到弧中点 I。</p>
+   <div class="math">I(1/2) = R<sub>E</sub> (A + B) / ‖A + B‖<br>弦中点低于球面 R<sub>E</sub> [1 − cos(θ/2)]<span id="chordLive"></span></div>
+   <p>中点可以这样简算。对 1/3、2/3 等其他比例，直接将弦上的点归一化通常无法保证等角度分段。SLERP 直接控制转角，因此同一条弧内每段等长。</p>
+   <div class="stephead" id="grid-count"><span>04</span><h3>复制到另外五条边，得到整片地面波位</h3></div>
+   <p>在第 i 层，六个拐点加上六条边各自的 m − 1 个内部点，共有 6 + 6(m − 1) = 6m 个新中心。程序也可以让每条边只收 k = 0, …, m − 1，终点留给下一条边当起点。最后一条边接回 A，这样每个拐点恰好收一次。</p>
+   <div class="math">N(n) = 1 + 6 [1 + 2 + … + (n − 1)] = 1 + 3n(n − 1)<span id="layerTotal"></span></div>
+   <p><b>整个区域有多大？</b>总层数 n 决定最外圈。从 P 沿六条射线走到最外圈拐点的地表距离为 (n − 1)D。取 R<sub>b</sub> = 25 km，稀疏七星的 40 层共有 4,681 个中心，最远拐点距 P 约 1,688.75 km。稠密七星的 20 层共有 1,141 个中心，对应约 822.72 km。这量到最外圈的<b>中心</b>，没有包含最外侧小六边形伸出去的部分。</p>
+   <p class="insight"><strong>沿边的间距为何略小于 43.301 km？</strong>从 P 走到 A、B 的两段弧长都是 mD，起始方向相差 60°。从 O 看，OA、OB 的夹角 θ 满足 cos θ = cos² δ + sin² δ cos 60°。在球面上 θ 通常略小于 δ。以 25 km、第 40 层为例，弧 AB 长约 1,673.886 km，分成 39 段后每段约 42.920 km。沿同一条边等距，整张网格近似等距。</p>
+   <p>有了地面中心 I，卫星 S 瞄准该波位的单位方向为 (I − S) / ‖I − S‖。地面中心固定，卫星运动时需要更新波束指向和候选星。一个波位可以同时进入多颗卫星的候选集合，是否激活还要由调度决定。</p>
+   <div class="groundFlex sendGround"><span id="transferInfo"></span><button class="bluebtn" id="carryGrid">查看这个波位的候选星 →</button></div>
+   <p class="mini">依据华为、海思 R1-2609325 图 15、16、23、表 10、Proposal 30、32、35 和附录，以及 SLS_BeamLayout_SatelliteLocations.xlsx。附录末尾的例子和前文的层号相差一层。这里按中心为第 1 层、每边分 i − 1 段的规则计数，与附件排列一致。半功率反算、弦高和沿边间距分析为本页推导。</p>
    <details><summary>对照提案图 16 的地面网格</summary><div class="detailbody"><figure><img loading="lazy" src="original15.png" alt="华为提案中 40 层地面区域的 y-z 投影"><figcaption>华为、海思 R1-2609325 的 40 层 ROI 原图</figcaption></figure></div></details>
    <details><summary>为什么不直接在 UV 平面均匀布束？</summary><div class="detailbody"><p>相同的方向余弦间隔投向球面时，低仰角区域的地面间距会变大。若仍在每个波位放置相同人数，单位面积用户密度就会随仰角改变。地面统一建网格能让多颗卫星共享波位与用户位置。计算阵列响应时仍可转到 UV 坐标。</p><p>25 km 指参考六边形外接圆半径。实际天线的半功率轮廓由阵列、扫描角和传播几何决定，可能超出一个网格，也可能无法覆盖整个网格。</p></div></details>
   </section>
@@ -462,10 +575,11 @@
   <details><summary>查看复算假设、仿真校准和会议结论</summary><div class="detailbody"><p><strong>坐标与顺序</strong>　附件第一张表给出 4,681 个波位中心。中心占第 2 行，后续按环排列，20 层使用前 1,141 个数据点。其余两张表包含 19 和 61 颗候选星。以表 10 确认七星编号，计算保留附件坐标精度。</p><p><strong>基线校准</strong>　华为提议先以卫星接入节点和终端各自的单天线阵元计算耦合损耗与几何指标，关闭波束赋形增益，再引入阵列、调度与业务负载进行系统级评估。</p><p><strong>会议结论</strong>　#127 会议纪要草案记录了七星、地球球面均匀六边形区域、固定布局、按 RSRP 关联以及 0 dB 切换余量等假设。卫星位置、区域间距、最小仰角、复用因子与波束占空比由公司报告。两套星座、25 km 半径和 F = 1.25 是华为的示例。</p></div></details>
  </div>
 </section>
-<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置。两角构造、投影动画、调度分数和功率算例为本页推导与演示。</p>
+<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置，附录给出地面波位生成方法。两角构造、投影动画、球面插值图解、调度分数和功率算例为本页推导与演示。</p>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 11、30–35，表 10、附录及 SLS_BeamLayout_SatelliteLocations.xlsx</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29。地表网格、参考星座与非均匀用户分布的早期方案</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>
+ <a href="https://math.umd.edu/~immortal/MATH431/book/ch_quaternions.pdf#page=31" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>University of Maryland · Spherical Linear Interpolation</strong><small>球面线性插值的几何构造与正弦权重</small></span><b>PDF</b></a>
  <a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>Natural Earth · 陆地轮廓</strong><small>1:110m 陆地数据用于绘制三维地球背景，卫星位置与距离按球面模型计算</small></span><b>地图</b></a>
  <a href="https://gssc.esa.int/navipedia/index.php/Transformations_between_ECEF_and_ENU_coordinates" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>ESA Navipedia · 从地固系到东、北、天</strong><small>查看当地基向量、仰角和方位角的计算</small></span><b>网页</b></a>
  <a href="https://gssc.esa.int/navipedia/index.php?title=TRS" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>ESA Navipedia · 地心地固坐标系</strong><small>查阅 ECEF 原点和 X、Y、Z 轴的方向定义</small></span><b>网页</b></a>
