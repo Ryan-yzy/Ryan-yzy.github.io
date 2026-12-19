@@ -9,16 +9,18 @@ function constellationLesson() {
  const node=$('orbitSpace'),cv=$('orbCanvas'),ctx=cv.getContext('2d');
  let star=3,view='local',az=8,el=42,drag=null,hits=[],frame=0;
  const cases=[0,1].map(i=>{
-  const a=i?4:8,J=i?4:2,pts=S[i].concat(DATA.extra[i]),seen=new Set();let max=0;
+  const a=i?4:8,J=i?4:2,pts=S[i].concat(DATA.extra[i]),seen=new Set(),checks=[];let max=0;
   for(let m=-J;m<=J;m++)for(let k=-J+Math.abs(m)/2;k<=J-Math.abs(m)/2;k++){
    const v=pos(a*k,a*m),ds=pts.map(p=>dist(p,v)),d=Math.min(...ds);
-   seen.add(ds.indexOf(d));max=Math.max(max,d);
+   const ix=ds.indexOf(d);
+   checks.push({row:ix<7?rows[i][ix]:ix+2,j:ix,m,k,v,d});
+   seen.add(ix);max=Math.max(max,d);
   }
-  return {a,J,pts,max,matched:seen.size,q:i?90:45,m:i?45:22,n:i?20:40};
+  return {a,J,pts,checks,max,matched:seen.size,q:i?90:45,m:i?45:22,n:i?20:40};
  });
  const mark=(id,s)=>$(id).innerHTML=s;
  const skyColors={sun:'#ffc269',blue:'#68c4ff',earth:'#52efd0'};
- for (let id of ['starId','starInverse','starCalc','starLength']){
+ for (let id of ['starId','starInverse','starCalc','starLength','starSlot','starLink']){
    mark(id,range(7).map(j=>'<button data-star="'+j+'" aria-label="选择卫星 S'+j+'">S'+j+'</button>').join(''));
    $(id).onclick=e=>{if(e.target.dataset.star!=null)pick(+e.target.dataset.star)};
  }
@@ -206,16 +208,6 @@ function constellationLesson() {
   s+=label(204,306,'一圈 '+q+' 颗  ·  '+q+' 段间隔',navy,15);
   svg('orbitRing',400,320,'单个轨道面有 '+q+' 颗卫星，角间隔 '+a+' 度',s);
  }
- function triangles(){
-  function tri(x,y,hyp,below,right,t){
-   const u=x+135,v=y-77;
-   return poly([[x,y],[u,y],[u,v]],'#e8f8f7','#168886',1.7)+line(x,y,u,v,blue,2.4)+
-    '<path d="M '+(u-9)+' '+y+'v-9 h9" fill="none" stroke="#56808a"/>'+
-    '<path d="M '+(x+35)+' '+y+' a 35 35 0 0 0 -4.6 -17.4" fill="none" stroke="#b65f22" stroke-width="1.5"/>'+
-    label(x+56,y-10,t,'#ac570c',16)+label(x+62,y-52,hyp,blue,18)+label(x+71,y+21,below,'#10645f',17)+label(x+151,y-32,right,'#10645f',17);
-  }
-  svg('triangles',380,137,'先把 r 分成 y 和投影长度 ρ，再把 ρ 分成 x 和 z',tri(8,102,'r','ρ','|y|','|β|')+tri(207,102,'ρ','x','|z|','|γ|'));
- }
  function update(){
   const {a,m,q,pts,n,max,matched}=cases[scene],arr=S[scene],v=arr[star],b=signs[star][0]*a,g=signs[star][1]*a,ideal=pos(b,g),rho=r*cos(b*rad);
   const p=psi(v),angle=fmt(p/rad),D=dist(P[0],v),L=dist(v,arr[0]),j=star;
@@ -229,7 +221,7 @@ function constellationLesson() {
   const rs=rows[scene][star],actualRho=Math.hypot(v[0],v[2]);
   const betaRead=Math.atan2(v[1],actualRho)/rad,gammaRead=Math.atan2(v[2],v[0])/rad;
   const where=j===0?'中央星位于正 X 轴上，两个角都为零。':(g?'它在'+(g>0?'上':'下')+'方一行，沿 Y 的方向相对中央星错开半个标称角间隔。':'它与中央星在同一行，沿 Y 的方向相差一个标称角间隔。');
-  mark('inverseValues','<p><strong>S'+j+' · 附件第 '+rs+' 行</strong>　(x, y, z) = '+xyz(v)+' km</p><div class="math">ρ = √[('+fmt(v[0])+')² + ('+fmt(v[2])+')²] ≈ '+fmt(actualRho)+' km<br>β = atan2('+fmt(v[1])+', '+fmt(actualRho)+') ≈ '+fmt(betaRead,5)+'°<br>γ = atan2('+fmt(v[2])+', '+fmt(v[0])+') ≈ '+fmt(gammaRead,5)+'°</div><p>'+where+' 取 β = '+deg(b)+'、γ = '+deg(g)+'，下一步把它们代回坐标公式。</p>');
+  mark('inverseValues','<p><strong>S'+j+' · 附件第 '+rs+' 行</strong>　(x, y, z) = '+xyz(v)+' km</p><div class="math">ρ = √[('+fmt(v[0])+')² + ('+fmt(v[2])+')²] ≈ '+fmt(actualRho)+' km<br>β = atan2('+fmt(v[1])+', '+fmt(actualRho)+') ≈ '+fmt(betaRead,5)+'°<br>γ = atan2('+fmt(v[2])+', '+fmt(v[0])+') ≈ '+fmt(gammaRead,5)+'°</div><p>'+where+' 取 β = '+deg(b)+'、γ = '+deg(g)+'，这与按星位得到的两个角一致。</p>');
   mark('workedValues','<p><strong>S'+j+' · 第 '+rs+' 行</strong>　β = '+deg(b)+'，γ = '+deg(g)+'</p><div class="math">y = 6978 sin('+deg(b)+') ≈ '+fmt(ideal[1])+' km<br>ρ = 6978 cos('+deg(b)+') ≈ '+fmt(rho)+' km<br>x = ρ cos('+deg(g)+') ≈ '+fmt(ideal[0])+' km<br>z = ρ sin('+deg(g)+') ≈ '+fmt(ideal[2])+' km</div><p>反推坐标（km）<br><b>'+xyz(ideal)+'</b></p><p>附件坐标（km）<br><b>'+xyz(v)+'</b></p><p class="mini">两点相距约 '+fmt(1000*dist(v,ideal),2)+' m。附件的 X 分量通常只保留到 0.01 km，显示时末尾补零便于对比。</p>');
   txt('coordSource','当前工作表为 '+(scene?'Satellite Locations (45 x 90)':'Satellite Location (22 x 45)')+'。卫星编号按表 10 排列，附件第 1 行是表头。X、Y、Z 取附件数据，β、γ 是反推出的标称角。点击任意行可切换验算对象。');
   mark('satTable',arr.map((p,j)=>'<tr data-j="'+j+'" class="'+(j===star?'selectedStar':'')+'"><td><button aria-label="验算 S'+j+'">S'+j+'</button></td><td>'+rows[scene][j]+'</td><td>'+deg(signs[j][0]*a)+'</td><td>'+deg(signs[j][1]*a)+'</td>'+p.map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+fmt(psi(p)/rad)+'°</td><td>'+fmt(dist(p,arr[0]))+'</td></tr>').join(''));
@@ -237,7 +229,10 @@ function constellationLesson() {
   txt('psiEq','S0 与 S'+j+' 的夹角约为 '+angle+'°');
   txt('chordEq','≈ '+fmt(2*r*sin(p/2),2)+' km');txt('arcEq','≈ '+fmt(R*p,2)+' km');txt('slantEq','≈ '+fmt(D,2)+' km');
   txt('whyAngle','当前选择 S'+j+'。'+(j===0?'S0 与自身相距 0 km，星下点就是 P，到 P 的斜距为 600 km。':(g?'两个方向同时偏移，ψ 约为 '+angle+'°，比 '+a+'° 大。':'因为 γ 为 0，ψ 等于 |β|，约为 '+a+'°。'))+' 比较 S4 和 S3，星间直线距离分别为 '+fmt(dist(arr[4],arr[0]),1)+' km 和 '+fmt(dist(arr[3],arr[0]),1)+' km。');
-  projection();ringFig();triangles();paint()
+  projection();ringFig();paint();
+  flights.select(j);
+  geolab.update({j,a,b,g,v,ideal,rho,rows:cases[scene].checks});
+ 
  }
  return {update,selectStar:pick}
 }

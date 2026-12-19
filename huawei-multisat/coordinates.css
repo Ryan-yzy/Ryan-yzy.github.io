@@ -1,0 +1,83 @@
+#coordinates,#frame,#slots,#cartesian,#link-geometry{scroll-margin-top:92px}
+#coordinates{padding-top:25px}
+.geoLab h2{margin:.45rem 0}
+.coordContinue,.geoNav,.geoNav a,.pointActions,.framePair,.axisRow,.pathCalc,.linkMath,#pathStats{display:flex}
+.coordContinue,.geoNav a{align-items:center;text-decoration:none;color:#056c71;font-weight:600}
+.coordContinue{margin-top:15px;justify-content:space-between;gap:10px;background:#e5f5f4;padding:15px 20px;border-radius:10px}
+.coordContinue span{font-size:1.4rem;line-height:1}
+.geoNav{flex-wrap:wrap;gap:9px;margin-top:17px}
+.geoNav a{font-size:.92rem;border:1px solid #c8dce5;background:#f3f8fa;border-radius:8px;min-height:39px;padding:5px 13px}
+.geoNav a:hover,.coordContinue:hover{background:#d9efef}
+#coordinates>#frame{border:0;padding-top:0;margin-top:27px}
+.framePair,.pathCalc,.linkMath{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(21px,3vw,48px);align-items:center}
+.frameBox{background:#071930;border-radius:16px;color:white;padding:17px 18px}
+#frameMode{margin:0 auto;max-width:440px;background:#183954}
+#frameMode button{font-size:.92rem;color:#d9f2ff;padding:5px 8px;white-space:nowrap}
+#frameMode button[aria-pressed=true]{color:#103c56;background:#eafaff}
+#frameDock{position:relative;height:clamp(308px,29vw,366px)}
+#frameCanvas{position:absolute;width:100%;height:100%;inset:0}
+#frameHint{font-size:.9rem;line-height:1.68;color:#c2dfee;margin:3px auto 0;border-top:1px solid #2c445b;padding:12px 2px 0;min-height:64px}
+.axisRow{gap:14px;padding:13px 0;border-top:1px solid #dfe7ec}
+.axisWords>p:first-child{margin-bottom:16px}
+.axisRow b{align-self:flex-start;flex:0 0 39px;line-height:37px;border-radius:10px;text-align:center;color:#a54f08;background:#fff0df;font-family:Arial,sans-serif}
+.axisRow:nth-child(3) b{background:#d8f5ec;color:#006a58}
+.axisRow:nth-child(4) b{background:#ede7fa;color:#614299}
+.axisRow p,.axisWhy,.linkMath p{font-size:.965rem}
+.axisRow p{margin-top:3px;color:#41556f}
+.axisWhy{background:#edf6fa;border-radius:9px;padding:12px 14px}
+.slotGrid{grid-template-columns:1fr 1.1fr;gap:clamp(20px,3vw,36px);align-items:center}
+.angleWork .math{margin:.7rem 0 .2rem;padding:9px 13px}
+#slotId{font-weight:600;color:#09635d}
+#triangles svg,#sightSketch svg{display:block;width:100%;height:auto}
+#triangles svg{max-width:465px}
+.fullCheck{max-height:374px}
+.fullCheck th{position:sticky;top:0;background:#e7f1f8}
+#outerStars td{font-variant-numeric:tabular-nums}
+.pathCalc{margin:18px 0 10px;grid-template-columns:minmax(0,.98fr) minmax(0,1fr);gap:0;background:#f5fafc;border:1px solid #d7e8ee;border-radius:16px;overflow:hidden}
+.pathPick,.pathShow{min-width:0;padding:clamp(15px,2vw,27px)}
+.pathPick{display:flex;flex-direction:column;justify-content:center;align-self:stretch;background:#eaf4f7}
+.pathPick .satbuttons{max-width:none}
+.pointActions{gap:8px;margin:17px 0 10px}
+.pointActions button{background:#fff;border:1px solid #bdcedc;border-radius:7px;color:#075571;padding:8px 13px;font-size:.92rem}
+.pointActions button[aria-pressed=true]{border-color:#0d7377;background:#0d7377;color:white}
+.pathPick .rowjump{margin:.6rem 0;flex-wrap:wrap}
+.pathPick .rowjump input{background:#fff;width:87px}
+.pathPick .math{background:#fff;font-size:1.055rem}
+.pathPick .mini{font-size:.89rem;color:#495f74}
+#sightSketch svg{max-width:433px;margin:auto}
+#pathStats{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;margin:16px 0}
+#pathStats small,#pathStats b{display:block;font-variant-numeric:tabular-nums;line-height:1.6}
+#pathStats b{font-size:1.12rem;color:#086067}
+#beamStatus{border-top:1px solid #d2e6ed;padding:12px 0 6px;font-size:.94rem}
+#carryBeam{font-weight:600}
+.linkMath{align-items:start;gap:23px 38px;margin:27px 0}
+.linkMath h4{margin-bottom:8px}
+.linkMath .math{margin:10px 0}
+.linkMath p:last-child{color:#155962;overflow-wrap:anywhere}
+@media(max-width:850px){
+ .framePair,.pathCalc,.linkMath,.slotGrid{grid-template-columns:minmax(0,1fr)}
+ .frameBox{width:100%;max-width:600px;margin:auto}
+ .framePair{gap:16px}
+ .pathCalc{max-width:620px;margin:auto}
+ .angleWork{order:-1}
+ .pathPick .satbuttons{max-width:490px}
+}
+@media(max-width:580px){
+ #coordinates,#frame,#slots,#cartesian,#link-geometry{scroll-margin-top:73px}
+ .geoLab h2{font-size:1.38rem}
+ .coordContinue{padding:13px;font-size:.89rem}
+ .geoNav{gap:6px}
+ .geoNav a{font-size:.82rem;padding:5px 9px;min-height:35px}
+ .frameBox{padding:12px}
+ #frameMode button{font-size:.83rem;padding:4px}
+ #frameDock{height:clamp(243px,72vw,348px)}
+ #frameHint{font-size:.85rem}
+ .axisRow{gap:10px}
+ .axisRow b{flex-basis:33px;line-height:32px}
+ .pathPick .rowjump{gap:8px;font-size:.89rem}
+ .pathPick .rowjump input{width:72px}
+ .pathPick .math{font-size:.96rem;overflow-wrap:anywhere;padding:10px}
+ .pointActions button{font-size:.86rem}
+ #pathStats{gap:9px}#pathStats b{font-size:1rem}
+ .pathPick .tiny button,.worked .tiny button{padding:4px 8px}
+}

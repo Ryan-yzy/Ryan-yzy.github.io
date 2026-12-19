@@ -112,7 +112,14 @@ all('[data-n]').forEach(e=>e.onclick=()=>setSlider('tiers',e.dataset.n));
 seg('gridMode','3d',v=>{mode=v;drawGrid()});seg('gridStage','3',v=>{stage=+v;drawGrid()});
 const constellation=constellationLesson();
 const flights=planeWalk(j=>constellation.selectStar(j));
-function drawSat(){constellation.update();flights.update(scene)}
+const geolab=geometryLesson();
+function drawSat(){flights.update(scene);constellation.update()}
+const lessonIds=['coordinates','frame','slots','cartesian','sevenDetail','link-geometry'];
+function jumpLesson(id){
+ if(section!==0)go(0,false);
+ flights.stop();history.replaceState(null,'','#'+id);$(id).scrollIntoView({block:'start'});
+}
+all('.geoNav a, a.coordContinue').forEach(el=>el.onclick=e=>{e.preventDefault();jumpLesson(el.hash.slice(1))});
 function prepare(s){
  const count=s?1141:4681,pts=P.slice(0,count),d=pts.map(p=>S[s].map(v=>dist(p,v)));
  const idx=d.map(row=>row.indexOf(Math.min(...row))),ref=d.filter((r,i)=>idx[i]===0).map(row=>row[0]);
@@ -244,3 +251,5 @@ slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
 changeScene(0,false);if(location.hash!=='#grid'){$('tiers').value=40;tint($('tiers'))}const start=location.hash==='#planes'?0:slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
+const deep=location.hash.slice(1);
+if(lessonIds.includes(deep))$(deep).scrollIntoView({behavior:'instant'});

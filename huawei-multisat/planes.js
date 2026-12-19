@@ -47,7 +47,7 @@ function planeWalk(selectStar) {
  }
  // Cast each display pixel onto the visible hemisphere. Position, occlusion,
  // continents and illumination all use the same orthographic 3D camera.
- function sphere(w,h,x,y,size,U,V,F,quick,cut,dpr){
+ function sphere(w,h,x,y,size,U,V,F,quick,cut,dpr,target=c){
   if(!mask)readMask();
   const key=[w,h,x,y,size,...U,...V,...F,dpr,quick,cut].join(',');
   const scale=quick?.60:Math.min(1.75,dpr),pad=2;
@@ -74,7 +74,7 @@ function planeWalk(selectStar) {
    }
    scratch.putImageData(img,0,0)
   }
-  c.drawImage(earth,x0,y0,width,height);
+  target.drawImage(earth,x0,y0,width,height);
  }
  function paint(quick=false) {
   if(section!==0||!pose)return;
@@ -315,7 +315,7 @@ function planeWalk(selectStar) {
   changeText('guideTip',tips[step]);
   $('shiftTools').hidden=step!==3;
   $('goStar').hidden=step!==4;
-  changeText('goStar','核对 S'+choice+' 的三维位置与斜距 ↓');
+  changeText('goStar','接着算 S'+choice+' 的坐标与斜距 ↓');
   changeText('shiftValue',unitText(t));changeText('shiftHalf','错开半格 · '+b+'°');
   $('rowShift').value=Math.round(phase*200);tint($('rowShift'));
   $('rowShift').setAttribute('aria-valuetext',unitText(t));
@@ -404,7 +404,7 @@ function planeWalk(selectStar) {
  function align(v){stop();if(tween)pose=preset(step,axis);cancel();phase=v/200;pose.z=1;guide();paint()}
  $('rowShift').oninput=e=>align(+e.target.value);
  $('shiftZero').onclick=()=>align(0);$('shiftHalf').onclick=()=>align(100);
- $('goStar').onclick=()=>{stop();selectStar(choice);$('sevenDetail').scrollIntoView({block:'start'})};
+ $('goStar').onclick=()=>{stop();selectStar(choice);jumpLesson('coordinates')};
  function rotate(lon,lat){
    axis=false;toggle('viewAxis',false);
    pose.lon=bound(lon,step>1?-52:-176,step>1?52:176);
@@ -452,5 +452,10 @@ function planeWalk(selectStar) {
  if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(entries=>{
   if(!entries[0].isIntersecting&&playID)stop();
  }).observe($('planes'));
- return {update,stop};
+ function select(j){
+   if(choice===j)return;
+   choice=j;
+   if(step===4&&sc===scene){guide();paint()}
+ }
+ return {update,stop,sphere,select};
 }

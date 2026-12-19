@@ -8,10 +8,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
 <link rel="stylesheet" href="style.css?v=geometry2">
-<script defer src="geometry.js"></script><script defer src="constellation.js?v=orbit1"></script><link rel="stylesheet" href="planes.css?v=orbit1">
+<script defer src="geometry.js"></script><script defer src="constellation.js?v=xyz1"></script><link rel="stylesheet" href="planes.css?v=xyz1">
 <script defer src="land110.js"></script>
-<script defer src="planes.js?v=orbit1"></script>
-<script defer src="app.js?v=orbit1"></script>
+<script defer src="planes.js?v=xyz1"></script>
+<link rel="stylesheet" href="coordinates.css?v=xyz1">
+<script defer src="coordinates.js?v=xyz1"></script>
+<script defer src="app.js?v=xyz1"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -79,24 +81,113 @@
     </div>
    </div>
    <div class="orbitNote"><strong>图中轨道面如何确定？</strong>华为给出表 10 的七星坐标和一个时刻的候选星位置。第 1 步用均匀分布的轨道面说明星座规模。第 2 至 4 步依据附件反推局部几何，第 5 步核对附件坐标。p 是参考面的相对编号，正负号只区分两侧。快照无法唯一确定实际轨道编号和运动方向。</div>
-   <details id="planeDetails"><summary>查看选星索引、相位和三维坐标的对应关系</summary>
-    <div class="detailbody">
-     <p>取地心为原点。令参考面为 X–Y 平面，另外两面绕共同的 Y 轴向两侧展开。γ 是从参考面量起的旋转角，β 是沿本轨道量起的角位置，β = 0° 对应本轨道最靠近 +X 的点。所有圆轨道的半径 r 取地球半径 6,378 km 加上轨道高度 600 km。</p>
-     <div class="math">s(β, γ) = r (cos β cos γ, sin β, cos β sin γ)</div>
-     <p>固定 γ，改变 β，卫星就沿着一个过地心的平面内的圆移动。同一平面内的坐标满足 z cos γ = x sin γ。用这个关系可把附件中的点按面分组，再按 β 的大小沿轨排列。</p>
+   <a class="coordContinue" href="#coordinates">接着看　从轨道面和星位推算 X、Y、Z <span>↓</span></a>
+  </section>
+  <section id="coordinates" class="learn steps geoLab" aria-labelledby="coordHeading">
+   <div class="tag">ECEF <span>从选星到定位</span></div>
+   <h2 id="coordHeading">选好七颗星，怎样写出它们的坐标？</h2>
+   <p class="geoLead">把上一步的排布想成三排座位。<strong>哪一排</strong>决定轨道面转了多少，<strong>排里的哪个位置</strong>决定沿轨道走了多远。再加上轨道半径，就能把每颗星放回三维空间。</p>
+   <div class="geoNav"><a href="#frame">01　确定坐标轴</a><a href="#slots">02　星位换成角度</a><a href="#cartesian">03　算出坐标</a><a href="#sevenDetail">04　比较距离</a><a href="#link-geometry">05　计算星地链路</a></div>
+   <div class="stephead" id="frame"><span>01</span><h3>先固定地球上的三根坐标轴</h3></div>
+   <div class="framePair">
+    <div class="frameBox">
+     <div class="switch full" id="frameMode" role="group" aria-label="地固坐标系观察方向"><button data-key="solid">立体视角</button><button data-key="pole">从北极看</button><button data-key="front">从 +X 看</button></div>
+     <div id="frameDock"><canvas id="frameCanvas" role="img" aria-describedby="frameHint"></canvas></div>
+     <p id="frameHint"></p>
+    </div>
+    <div class="axisWords">
+     <p>地心地固坐标系（Earth-Centered, Earth-Fixed，ECEF）跟地球一起转。原点 O 在地心。即使换了中央星，三根轴也保持原来的地理方向。</p>
+     <div class="axisRow"><b>+X</b><div><strong>赤道与 0° 经线的交点</strong><p>从地心穿过这个交点。华为把地面参考点 P 选在这里。</p></div></div>
+     <div class="axisRow"><b>+Y</b><div><strong>赤道与东经 90° 经线的交点</strong><p>从北极往下看，把 +X 逆时针转 90° 就得到 +Y。两根轴张成赤道面。</p></div></div>
+     <div class="axisRow"><b>+Z</b><div><strong>北极方向</strong><p>垂直于赤道面。按右手定则，+X 叉乘 +Y 得到 +Z。</p></div></div>
+     <p class="axisWhy"><strong>站在 P 看天空</strong>　此处天顶朝 +X，正东朝 +Y，正北朝 +Z。换到其他地面点，当地的东、北、天方向也会随之改变。</p>
+    </div>
+   </div>
+   <p>切到“从 +X 看”，就得到图 18 的观察方向。向右是 +Y，向上是 +Z，+X 朝向读者。地心 O、地面中心 P 和中央星 S0 都投到图心，实际却在三个不同的深度。用大写 X、Y、Z 表示三条轴，小写 x、y、z 表示卫星位置向量 s 在各轴上的有符号分量，即 s = (x, y, z)。以下长度统一用 km。</p>
+   <div class="cols3 originFlow">
+    <div><h4>地球半径 R<sub>E</sub></h4><p>附录把地球近似为球体，选正 X 轴与球面的交点 P 做地面中心。附件第一张表第 2 行就是 P。</p><div class="math">R<sub>E</sub> = 6,378 km<br>P = (6378, 0, 0) km</div></div>
+    <div><h4>轨道半径 r</h4><p>LEO600 指低地球轨道的离地高度 h 为 600 km。卫星坐标从地心量起，所以要加上地球半径。</p><div class="math">r = R<sub>E</sub> + h<br>= 6,378 + 600 = 6,978 km</div></div>
+    <div><h4>中央星位置 s₀</h4><p>表 10 的 S0 正好在 P 的正上方，O、P、S0 共线。s₀ 是从地心指向 S0 的位置向量。</p><div class="math">s₀ = (r, 0, 0)<br>= (6978, 0, 0) km</div></div>
+   </div>
+   <p class="mini">附录中的 P 写为 (6378000, 0, 0)，按米换算到千米后与附件一致。下文三角函数示例以度标角，程序用弧度计算，换算时将角度数乘以 π/180，π 是圆周率。</p>
+   <details><summary>如果把地面中心换到其他经纬度，坐标怎么变？</summary><div class="detailbody">
+    <p>设 λ 为东经，φ 为地心纬度，北纬取正。地面点 B 到地心的距离为 R<sub>E</sub>。把它投到赤道面，投影长度是 R<sub>E</sub> cos φ，北向分量是 R<sub>E</sub> sin φ。再按经度 λ 将赤道面投影分到 X、Y 两轴。</p>
+    <div class="math">B = R<sub>E</sub> (cos φ cos λ, cos φ sin λ, sin φ)</div>
+    <p>代入 (λ, φ) = (0°, 0°) 就回到 P。若选赤道上东经 90° 的位置，B = (0, 6378, 0) km，当地天顶变为 +Y。只有假设某颗卫星正好过 B 的天顶时，才可把这里的地球半径换成轨道半径得到该星位置。仅移动观察点，原七颗星的地固坐标保持不变。</p>
+   </div></details>
+   <details><summary>回看每轨星数与沿轨间隔 α 的关系</summary><div class="detailbody">   <div class="twoUp">
+    <div><p>把参考星座的规模写成 <strong>M × Q</strong>。M 表示轨道面数，Q 表示每个轨道面内的卫星数。星座总数 T 把所有轨道都算上。表 10 只截取局部七星，仿真不需要让 T 颗卫星同时发射。</p>
+     <div class="math" id="countFormula"></div>
+     <p>在一个圆轨道上把 Q 颗星均匀排满一圈，共有 Q 段间隔，所以相邻两颗星的地心角 α 由每轨星数决定。稀疏场景每轨 45 颗，稠密场景每轨 90 颗。</p>
+     <div class="math" id="angleFormula"></div>
+     <p class="mini">提案直接给出 8° 和 4°。这个计算解释它们的来历。轨道面之间怎样排列还需要其他参数，不能把 360° 除以 M 直接当作任意两颗邻星的地心角。</p>
+    </div>
+    <figure class="diagram"><div id="orbitRing"></div><figcaption>沿轨道面的法线观察圆轨道。每个圆点代表一颗卫星，橙色弧是其中一个间隔。这里只画一个轨道面。</figcaption></figure>
+   </div>
+</div></details>
+   <div class="stephead" id="slots"><span>02</span><h3>把上一步选的轨道面和星位换成两个角</h3></div>
+   <p>图 18 给出一个时刻的投影，表 10 给出七星位置。下面这套角度记法根据附件坐标反推。参考面 p 取 X–Y 平面，三排所在的平面都经过 Y 轴。先看上排右侧的 S3，再切到 S2 或 S5，观察哪个角变号。</p>
+   <div class="twoUp slotGrid">
+    <figure class="diagram"><div id="satViz" class="viz"></div><figcaption id="yzNote"></figcaption><div id="angleRows"></div></figure>
+    <div class="worked angleWork">
+     <div class="equalend"><h4>从星位读角度</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+     <div class="satbuttons" id="starSlot"></div>
+     <p id="slotId"></p>
+     <p><strong>先选轨道面。</strong> 相对参考面 p 用 m 记行号，上、中、下三排取 +1、0、−1。γ 是本面在 X–Z 截面中从 +X 朝 +Z 量起的有符号角。</p>
+     <div class="math" id="planeValue"></div>
+     <p><strong>再沿轨道选星。</strong> 以 S0 的星位编号 k 为基准，Δk 是星位编号减 k。中间排偏移量 f 为 0，相邻两排均向 +Y 错开半格，f 为 ½。沿轨角 β 从本轨道最靠近 +X 的位置量起，向 +Y 为正。</p>
+     <div class="math" id="slotValue"></div>
+    </div>
+   </div>
+   <p class="mini">这里 γ 的步长恰好等于 α，依据是附件坐标。只知道每轨星数 Q，只能在等间距假设下算出 α = 360°/Q。仅凭轨道面数和每轨星数，无法推出轨道面朝向或半格相位。β、γ 是局部几何角，不能直接当作经纬度或轨道根数。</p>
+   <div class="stephead" id="cartesian"><span>03</span><h3>通过两次投影得到 x、y、z</h3></div>
+   <p id="projectionLead"></p>
+   <div class="twoUp">
+    <div>
+     <p>用 S 表示所选卫星的位置。图中 H 为卫星在 X–Z 平面的投影点，K 为 H 在 X 轴上的投影点。第一个直角三角形的斜边 OS 长 r，对边 HS 给出 y，邻边 OH 长 ρ。第二个三角形以 OH 为斜边，对边 KH 给出 z，邻边 OK 给出 x。</p>
+     <div class="math">y = r sin β　　 ρ = r cos β<br>x = ρ cos γ　　 z = ρ sin γ</div>
+     <div id="triangles"></div>
+     <p class="mini">为便于阅读，两图分别放大非零夹角。对边朝上表示分量为正，朝下表示为负。角度为 0 时，两点重合。</p>
+    </div>
+    <div class="worked">
+     <div class="equalend"><h4>用附件验算</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+     <div class="satbuttons" id="starCalc"></div>
+     <div id="workedValues" aria-live="polite"></div>
+    </div>
+   </div>
+   <div class="math">s = (r cos β cos γ,　r sin β,　r cos β sin γ)</div>
+   <p id="symmetry"></p>
+   <p><strong>两项自检。</strong> 理想位置满足 x² + y² + z² = r²。图 18 的卫星都在正 X 一侧，所以如果已知 y、z 和 r，也可取 x = +√(r² − y² − z²)。单看投影无法区分正负两个解。卫星的离地高度由 ‖s‖ − R<sub>E</sub> 得到，只有天顶的 S0 可以直接用 x − R<sub>E</sub>。</p>
+   <details><summary>用附件坐标反求 β、γ，检查三排的角度规律</summary><div class="detailbody"><p>H 的坐标为 (x, 0, z)，令 ρ = √(x² + z²)。先在 OHS 三角形求 β = atan2(y, ρ)，再在 OKH 三角形求 γ = atan2(z, x)。函数 atan2 接受带符号的对边与邻边分量，能保留左右和上下方向。</p>   <div class="worked">
+    <div class="equalend"><h4>从坐标反求角度</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+    <div class="satbuttons" id="starInverse"></div>
+    <div id="inverseValues" aria-live="polite"></div>
+   </div>
+</div></details>
+   <details id="planeDetails"><summary>用星间距离检验半格错位与七星选择</summary><div class="detailbody">
+     <p>p 为参考面编号，k 是 S0 的参考星位。邻面正半格处记为 k，负半格处记为 k−1。两面都选取相同的两个相对星位。</p>
      <div class="tableouter"><table><thead><tr><th>局部轨道面</th><th>相对星位</th><th>卫星</th><th>沿轨角 β</th><th>面旋转角 γ</th></tr></thead><tbody id="orderRows"></tbody></table></div>
-     <p>以 S0 在参考面的位置为 k。对邻面，约定正半格处为 k、负半格处为 k−1。改变起始编号不影响空间位置。沿轨相位由本面内的位置决定，面间旋转角由两个平面的夹角决定。二者在本例中有不同的几何含义。</p>
-     <p><strong>错开半格为什么会选出两颗？</strong>用 d 表示某颗星到 S0 的空间直线距离。S0 的位置为 (r, 0, 0)，把上面的三个坐标分量分别减去 S0 的分量，平方后相加，就得到距离的平方。</p>
-     <div class="math">d² = (x − r)² + y² + z² = 2r² (1 − cos β cos γ)</div>
+     <p><strong>错开半格为什么会选出两颗？</strong>用 L 表示某颗星到 S0 的空间直线距离。S0 的位置为 (r, 0, 0)，把上面的三个坐标分量分别减去 S0 的分量，平方后相加，就得到距离的平方。</p>
+     <div class="math">L² = (x − r)² + y² + z² = 2r² (1 − cos β cos γ)</div>
      <p>同一邻面上的 γ 固定，在本例中 cos γ 为正，所以 |β| 越小，距离越短。以稀疏星座为例，对齐时最近的星在 0°。错开半格后，−4° 和 +4° 的余弦相同，两颗星并列最近。再往外就是 −12° 和 +12°，它们距离更远。另一侧轨道面的 γ 变号，余弦不变，结论相同。</p>
      <p id="rankTest"></p>
     </div>
    </details>
+   <h4>逐颗对照表 10 和坐标附件</h4>
+   <p id="coordSource" class="mini"></p>
+   <div class="tableouter"><table><thead><tr><th>卫星</th><th>附件行</th><th>β</th><th>γ</th><th>X / km</th><th>Y / km</th><th>Z / km</th><th>ψ</th><th>L / km</th></tr></thead><tbody id="satTable"></tbody></table></div>
+   <details><summary>同一组公式能解释附件中其余候选星吗？</summary><div class="detailbody">
+    <p>这里检验的是附件内的候选位置。若要生成全球其余卫星，还需补全每个面的空间朝向、每轨初相位及其编号约定。用 m 表示相对中间行的行号，向上为正。用 w 表示包括半格偏移在内、沿行偏离中心的格数，向右为正。取 J 为最上方一行的行号，19 颗候选星对应 J = 2，61 颗对应 J = 4。</p>
+    <div class="math">γ = mα，β = wα<br>m 从 −J 到 J 取整数<br>w 从 −(J − |m|/2) 到 J − |m|/2，每次增加 1</div>
+    <p>奇数行自然错开半格。J = 1 得到表 10 的七个位置，J = 2 时五行分别有 3、4、5、4、3 颗星。先枚举位置，再与同一张工作表逐点就近匹配。</p><p class="insight" id="allResidual"></p>
+    <div class="tableouter fullCheck"><table><thead><tr><th>附件行</th><th>星号</th><th>m</th><th>w</th><th>β</th><th>γ</th><th>推导 x / km</th><th>y / km</th><th>z / km</th><th>残差 / m</th></tr></thead><tbody id="outerStars"></tbody></table></div>
+    <p>残差取反推坐标与附件坐标之间的三维直线距离。这个检验只说明构造与给定快照吻合。后续波位映射始终读取附件坐标，保留其舍入精度。</p>
+   </div></details>
   </section>
   <section id="sevenDetail" class="split">
    <div class="explain">
-    <div class="tag">Proposal 31 <span>图 18 · 表 10</span></div>
-    <h2>逐颗核对位置与距离</h2>
+    <div class="tag">04 <span>距离核对 · 图 18 与表 10</span></div>
+    <h2>把七颗星放回地球上空</h2>
     <p>现在回到附件的七星快照。选中任意一颗卫星，比较它到中央星 S0 的直线距离和到地面中心 P 的斜距。切换星座，观察星间距怎样影响地面区域。</p>
     <div class="scenepick"></div>
     <div class="numbers"><div><small>全星座</small><b id="satTotal"></b></div><div><small>标称角间隔</small><b id="satAngle"></b></div><div><small>地面网格</small><b id="satTier"></b></div></div>
@@ -115,67 +206,8 @@
    <div><div class="probeTitle">选一颗卫星，比较它与 S0 的位置</div><div class="satbuttons" id="starId"></div></div>
    <div class="probeRead" aria-live="polite"><div><small>相对地心角 ψ</small><b id="psiNow"></b></div><div><small>星间直线距离 L</small><b id="chordNow"></b></div><div><small>到地面中心 P</small><b id="slantNow"></b></div></div>
   </section>
-  <section class="learn steps">
-   <div class="stephead"><span>01</span><h3>22 × 45 中，哪个数决定 8°？</h3></div>
-   <div class="twoUp">
-    <div><p>把参考星座的规模写成 <strong>M × Q</strong>。M 表示轨道面数，Q 表示每个轨道面内的卫星数。星座总数 T 把所有轨道都算上。表 10 只截取局部七星，仿真不需要让 T 颗卫星同时发射。</p>
-     <div class="math" id="countFormula"></div>
-     <p>在一个圆轨道上把 Q 颗星均匀排满一圈，共有 Q 段间隔，所以相邻两颗星的地心角 α 由每轨星数决定。稀疏场景每轨 45 颗，稠密场景每轨 90 颗。</p>
-     <div class="math" id="angleFormula"></div>
-     <p class="mini">提案直接给出 8° 和 4°。这个计算解释它们的来历。轨道面之间怎样排列还需要其他参数，不能把 360° 除以 M 直接当作任意两颗邻星的地心角。</p>
-    </div>
-    <figure class="diagram"><div id="orbitRing"></div><figcaption>沿轨道面的法线观察圆轨道。每个圆点代表一颗卫星，橙色弧是其中一个间隔。这里只画一个轨道面。</figcaption></figure>
-   </div>
-   <div class="stephead"><span>02</span><h3>确定地心、地面中心和中央星</h3></div>
-   <p>采用地心地固坐标系（Earth-Centered, Earth-Fixed，ECEF）。原点 O 是地心，X 轴指向赤道与本初子午线的交点，Z 轴指向北极，Y 轴指向赤道上东经 90° 的方向。地表固定点在这个坐标系里保持不动。以下三维坐标按 (X, Y, Z) 排列，单位统一为 km。</p>
-   <div class="cols3 originFlow">
-    <div><h4>地球半径 R<sub>E</sub></h4><p>附录把地球近似为球体，选正 X 轴与球面的交点 P 做地面中心。附件第一张表第 2 行就是 P。</p><div class="math">R<sub>E</sub> = 6,378 km<br>P = (6378, 0, 0) km</div></div>
-    <div><h4>轨道半径 r</h4><p>LEO600 指低地球轨道的离地高度 h 为 600 km。卫星坐标从地心量起，所以要加上地球半径。</p><div class="math">r = R<sub>E</sub> + h<br>= 6,378 + 600 = 6,978 km</div></div>
-    <div><h4>中央星位置 s₀</h4><p>表 10 的 S0 正好在 P 的正上方，O、P、S0 共线。s₀ 是从地心指向 S0 的位置向量。</p><div class="math">s₀ = (r, 0, 0)<br>= (6978, 0, 0) km</div></div>
-   </div>
-   <p class="mini">附录中的 P 写为 (6378000, 0, 0)，按米换算到千米后与附件一致。下文三角函数示例以度标角，程序用弧度计算，换算时将角度数乘以 π/180，π 是圆周率。</p>
-   <div class="stephead"><span>03</span><h3>六颗邻星为什么要错开半格？</h3></div>
-   <p>把图 18 沿 X 轴看成一张 Y–Z 投影图。中间一行是 S1、S0、S4。上方的 S2、S3 在水平方向上分别接近 S1 与 S0、S0 与 S4 的中点，下方一行的 S6、S5 与之对称。这种错位使中央星周围形成六个邻位。<strong>表 10 给出了位置。以下用两个角描述这些位置，构造方法由附件坐标反推。</strong></p>
-   <div class="twoUp alignMid">
-    <figure class="diagram"><div id="satViz" class="viz"></div><figcaption id="yzNote"></figcaption></figure>
-    <div>
-     <h4>用两个角描述一颗卫星</h4>
-     <p>记卫星位置为 s = (x, y, z)。先把它投到 X–Z 平面，投影向量为 (x, 0, z)，长度记作 ρ。<strong>β</strong> 描述向 ±Y 方向偏离这个平面的角度，<strong>γ</strong> 描述投影从 +X 朝 +Z 转过的角度。</p>
-     <div class="math">ρ = √(x² + z²)<br>β = atan2(y, ρ)　 γ = atan2(z, x)</div>
-     <p>atan2 用两个带符号的分量求角度，能保留左右和上下方向。把附件数字代入，可以读出下面三行的规律。此处的行是快照中的几何分组，未指定真实轨道编号。</p>
-     <div id="angleRows"></div>
-     <p class="mini">沿行相差 α。上、下两行相对中间行错开 α/2。γ 是这里定义的几何角，不宜将它直接用作轨道升交点赤经差。</p>
-    </div>
-   </div>
-   <div class="worked">
-    <div class="equalend"><h4>从坐标反求角度</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
-    <div class="satbuttons" id="starInverse"></div>
-    <div id="inverseValues" aria-live="polite"></div>
-   </div>
-   <div class="stephead"><span>04</span><h3>把两个角换成三维坐标</h3></div>
-   <div class="twoUp">
-    <div>
-     <p>把长度 r 沿 Y 轴和 X–Z 平面分解。β 对应的对边给出带符号的 y，邻边给出投影长度 ρ。再在 X–Z 平面内用 γ 把 ρ 分成 x 和 z。下图两次分解只画绝对长度，方向用角度的正负号表示。</p>
-     <div class="math">y = r sin β　　 ρ = r cos β<br>x = ρ cos γ　　 z = ρ sin γ</div>
-     <div id="triangles"></div>
-     <p class="mini">图中放大了夹角，方便看清分量。若 β 或 γ 为 0，对应的对边长度就是 0。</p>
-    </div>
-    <div class="worked">
-     <div class="equalend"><h4>用附件验算</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
-     <div class="satbuttons" id="starCalc"></div>
-     <div id="workedValues" aria-live="polite"></div>
-    </div>
-   </div>
-   <h4>逐颗对照表 10 和坐标附件</h4>
-   <p id="coordSource" class="mini"></p>
-   <div class="tableouter"><table><thead><tr><th>卫星</th><th>附件行</th><th>β</th><th>γ</th><th>X / km</th><th>Y / km</th><th>Z / km</th><th>ψ</th><th>L / km</th></tr></thead><tbody id="satTable"></tbody></table></div>
-   <details><summary>同一组公式能解释附件中其余候选星吗？</summary><div class="detailbody">
-    <p>可以逐行验证。用 m 表示相对中间行的行号，向上为正。用 k 表示沿行偏离中心的格数，向右为正。取 J 为最上方一行的行号，19 颗候选星对应 J = 2，61 颗对应 J = 4。</p>
-    <div class="math">γ = mα，β = kα<br>m 从 −J 到 J 取整数<br>k 从 −(J − |m|/2) 到 J − |m|/2，每次增加 1</div>
-    <p>奇数行自然错开半格。J = 1 得到表 10 的七个位置，J = 2 时五行分别有 3、4、5、4、3 颗星。先枚举位置，再与同一张工作表逐点就近匹配。</p><p class="insight" id="allResidual"></p>
-    <p>残差取反推坐标与附件坐标之间的三维直线距离。这个检验只说明构造与给定快照吻合。后续波位映射始终读取附件坐标，保留其舍入精度。</p>
-   </div></details>
-   <div class="stephead"><span>05</span><h3>星间距离、地面距离和斜距怎么区分？</h3></div>
+  <section class="learn steps geoLab">
+   <h3>星间距离、地面距离和斜距怎么区分？</h3>
    <p>以 S0 和所选卫星 Sⱼ 为例。j 是卫星编号，sⱼ 是表中位置向量。符号 ‖·‖ 表示向量长度，点乘 s₀ · sⱼ 表示把同名坐标分别相乘再相加。以地心 O 为顶点，两条向量的夹角记为 ψ。</p>
    <div class="math">ψ = arccos[(s₀ · sⱼ) / (‖s₀‖ ‖sⱼ‖)]　<span id="psiEq"></span></div>
    <p>点乘除以两个长度得到夹角的余弦，再用反余弦 arccos 还原角度。由于 s₀ 沿 X 轴，理想球壳上 cos ψ = x/r = cos β cos γ。因此在这六颗邻星中，只有中间行的 S1、S4 与中央星之间的夹角等于 α。</p>
@@ -186,6 +218,49 @@
    </div>
    <div class="compareInline"><div class="satbuttons" id="starLength"></div><p id="whyAngle"></p></div>
    <p class="mini">上方查询栏和表格直接计算附件坐标之间的距离。这里的弦长公式假定两星严格等高，因此最后几米可能随坐标舍入略有变化。</p>
+   <div class="stephead" id="link-geometry"><span>05</span><h3>从卫星坐标算到地面波位</h3></div>
+   <p>判断一颗星能否服务某个波位，要把距离的起点从 S0 换到地面。先把终端放在地面中心 P，再点“换到两星之间”，观察位置改变后哪颗星更近。仰角在地面量，离轴角在卫星上量。</p>
+   <div class="pathCalc">
+    <div class="pathPick">
+     <div class="equalend"><h4>卫星与地面点</h4><div class="switch tiny"><button data-s="0">稀疏</button><button data-s="1">稠密</button></div></div>
+     <div class="satbuttons" id="starLink"></div>
+     <div class="pointActions"><button id="beamOrigin">中心 P</button><button id="beamMid">换到两星之间</button></div>
+     <div class="rowjump"><label for="beamLine">地面表行号</label><input id="beamLine" type="number" required min="2" value="2" step="1"><button id="beamRead" class="bluebtn">定位</button></div>
+     <p class="mini" id="pointPosition"></p>
+     <div class="math" id="deltaXYZ"></div>
+     <p class="mini">表中第 2 行对应 P。两星之间的示例取离 S0 与所选星的星下点大圆中点最近的网格中心。可直接输入其他行号。</p>
+    </div>
+    <div class="pathShow">
+     <div id="sightSketch"></div>
+     <div id="pathStats"></div>
+     <p id="beamStatus" aria-live="polite"></p>
+     <button class="textbutton" id="carryBeam">带着这个波位去看七星映射 →</button>
+    </div>
+   </div>
+   <p class="mini">上图取地面点、地心与卫星所在的截面，角度按实际数值绘制。蓝色实线是直达路径，卫星旁的棕色虚线指向地心。地面点的仰角为负时，红色虚线表示被地球遮挡的几何连线。</p>
+   <div class="linkMath">
+    <div><h4>① 视线向量与斜距</h4><p>地面波位中心记作 b，卫星位置为 s。地面看卫星的向量为 v，取长度得到斜距 D，再除以长度得到单位方向 u。卫星波束指向该波位时方向相反。</p>
+     <div class="math">v = s − b，D = ‖v‖<br>u = v / D，波束方向 = −u</div><p id="losCalc"></p></div>
+    <div><h4>② 仰角与卫星离轴角</h4><p>地面天顶方向 n = b/‖b‖，卫星指向地心的方向为 −s/‖s‖。用点积求夹角。仰角 E 从当地水平面量起，离轴角 θ 从卫星天底方向量起，假设天线阵面法线朝向地心。</p>
+     <div class="math">E = arcsin(u · n)<br>θ = arccos[(−u) · (−s / ‖s‖)]</div><p id="elevCalc"></p></div>
+    <div><h4>③ 单程时延与到达时间差</h4><p>取真空光速 c = 299,792.458 km/s。D₀ 是 S0 到同一波位的斜距。两星同时发射，按静态快照近似，Δτ 为所选星相对 S0 的到达时差。正值表示更晚到达。</p>
+     <div class="math">τ = D / c<br>Δτ = (D − D₀) / c</div><p id="delayCalc"></p></div>
+    <div><h4>④ 波位映射门限</h4><p>每个波位先找斜距最近的星。在初次分给 S0 的波位中取最大斜距 d。再乘覆盖重叠因子 F，得到所有星共用的门限 Dₜₕ。这里和“波位映射”一节共用 F，初始值 1.25。</p>
+     <div class="math">Dₜₕ = F × d<br>D ≤ Dₜₕ 时列为候选星</div><p id="mapCalc"></p></div>
+   </div>
+   <details><summary>继续计算星下点坐标、地面方位角和最低仰角</summary><div class="detailbody">
+    <p>星下点 U 是从地心向卫星引射线后与地表的交点。把 s 除以自身长度得到单位向量，再乘地球半径。当地面位置 b 与 U 重合时，卫星位于正天顶。</p>
+    <div class="math">U = R<sub>E</sub> s / ‖s‖　<span id="nadirXYZ"></span></div>
+    <p>方位角 A 从当地正北向东顺时针量起。令 k̂ = (0, 0, 1) 表示北极方向。叉乘产生垂直于两个向量的方向，先用北极方向和天顶方向确定正东 e，再用天顶和正东确定正北 t。以下表达式适用于本例的非极区地面点。</p>
+    <div class="math">e = (k̂ × n) / ‖k̂ × n‖，t = n × e<br>A = atan2(u · e, u · t)　<span id="azValue"></span></div>
+    <p>atan2 用东西、南北两个带符号的分量确定方向，换算成度后负值加 360°。在 P 点可直接用 atan2(y, z)。正天顶没有唯一方位角。</p>
+    <p><strong>最低仰角要先说明统计范围。</strong> 给定卫星和波位集合后，可以对通过距离门限的全部配对取最小仰角。若每个波位只保留最近的一颗星，就得到另一种统计量。下列两个结果使用同一份附件，后一项包含最近星仍在门限外的波位。</p>
+    <div class="math" id="minAngle"></div>
+    <p>举例说，在稀疏星座下选 S3，输入地面表第 4605 行，可看到一条仰角约 −0.17° 的路径。地球遮挡了直达信号。</p>
+    <p>华为 Proposal 35 建议按参考星座确定最低仰角，未给出统一数值。以上两种统计是本页复算。若额外给定接入最低仰角 Eₘᵢₙ，还须逐对检查 E ≥ Eₘᵢₙ。仰角为正只说明在几何地平线上方。</p>
+   </div></details>
+   <p class="insight"><strong>到这里能确定什么？</strong> 快照能给出几何方向、距离、自由空间传播时间和候选星。实际到达时差还要加发射时差，馈电链路需另建模。动态多普勒还需要相对速度和载频。若要计算信干比，还需发射功率、收发天线增益、信道损耗和同一时频资源上激活的波束集合。</p>
+   <p class="mini">依据 R1-2609325 图 18、表 10、图 20、Proposal 31–33、35 和附录。卫星与波位直接读取坐标附件。角度分解、时延算例、最低仰角统计和中点选取为本页推导。</p>
    <div class="stephead"><span>06</span><h3>保持七星不变，地面范围为什么缩小？</h3></div>
    <p>相邻星间隔变小，七星对应的地面范围也随之缩小。华为给出两组配套示例，地面六边形半径均为 25 km。40 层和 20 层是表 10 选取的仿真假设，不能只靠 α 唯一算出。</p>
    <div class="tableouter"><table><thead><tr><th>参考星座</th><th>全星座</th><th>附件候选星</th><th>仿真星数</th><th>网格层数</th><th>波位数</th></tr></thead><tbody><tr><td>稀疏 · 22 × 45</td><td>990</td><td>19</td><td>7</td><td>40</td><td>4,681</td></tr><tr><td>稠密 · 45 × 90</td><td>4,050</td><td>61</td><td>7</td><td>20</td><td>1,141</td></tr></tbody></table></div>
@@ -374,6 +449,7 @@
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29。地表网格、参考星座与非均匀用户分布的早期方案</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>
  <a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>Natural Earth · 陆地轮廓</strong><small>1:110m 陆地数据用于绘制三维地球背景，卫星位置与距离按球面模型计算</small></span><b>地图</b></a>
+ <a href="https://gssc.esa.int/navipedia/index.php/Transformations_between_ECEF_and_ENU_coordinates" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>ESA Navipedia · 从地固系到东、北、天</strong><small>查看当地基向量、仰角和方位角的计算</small></span><b>网页</b></a>
  <a href="https://gssc.esa.int/navipedia/index.php?title=TRS" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>ESA Navipedia · 地心地固坐标系</strong><small>查阅 ECEF 原点和 X、Y、Z 轴的方向定义</small></span><b>网页</b></a>
  <a href="https://help.agi.com/stk/Content/stk/tools-12.htm" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>STK · Walker 星座参数</strong><small>对照理解轨道面分布与相位。这些参数不代表华为选择了某种 Walker 构型。</small></span><b>网页</b></a>
 </section>
