@@ -1,0 +1,102 @@
+.rf[id],.rf .stephead{scroll-margin-top:94px}
+.rf h2{margin:10px 0 0}
+.rf a{color:#006b78}
+.rf .math span{color:#075e6a;font-size:1.01rem}
+.rf .assocHead{align-items:flex-end}
+.rfScene.switch{max-width:100%;width:300px;margin:0}
+.rf .stephead{margin-top:28px}
+.rf .stephead:first-child{margin-top:0}
+.rf h4{margin:1.25rem 0 .65rem}
+.rf h4:first-child{margin-top:0}
+.rf p{line-height:1.87}
+.rfText p,.rfBudget p{margin-top:10px}
+.rfPair,.rfCases,.rfFlow,.rfSwitches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(25px,3.5vw,58px);align-items:center;margin:22px 0}
+.rfNight{min-width:0;padding:21px 24px;background:radial-gradient(ellipse at 25% 0,#113853,#061a33 80%);border-radius:16px;color:white}
+.rfNight .assocLine span,.rfNight .mini,.rfNight figcaption,.rfNight p{color:#c2dded;font-size:.9rem;line-height:1.7}
+.rfNight .param output{color:#7df5d9}
+.rfNight .param{margin-top:12px}
+.rfNight .mini{margin-top:14px}
+.rfNight figcaption{text-align:left}
+.rfNight b{font-weight:625}
+.rfKey{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;justify-content:center;color:#d8eafa;font-size:.855rem;line-height:1.6}
+.rfKey span:before{content:"";width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;background:#77c9ff}
+.rfKey span+span:before{background:#ffd076}
+#hop-scope .rfKey{margin:18px 0 10px;justify-content:flex-start}
+#supplyBars button{display:grid;grid-template-columns:32px minmax(0,1fr) 56px;align-items:center;text-align:left;gap:10px;font-size:.95rem;color:#f4f9ff;padding:11px 10px;width:100%;border-radius:8px;border:1px solid transparent}
+#supplyBars button b:last-child{text-align:right}
+#supplyBars button:hover{background:#143b59}
+#supplyBars button[aria-pressed=true]{border-color:#58e8d6;background:#0c4158}
+.rfTrack{height:13px;position:relative;display:block;background:#1e4564;border-radius:3px}
+.rfTrack i,.rfTrack em{position:absolute;background:#77c9ff;height:100%;top:0;left:0;border-radius:3px}
+.rfTrack em{background:#ffd076;border-radius:2px 0 0 2px;min-width:1px}
+.rf .math{margin:.85rem 0;overflow-wrap:anywhere;line-height:1.86}
+.rfText .param{margin-top:15px}
+.rfText input[type=range]{margin:6px 0 2px}
+.rfCases,.rfFlow{align-items:stretch;gap:18px}
+.rfCases>div,.rfFlow>div{border:1px solid #d3e1ed;padding:20px;border-radius:12px}
+.rfCases h4{margin-top:5px}
+.rfCases small{color:#05626e;font-weight:620}
+.rfFlow,.rfSwitches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rfFlow>div{border-width:0;background:#f2f7fb}
+.rfFlow b{color:#0a5863}
+.rfFlow p{font-size:.96rem;margin-top:6px}
+#p3>.split{margin-top:20px}
+#p3>.split h3,#p4>.split h3{margin-top:8px;margin-bottom:10px}
+#p4 .rf .why{max-width:none}
+.rfSvg svg{width:100%;height:auto;display:block;margin:10px auto}
+#rfDiagram svg{max-width:490px}
+.rfEquation{border-bottom:1px solid #cfdeec;padding:12px 0 14px}
+.rfEquation b{font-weight:560}
+.rfEquation p{margin:2px 0;font-size:.95rem}
+.rfEquation strong{font-size:1.19rem}
+.rfPanel{margin:22px 0;border-radius:15px;background:#f5f9fc;border:1px solid #dce8f1;padding:22px 25px}
+.rfSwitches{gap:12px 24px;margin:0}
+.rfSwitches b{font-size:.95rem}
+.rfSwitches button,.rfText .switch button{padding-inline:5px}
+.rfSummary{margin-top:16px;color:#48617e;font-size:.94rem}
+.rfLine{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;border-bottom:1px solid #d8e5ee;padding:9px 0;color:#374f6b}
+.rfLine b{font-weight:620;color:#163350}
+#rfParts>div:nth-child(4){font-size:.87rem;padding:6px 0 7px 14px}
+#rfParts>div:nth-child(4) b{color:#52677e}
+.rfResults{display:flex;justify-content:space-between;gap:10px;margin:12px 0 5px}
+.rfResults>div{display:flex;flex-direction:column;flex:1}
+.rfResults b{font-size:clamp(1.2rem,1.9vw,1.65rem);color:#006b70}
+#rfValid .math{background:#e3eef7}
+.rfPanel .switch.full button[aria-pressed=true]{color:white;background:#05777d}
+#rfTrace svg{margin-bottom:4px}
+.rfPanel .rfPair{gap:clamp(20px,3vw,48px);margin-top:12px}
+@media(max-width:950px){
+ .rfFlow{grid-template-columns:minmax(0,1fr);gap:10px}
+ .rfSwitches{gap:13px}
+ .rfNight,.rfPanel{padding:16px}
+ .rfSwitches .switch.full button{font-size:.82rem;padding:5px}
+}
+@media(max-width:824px){
+ .rfCases,.rfPair{grid-template-columns:minmax(0,1fr);gap:16px}
+ .rfSwitches{grid-template-columns:minmax(0,1fr)}
+ .rfSwitches>div{display:grid;grid-template-columns:.83fr 1.35fr;align-items:center;gap:8px}
+ .rfSwitches .switch.full{margin:0}
+ #rfTrace svg{max-width:500px}
+}
+@media(max-width:580px){
+ .rf h2{font-size:1.48rem}
+ .rf h3{font-size:1.15rem}
+ .rf .assocHead{gap:10px}
+ .rfScene.switch{width:100%}
+ .rfNight,.rfCases>div,.rfFlow>div{padding:15px}
+ .rfPanel{margin-inline:-4px;padding:12px}
+ #supplyBars button{grid-template-columns:25px minmax(0,1fr) 47px;gap:6px;padding:9px 6px;font-size:.9rem}
+ .rfKey{font-size:.8rem;gap:5px 8px}
+ .rfNight .assocLine span,.rfNight .mini,.rfNight figcaption,.rfNight p{font-size:.85rem}
+ .rfLine{font-size:.9rem}
+ .rfSwitches b,.rfPanel .textbutton{font-size:.85rem}
+ .rfPanel .rfNight{padding:13px}
+ .rfText .switch.full button{padding-inline:5px}
+ .rf .math{font-size:1rem}
+ .rfResults b{font-size:1.18rem}
+}
+.rfProbe{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin-top:15px;border-top:1px solid #d4e2eb;padding-top:14px;font-size:.93rem}
+#rfControlled{color:#0b555e;margin-top:13px}
+.rfProbe .switch.full button{padding-inline:6px}
+@media(max-width:850px){.rfProbe{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){.rfProbe .switch.full button{font-size:.8rem;padding-inline:2px}}

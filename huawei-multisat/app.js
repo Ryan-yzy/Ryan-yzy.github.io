@@ -31,7 +31,7 @@ function fromRing(total){return Math.ceil((Math.sqrt(12*total-3)+3)/6-1e-10)}
 function ring(i){return fromRing(i+1)-1}
 const blue='#1767d2',mint='#008b8b',orange='#e67c26',navy='#103153';
 let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',distrib='mixed',other=-1;
-const names=['星座部署','地面网格','波位映射','动态跳波束','干扰时序'],slugs=['constellation','grid','mapping','hopping','timing'];
+const names=['星座部署','地面网格','波位映射','动态跳波束','干扰计算'],slugs=['constellation','grid','mapping','hopping','timing'];
 function go(k,scroll=true){
  if(k===5){$('audit').scrollIntoView();return}
  pause();if(k!==1)ground.stop();if(k!==0)flights.stop();section=k;
@@ -159,6 +159,7 @@ function schedule(load,k,kind){
  return {slots,hits,empty:hits.reduce((s,n,i)=>s+(load[i]?0:n),0),all:hits.reduce((a,b)=>a+b,0)}
 }
 function drawHop(){
+ radio.hop();
  const load=distrib==='mixed'?mixed:Array(19).fill(10),k=+$('limitB').value,t=+$('slot').value-1;
  const rr=schedule(load,k,'rr'),dyn=schedule(load,k,'dynamic'),active=(algo==='rr'?rr:dyn).slots[t],busy=load.indexOf(Math.max(...load));
  const hits=dyn.slots.slice(0,t).filter(v=>v.includes(busy)).length;
@@ -181,6 +182,7 @@ $('nextSlot').onclick=()=>{pause();setSlider('slot',(+$('slot').value)%12+1)};
 slider('slot',drawHop);slider('limitB',drawHop);seg('algo',algo,v=>{algo=v;drawHop()});seg('distMode',distrib,v=>{distrib=v;drawHop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 function intersect(t){return Math.max(0,Math.min(1,t+1)-Math.max(0,t))}
+const radio=radioLesson();
 function drawTime(){
  const g=sets[scene],row=g.d[spot],serv=g.idx[spot],tx=+$('txOffset').value;
  let options=range(7).filter(j=>j!==serv).sort((a,b)=>row[a]-row[b]);
@@ -210,15 +212,18 @@ function drawTime(){
  txt('timeExplain','邻星信号到达于 '+rx.toFixed(3)+' ms，到 '+(rx+1).toFixed(3)+' ms 结束。'+(over>1e-6?'橙色表示与服务信号在 UE 侧的重叠。':'此时 UE 侧没有重叠。')+(a>near?'该点超出当前映射门限，本节仅作假设链路的时延计算。':b>near?'干扰星在映射门限外，本例假设它的其他波束在该位置仍产生干扰。':''));
  $('timeEq').innerHTML='τₛᵤ ≈ '+(a/299.792458).toFixed(4)+' ms　 τⱼᵤ ≈ '+(b/299.792458).toFixed(4)+' ms<br>Δτ = ('+b.toFixed(3)+' − '+a.toFixed(3)+') / 299.792458 ≈ '+delay.toFixed(4)+' ms<br>Δt<sub>rx</sub> = Δt<sub>tx</sub> + Δτ ≈ '+tx.toFixed(1)+' ms + '+delay.toFixed(4)+' ms ≈ '+rx.toFixed(4)+' ms';
  txt('overExample','当前较早的结束时刻为 '+Math.min(1,rx+1).toFixed(4)+' ms，较晚的开始时刻为 '+Math.max(0,rx).toFixed(4)+' ms。接收端重叠 '+(1000*over).toFixed(1)+' μs，重叠比例 η 为 '+pct(over)+'。1 ms 等于 1,000 μs。');
+ radio.power(serv,other,tx,over);
 }
 $('rxSat').onchange=()=>{other=+$('rxSat').value;drawTime()};
 $('rx93').onclick=()=>{spot=91;other=-1;drawTime()};
-$('resetTime').onclick=()=>{spot=91;changeScene(0,false);setSlider('txOffset',-1)};
+$('resetTime').onclick=()=>$('rfDefaults').click();
 slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
+const hopLinks=['hop-scope','hop-evidence','hop-rule','hop-demo'];
+const powerLinks=['rf-start','rf-time','rf-beam','rf-link','rf-sum','rf-measure'];
 const deep=location.hash.slice(1);
-changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=assocLinks.includes(deep)?2:gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
+changeScene(0,false);if(deep!=='grid'&&!gridLinks.includes(deep)){$('tiers').value=40;tint($('tiers'))}const start=powerLinks.includes(deep)?4:hopLinks.includes(deep)?3:assocLinks.includes(deep)?2:gridLinks.includes(deep)?1:deep==='planes'?0:slugs.indexOf(deep);
 go(Math.max(start,0),false);
-if(lessonIds.includes(deep)||gridLinks.includes(deep)||assocLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
+if(powerLinks.includes(deep)||hopLinks.includes(deep)||lessonIds.includes(deep)||gridLinks.includes(deep)||assocLinks.includes(deep))$(deep).scrollIntoView({behavior:'instant'});
 else if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
