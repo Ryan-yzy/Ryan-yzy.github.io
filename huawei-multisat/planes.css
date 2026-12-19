@@ -1,0 +1,121 @@
+/* A globe and a local, linked orbital geometry lesson. */
+#planes,#sevenDetail{scroll-margin-top:93px}
+#planes{margin-bottom:40px}
+#sevenDetail{border-top:1px solid var(--line);padding-top:40px}
+.walkIntro,.walkControl,.walkControl>div,.worldBottom,.worldLegend,.worldTools,.worldCmd,.walkSteps,.worldBottom label,.walkSteps button,.walkControl button{display:flex;align-items:center}
+.walkIntro,.walkControl,.worldTools{justify-content:space-between;gap:12px}
+.walkIntro{align-items:end}
+.walkIntro h2{margin-top:8px;font-size:clamp(1.65rem,2.3vw,2.125rem)}
+#walkChoice{width:337px;margin:0;flex-shrink:0}
+.walkLead{font-size:1.01rem;margin:11px 0 22px}
+.walkLead strong{color:#096662}
+.walkSteps{gap:0;align-items:stretch;background:#f1f5f9;border:1px solid #dce6ef;border-radius:12px;padding:4px;margin-bottom:15px}
+.walkSteps button{border-radius:8px;font-size:.96rem;color:#49647a;flex:1;gap:10px;min-height:48px;justify-content:center;font-weight:560}
+.walkSteps span{background:#dce5ee;border-radius:50%;font-size:14px;line-height:26px;text-align:center;min-width:26px;font-weight:640}
+.walkSteps button:hover{color:var(--teal);background:#e3edf4}
+.walkSteps button[aria-current=step]{background:white;color:#006c70;box-shadow:0 1px 6px #2a4b6723}
+.walkSteps button[aria-current=step] span{background:var(--teal);color:white}
+.walkBody{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(345px,1fr);align-items:stretch;gap:0;border-radius:17px;overflow:hidden;background:#f4f8fb;border:1px solid #d9e5ee}
+.worldCard{display:flex;flex-direction:column;min-width:0;background:#05152c;color:white;padding:15px 20px 14px;--colRef:#66baff;--colPlus:#55f0c9;--colMinus:#c39afc;--colCentral:#ffc663}
+.worldTools{gap:3px;position:relative;z-index:1}
+.worldTools strong{font-size:.91rem;letter-spacing:.035em;color:#e0f1ff;font-weight:600}
+.worldCmd{gap:7px}
+.worldCmd button{border:1px solid #aacfea49;border-radius:7px;min-height:34px;padding:3px 11px;color:#d1e5f5;font-size:.84rem;background:#0f2a46}
+.worldCmd button:hover,.worldCmd button[aria-pressed=true]{color:white;border-color:#56dacf;background:#154054}
+#globeDock{position:relative;flex:1;overflow:hidden;min-height:clamp(345px,29vw,444px);touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
+#globeDock:active{cursor:grabbing}
+#globeDock canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.worldLegend{justify-content:center;gap:6px 20px;flex-wrap:wrap;font-size:.82rem;color:#c5d8e9;line-height:1.7}
+.worldLegend span{display:inline-flex;align-items:center;gap:6px}
+.worldLegend span:before{content:'';display:block;width:15px;height:3px;background:var(--c);border-radius:4px}
+.worldLegend .planeCentral:before{width:9px;height:9px;border-radius:50%}
+.planeRef{--c:var(--colRef)}.planePlus{--c:var(--colPlus)}.planeMinus{--c:var(--colMinus)}.planeCentral{--c:var(--colCentral)}
+.worldBottom{border-top:1px solid #b0d9fc38;padding-top:10px;margin-top:10px;font-size:.8rem;color:#abc4d8;gap:8px 15px;flex-wrap:wrap}
+.worldBottom span{margin-right:auto}
+.worldBottom label{color:#deecfb;gap:5px;cursor:pointer}
+.worldBottom input{margin:0;accent-color:#51ddc4}
+.walkGuide{padding:clamp(20px,2.3vw,34px);display:flex;flex-direction:column;min-width:0;justify-content:flex-start;background:linear-gradient(160deg,#f3f9fd,#f7fafc)}
+.walkControl{order:5;border-top:1px solid #d1e0eb;padding-top:16px;gap:6px;margin-top:auto}
+.walkControl>div{gap:6px}
+.walkControl button{justify-content:center;min-height:39px;gap:6px;border-radius:8px;color:#166971;font-weight:600;font-size:.9rem}
+#playWalk span{font-size:.75rem}
+#playWalk:hover{text-decoration:underline}
+#prevWalk{border:1px solid #c6d8e3;min-width:40px;background:white;font-size:1.15rem}
+#nextWalk{background:#05787d;color:white;min-width:101px;padding:5px 11px}
+#nextWalk:hover{background:#075960}
+.walkCount{font-size:.82rem;color:#06757b;font-weight:650;letter-spacing:.065em}
+.walkText h3{margin:.6rem 0 .7rem;font-size:clamp(1.25rem,1.62vw,1.58rem);line-height:1.43}
+.walkText>p{font-size:1rem;line-height:1.86;color:#3e566d}
+.walkEq{font-size:.96rem;background:#e4eff5;border-radius:10px;padding:13px 16px;margin-top:1rem;line-height:1.85;color:#234861;overflow-wrap:anywhere}
+.walkEq b{color:#006469;font-weight:660}
+.walkEq>div{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.walkEq span{font-size:.87rem}
+#guideTip{margin:.9rem 0 1rem;color:#52697a;font-size:.89rem;line-height:1.78}
+#goStar{text-align:left;font-weight:600;align-self:start;margin:-7px 0 14px}
+.walkStepShift{margin-top:14px;font-size:.88rem;font-weight:580;color:#164866}
+.walkStepShift output{color:var(--teal);font-weight:700}
+.walkStepShift input{margin:0}
+.walkStepShift button{border-bottom:1px dashed #a0b3c7;color:var(--teal);min-height:26px}
+.orbitNote{color:#526a80;font-size:.925rem;line-height:1.85;margin:18px 0}
+.orbitNote strong{color:#273e59;margin-right:.35em}
+#planeDetails .detailbody>p{max-width:985px}
+#planeDetails .tableouter{max-width:950px}
+@media(max-width:1080px){
+ .walkBody{grid-template-columns:minmax(0,1.45fr) minmax(324px,1fr)}
+ .walkGuide{padding:20px}
+ .worldCard{padding:13px}
+ .worldLegend{gap:6px 13px}
+ .worldBottom{gap:6px 10px}
+ .worldTools strong{font-size:.84rem}
+ .walkIntro h2{font-size:1.65rem}
+ #walkChoice{width:313px}
+}
+@media(max-width:855px){
+ .walkBody{grid-template-columns:minmax(0,1fr)}
+ .walkGuide{padding:18px 20px}
+ .walkControl{order:-1;border:0;border-bottom:1px solid #d1e0eb;padding:0 0 12px;margin:0 0 16px}
+ .walkStepShift{order:-1;margin:0 0 14px;padding-bottom:11px;border-bottom:1px solid #d1e0eb}
+ .walkIntro{align-items:start;flex-direction:column}
+ #walkChoice{width:100%;max-width:450px}
+ #globeDock{min-height:0;height:clamp(295px,60vw,406px);flex:none}
+ .walkSteps button{font-size:.88rem;gap:6px}
+ #guideTip{margin-bottom:2px}
+ #goStar{margin:8px 0 0}
+ .walkText h3{font-size:1.25rem}
+ .walkLead{font-size:.96rem;margin-bottom:14px}
+}
+@media(max-width:580px){
+ #planes,#sevenDetail{scroll-margin-top:78px}
+ .walkIntro{gap:10px}
+ .walkIntro h2{font-size:clamp(1.24rem,5.6vw,1.55rem)}
+ .walkLead{font-size:.94rem;line-height:1.75;margin:11px 0 14px}
+ .walkSteps{padding:3px;margin-bottom:8px;border-radius:10px}
+ .walkSteps button{flex-direction:column;letter-spacing:-.03em;gap:3px;padding:5px 0;font-size:clamp(.69rem,3.1vw,.83rem);min-height:54px;white-space:nowrap}
+ .walkSteps span{font-size:.77rem;min-width:21px;line-height:21px}
+ #walkChoice button{padding-inline:4px}
+ .walkBody{border-radius:12px}
+ .worldCard{padding:10px}
+ .worldTools strong{font-size:.78rem;letter-spacing:0}
+ .worldCmd button{font-size:.78rem;padding:4px 8px;min-height:32px}
+ .worldCmd{gap:5px}
+ #globeDock{height:clamp(253px,72vw,348px)}
+ .worldLegend,.worldBottom{font-size:clamp(.675rem,2.94vw,.8rem);gap:5px 9px}
+ .worldLegend span{gap:4px}
+ .worldLegend span:before{width:10px;height:2px}
+ .worldLegend .planeCentral:before{height:7px;width:7px}
+ .worldBottom{margin-top:7px;padding-top:8px;justify-content:space-between}
+ .worldBottom span{margin-right:0}
+ .worldBottom label{gap:3px;min-height:22px}
+ .worldBottom input{width:14px;height:14px}
+ .walkGuide{padding:12px 15px 16px}
+ .walkControl{padding-bottom:10px;margin-bottom:11px}
+ .walkControl button{font-size:.87rem;min-height:37px}
+ #nextWalk{min-width:95px}
+ .walkCount{font-size:.76rem}
+ .walkText h3{font-size:1.16rem;margin:5px 0 6px}
+ .walkText>p{font-size:.95rem;line-height:1.72}
+ .walkEq{margin-top:10px;padding:11px 12px;font-size:.9rem}
+ #guideTip,.orbitNote{font-size:.85rem}
+ #planes{margin-bottom:24px}
+ #sevenDetail{padding-top:24px}
+}

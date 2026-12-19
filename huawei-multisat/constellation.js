@@ -239,5 +239,5 @@ function constellationLesson() {
   txt('whyAngle','当前选择 S'+j+'。'+(j===0?'S0 与自身相距 0 km，星下点就是 P，到 P 的斜距为 600 km。':(g?'两个方向同时偏移，ψ 约为 '+angle+'°，比 '+a+'° 大。':'因为 γ 为 0，ψ 等于 |β|，约为 '+a+'°。'))+' 比较 S4 和 S3，星间直线距离分别为 '+fmt(dist(arr[4],arr[0]),1)+' km 和 '+fmt(dist(arr[3],arr[0]),1)+' km。');
   projection();ringFig();triangles();paint()
  }
- return {update}
+ return {update,selectStar:pick}
 }

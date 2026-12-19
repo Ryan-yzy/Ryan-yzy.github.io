@@ -34,7 +34,7 @@ let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',di
 const names=['星座部署','地面网格','波位映射','动态跳波束','干扰时序'],slugs=['constellation','grid','mapping','hopping','timing'];
 function go(k,scroll=true){
  if(k===5){$('audit').scrollIntoView();return}
- pause();section=k;
+ pause();if(k!==0)flights.stop();section=k;
  all('[role="tabpanel"]').forEach((a,i)=>a.hidden=k!==i);
  all('[role="tab"]').forEach((a,i)=>{a.setAttribute('aria-selected',String(i===k));a.tabIndex=i===k?0:-1});
  $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看复算核对':'下一节 · '+names[k+1]);
@@ -111,7 +111,8 @@ slider('tiers',drawGrid);
 all('[data-n]').forEach(e=>e.onclick=()=>setSlider('tiers',e.dataset.n));
 seg('gridMode','3d',v=>{mode=v;drawGrid()});seg('gridStage','3',v=>{stage=+v;drawGrid()});
 const constellation=constellationLesson();
-function drawSat(){constellation.update()}
+const flights=planeWalk(j=>constellation.selectStar(j));
+function drawSat(){constellation.update();flights.update(scene)}
 function prepare(s){
  const count=s?1141:4681,pts=P.slice(0,count),d=pts.map(p=>S[s].map(v=>dist(p,v)));
  const idx=d.map(row=>row.indexOf(Math.min(...row))),ref=d.filter((r,i)=>idx[i]===0).map(row=>row[0]);
@@ -242,4 +243,4 @@ $('resetTime').onclick=()=>{spot=91;changeScene(0,false);setSlider('txOffset',-1
 slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
-changeScene(0,false);if(location.hash!=='#grid'){$('tiers').value=40;tint($('tiers'))}const start=slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});
+changeScene(0,false);if(location.hash!=='#grid'){$('tiers').value=40;tint($('tiers'))}const start=location.hash==='#planes'?0:slugs.indexOf(location.hash.slice(1));go(Math.max(start,0),false);if(start>=0)$('lab').scrollIntoView({behavior:'instant'});

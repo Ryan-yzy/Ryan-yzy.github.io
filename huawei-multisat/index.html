@@ -8,7 +8,10 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
 <link rel="stylesheet" href="style.css?v=geometry2">
-<script defer src="geometry.js"></script><script defer src="constellation.js?v=geometry3"></script><script defer src="app.js?v=geometry2"></script>
+<script defer src="geometry.js"></script><script defer src="constellation.js?v=orbit1"></script><link rel="stylesheet" href="planes.css?v=orbit1">
+<script defer src="land110.js"></script>
+<script defer src="planes.js?v=orbit1"></script>
+<script defer src="app.js?v=orbit1"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -21,8 +24,8 @@
  <div class="scene">
    <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325</div>
      <h1>华为多星仿真方法详解</h1>
-     <p>七颗卫星在空中如何排列？从三维坐标算起，<br class="desktop">逐步复现华为与海思的波位映射、跳波束和星间干扰分析。</p>
-     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>从星座开始</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看七星覆盖</button></div>
+     <p>转动地球，沿轨道找出中央星和六颗邻星，<br class="desktop">逐步复现华为与海思的波位映射、跳波束和星间干扰分析。</p>
+     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>看七星怎么选</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看七星覆盖</button></div>
    </div>
  </div>
 </header>
@@ -37,11 +40,64 @@
  </div></div>
  <div class="wrap flow">
  <article role="tabpanel" id="p0" aria-labelledby="t0">
-  <section class="split">
+  <section id="planes" class="orbitWalk" aria-labelledby="walkTitle">
+   <div class="walkIntro">
+    <div><div class="tag">Figure 18 · Table 10 <span>交互演示</span></div>
+     <h2 id="walkTitle">七颗星，分别从哪条轨道上选？</h2></div>
+    <div id="walkChoice" class="switch full" aria-label="星座规模"><button data-s="0">稀疏 · 22 × 45</button><button data-s="1">稠密 · 45 × 90</button></div>
+   </div>
+   <p class="walkLead"><strong>中间选 3 颗，两侧各选 2 颗。</strong>把中央星 S0 放在参考轨道上。相邻轨道上的卫星沿轨道方向错开半格，恰好各有两颗分列 S0 两侧。</p>
+   <div class="walkSteps" id="walkSteps" role="group" aria-label="七星选取步骤">
+    <button data-step="0"><span>1</span>全星座</button>
+    <button data-step="1"><span>2</span>三轨道面</button>
+    <button data-step="2"><span>3</span>中间三颗</button>
+    <button data-step="3"><span>4</span>错开半格</button>
+    <button data-step="4"><span>5</span>七星核对</button>
+   </div>
+   <div class="walkBody">
+    <div class="worldCard">
+     <div class="worldTools"><strong id="viewName">全球示意</strong><div class="worldCmd"><button id="viewAxis">沿共轴看</button><button id="viewHome" aria-label="恢复本步默认视角">复位</button></div></div>
+     <div id="globeDock" tabindex="0" aria-describedby="globeHint" aria-label="拖动旋转轨道面，方向键也可以旋转，回车键复位"><canvas id="planeCanvas" role="img"></canvas></div>
+     <div class="worldLegend"><span class="planeRef">参考面 p</span><span class="planePlus">相邻面 p+1</span><span class="planeMinus">相邻面 p−1</span><span class="planeCentral">S0</span></div>
+     <div class="worldBottom"><span id="globeHint">拖动球体改变视角</span><label><input id="wholeOrbit" type="checkbox">整轨星点</label><label><input type="checkbox" id="cutaway">透视地球</label></div>
+    </div>
+    <div class="walkGuide">
+     <div class="walkControl"><button id="playWalk"><span aria-hidden="true">▶</span> 自动演示</button><div><button id="prevWalk" aria-label="上一步">←</button><button id="nextWalk">下一步 →</button></div></div>
+     <div class="walkText" aria-live="polite" aria-atomic="true">
+      <div id="walkCount" class="walkCount"></div>
+      <h3 id="walkHeading"></h3>
+      <p id="walkDesc"></p>
+      <div class="walkEq" id="walkEq"></div>
+     </div>
+     <div class="walkStepShift" id="shiftTools" hidden>
+      <div class="equalend"><label for="rowShift">相邻面沿轨错位</label><output id="shiftValue" for="rowShift"></output></div>
+      <input id="rowShift" type="range" min="0" max="100" step="1" value="100">
+      <div class="equalend"><button id="shiftZero">对齐 · 0°</button><button id="shiftHalf">错开半格</button></div>
+     </div>
+     <p id="guideTip" class="mini"></p>
+     <button class="textbutton" id="goStar" hidden>查看选中星的三维坐标 ↓</button>
+    </div>
+   </div>
+   <div class="orbitNote"><strong>图中轨道面如何确定？</strong>华为给出表 10 的七星坐标和一个时刻的候选星位置。第 1 步用均匀分布的轨道面说明星座规模。第 2 至 4 步依据附件反推局部几何，第 5 步核对附件坐标。p 是参考面的相对编号，正负号只区分两侧。快照无法唯一确定实际轨道编号和运动方向。</div>
+   <details id="planeDetails"><summary>查看选星索引、相位和三维坐标的对应关系</summary>
+    <div class="detailbody">
+     <p>取地心为原点。令参考面为 X–Y 平面，另外两面绕共同的 Y 轴向两侧展开。γ 是从参考面量起的旋转角，β 是沿本轨道量起的角位置，β = 0° 对应本轨道最靠近 +X 的点。所有圆轨道的半径 r 取地球半径 6,378 km 加上轨道高度 600 km。</p>
+     <div class="math">s(β, γ) = r (cos β cos γ, sin β, cos β sin γ)</div>
+     <p>固定 γ，改变 β，卫星就沿着一个过地心的平面内的圆移动。同一平面内的坐标满足 z cos γ = x sin γ。用这个关系可把附件中的点按面分组，再按 β 的大小沿轨排列。</p>
+     <div class="tableouter"><table><thead><tr><th>局部轨道面</th><th>相对星位</th><th>卫星</th><th>沿轨角 β</th><th>面旋转角 γ</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+     <p>以 S0 在参考面的位置为 k。对邻面，约定正半格处为 k、负半格处为 k−1。改变起始编号不影响空间位置。沿轨相位由本面内的位置决定，面间旋转角由两个平面的夹角决定。二者在本例中有不同的几何含义。</p>
+     <p><strong>错开半格为什么会选出两颗？</strong>用 d 表示某颗星到 S0 的空间直线距离。S0 的位置为 (r, 0, 0)，把上面的三个坐标分量分别减去 S0 的分量，平方后相加，就得到距离的平方。</p>
+     <div class="math">d² = (x − r)² + y² + z² = 2r² (1 − cos β cos γ)</div>
+     <p>同一邻面上的 γ 固定，在本例中 cos γ 为正，所以 |β| 越小，距离越短。以稀疏星座为例，对齐时最近的星在 0°。错开半格后，−4° 和 +4° 的余弦相同，两颗星并列最近。再往外就是 −12° 和 +12°，它们距离更远。另一侧轨道面的 γ 变号，余弦不变，结论相同。</p>
+     <p id="rankTest"></p>
+    </div>
+   </details>
+  </section>
+  <section id="sevenDetail" class="split">
    <div class="explain">
     <div class="tag">Proposal 31 <span>图 18 · 表 10</span></div>
-    <h2>从参考星座到局部七星</h2>
-    <p>先看同一时刻的空间位置。华为用一颗中央星 S0 和六颗邻星 S1–S6，研究多颗卫星如何服务同一片地面。<strong>七星的位置由参考星座决定。</strong>切换星座，观察邻星间距和下方的地面区域一起变化。</p>
+    <h2>逐颗核对位置与距离</h2>
+    <p>现在回到附件的七星快照。选中任意一颗卫星，比较它到中央星 S0 的直线距离和到地面中心 P 的斜距。切换星座，观察星间距怎样影响地面区域。</p>
     <div class="scenepick"></div>
     <div class="numbers"><div><small>全星座</small><b id="satTotal"></b></div><div><small>标称角间隔</small><b id="satAngle"></b></div><div><small>地面网格</small><b id="satTier"></b></div></div>
     <p id="deployHint" class="insight"></p>
@@ -317,6 +373,7 @@
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 11、30–35，表 10、附录及 SLS_BeamLayout_SatelliteLocations.xlsx</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29。地表网格、参考星座与非均匀用户分布的早期方案</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>
+ <a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>Natural Earth · 陆地轮廓</strong><small>1:110m 陆地数据用于绘制三维地球背景，卫星位置与距离按球面模型计算</small></span><b>地图</b></a>
  <a href="https://gssc.esa.int/navipedia/index.php?title=TRS" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>ESA Navipedia · 地心地固坐标系</strong><small>查阅 ECEF 原点和 X、Y、Z 轴的方向定义</small></span><b>网页</b></a>
  <a href="https://help.agi.com/stk/Content/stk/tools-12.htm" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>STK · Walker 星座参数</strong><small>对照理解轨道面分布与相位。这些参数不代表华为选择了某种 Walker 构型。</small></span><b>网页</b></a>
 </section>
