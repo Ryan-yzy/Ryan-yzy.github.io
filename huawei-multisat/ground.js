@@ -45,6 +45,95 @@ function groundLesson(){
   $('radiusWork').innerHTML='CV = '+r+' km　 CM ≈ '+fp(D/2)+' km<br>D = CQ = 2 CM ≈ '+fp(D)+' km';
   txt('radiusHint','只改变下方推导，顶部总图和后续仿真保留 25 km。');
  }
+ // A fixed third-layer example. The map is an orthographic +X view and
+ // the cross-section always contains O and both ends of the selected arc.
+ const stages=all('#turnSteps button');
+ let stageNo=0;
+ function walkthrough(step){
+  stageNo=step;
+  const g=geometry(25,3,1),mid=[E,0,0],q=mul(corner(g.delta/2,0),E);
+  const {a,b,I,D,s,L,delta,theta}=g,last=step===3;
+  const route=[[mid,q],[mid,a],[mid,b],[a,b]][step],start=last?'A':'P',end=['Q','A','B','B'][step];
+  const arc=edge(...route),d=arc.theta,km=E*d,c=last?sea:sky;
+  const name=last?'θ':'δ',angleName='∠'+start+'O'+end;
+  const tab=['走一步','向外再走一步','换一个出发方向','沿边取中点'];
+  const extent=166/g.a[1],pos=v=>[206+extent*v[1],161-extent*v[2]];
+  const P=pos(mid),Q=pos(q),A=pos(a),B=pos(b),M=pos(I);
+  const halo=(p,color)=>dot(...p,12,color+'30')+mark(p,color,6.5);
+  stages.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===step)));
+  let top='';
+  for(const r of [83,166])top+=dot(...P,r,'none','#284964',1.2);
+  for(let j=0;j<6;j++){
+   const v=g.vertices[j],w=g.vertices[(j+1)%6];
+   const full=step>=2;
+   top+=line2(P,pos(v),'#6584a2',1.15,'4 6');
+   if(step>0)top+=line2(pos(v),pos(w),full?'#5c96c1':'#39556f',1.35,'5 4');
+   if(full||j===0)top+=mark(pos(mul(corner(delta*.5,j),E)),'#6992b1',4);
+   if(full)top+=mark(pos(v),'#659aca',4.7)
+  }
+  if(step>=2){
+   top+=line2(P,A,step===2?'#8cb3d3':'#547999',2.3)+line2(P,B,'#547999',2.3);
+   if(step===2)top+=path(samples(t=>[P[0]+41*cos(t*PI/3),P[1]-41*sin(t*PI/3)]),gold,2.8)+tag(265,135,'60°',gold,20)
+  }
+  top+=path(samples(t=>pos(arc.at(t))),c,4.2);
+  top+=mark(P,ink,6)+tag(P[0]-13,P[1]+24,'P',ink,20);
+  if(step<=1)top+=halo(Q,step?sky:gold)+tag(Q[0],Q[1]+25,'Q',step?sky:gold,20);
+  if(step>=1)top+=halo(A,step===1?gold:sky)+tag(A[0]+22,A[1]+6,'A',step===1?gold:sky,20);
+  if(step>=2)top+=halo(B,step===2?gold:sky)+tag(B[0]+20,B[1]-2,'B',step===2?gold:sky,20);
+  if(last)top+=halo(M,gold)+tag(M[0]+22,M[1]-6,'I',gold,21);
+  if(step<2){
+   top+=tag(248,145,'D',sky,19);
+   if(step===1)top+=tag(330,145,'D',sky,19);
+  }
+  top+=tag(447,167,'+Y',mute,16)+tag(206,32,'+Z',mute,16);
+  svg('routeMap',486,322,'从正 X 方向看。'+tab[step]+'，当前高亮路线从 '+start+' 到 '+end+'。',top);
+  // Use the same angular magnification for both types of arc.
+  const O=[243,256],R=210,span=d*(80/deg)/delta;
+  const at=(v,r=R)=>[O[0]+r*sin(v),O[1]-r*cos(v)];
+  const arcPoint=(t,r=R)=>at((t-.5)*span,r);
+  const left=arcPoint(0),right=arcPoint(1),centre=arcPoint(.5);
+  const lineArc=(r,lo,hi)=>samples(t=>at((lo+t*(hi-lo))/deg,r));
+  let cut=poly([O,...lineArc(R,-78,78)],'#0d304b','none',0);
+  cut+=path(lineArc(R,-78,78),'#497b99',2.1);
+  for(const r of [R*.57,R*.8])cut+=path(lineArc(r,-78,78),'#1b4964',1.2);
+  cut+=poly([O,...samples(t=>arcPoint(t))],last?'#164a52':'#12466b','none',0);
+  cut+=path([left,O,right],c,2.8)+path(samples(t=>arcPoint(t)),c,5);
+  if(step===1||last){
+   cut+=line2(O,centre,last?gold:'#91bad7',last?2.7:1.5,last?'':'5 5')+halo(centre,last?gold:sky);
+   cut+=tag(centre[0],centre[1]-18,last?'I':'Q',last?gold:sky,20);
+   if(last)cut+=path(samples(t=>arcPoint(t*.5)),gold,4.1);
+  }
+  cut+=path(samples(t=>arcPoint(t,64)),ink,2);
+  cut+=tag(...arcPoint((step===1||last) ? .25 : .50,95),last?'θ/2':step===1?'δ/2':'δ',ink,20);
+  if(step===1||last)cut+=tag(...arcPoint(.75,95),last?'θ/2':'δ/2',ink,20);
+  cut+=tag(91,210,'6,378 km',mute,16);
+  cut+=line2([118,201],arcPoint(0,89),mute,1.1,'3 4');
+  cut+=halo(left,last?sky:ink)+halo(right,last?sky:gold)+mark(O,ink,6.4);
+  cut+=tag(left[0]-18,left[1]-11,start,last?sky:ink,21)+tag(right[0]+18,right[1]-11,end,last?sky:gold,21);
+  cut+=tag(O[0],O[1]+28,'O',ink,21);
+  svg('routeCut',486,322,'正看地球截面，O 是地心。'+angleName+' 约为 '+fp(d*deg,5)+' 度，对应弧长约 '+fp(km)+' 千米。',cut);
+  txt('routeTitle',start+' → '+end+'　'+fp(km)+' km');
+  txt('cutTitle','正看 O'+start+end+' 截面');
+  txt('routeHint',[
+   '站在地面 P，朝 +Y 方向走一个间距 D，到达第 2 层的 Q。',
+   '继续沿同一方向走一个 D。第 3 层的 A 距 P 两步，Q 正好在这条路的中间。',
+   '回到 P，出发方向转 60°，仍走两步到 B。60° 量在 P 处。',
+   '这次从 A 出发，沿绿色的边走到 B。金色点 I 是这条边的中点。'
+  ][step]);
+  txt('cutHint','固定地心 O。'+(last?'OA 转到 OB 的一半，OI 的末端就是 I。':'把 OP 转到 O'+end+'，杆尖走过高亮的地表弧。'));
+  txt('turnEq',name+' = '+angleName+' ≈ '+fp(d*deg,5)+'°　·　弧 '+start+end+' ≈ '+fp(km)+' km');
+  txt('turnWhy',[
+   '同一次移动，从地面量是 '+fp(D)+' km，从地心量是 '+fp(D/E*deg,5)+'°。把 OP 转过这个角，长度保持不变，就能定位 Q。',
+   '弧长加倍，地心角也加倍。第 3 层的 A 离 P 约 '+fp(s)+' km，两步都沿同一条大圆走。',
+   '出发方向变了，距离不变，所以 ∠POB = ∠POA。方位差 60° 决定往哪走，地心角 δ 决定走多远。',
+   '原来量的是 OP 和 OA，现在量 OA 和 OB。把 θ 平分，∠AOI = ∠IOB ≈ '+fp(theta*deg/2,5)+'°，两段弧各长约 '+fp(L/2)+' km。'
+  ][step]);
+  txt('turnNext',['再走一步 →','换方向找 B →','在边上补点 →','从头看 ↺'][step]);
+ }
+ stages.forEach((el,i)=>el.onclick=()=>walkthrough(i));
+ $('turnNext').onclick=()=>walkthrough((stageNo+1)%4);
+ walkthrough(0);
+
  function globe({delta,i}){
   const cv=$('cornerGlobe'),c=cv.getContext('2d'),w=560,h=368;
   const dpr=Math.min(2,window.devicePixelRatio||1),real=$('cornerReal').checked;
@@ -129,10 +218,14 @@ function groundLesson(){
   for(const r of [80,158,222])s+=path(samples(v=>[243+r*sin((v-.5)*2.35),260-r*cos((v-.5)*2.35)]),'#468baa55',1);
   s+=path([A,O,B],sky,2.2)+line2(A,B,mute,1.8,'5 5')+path(samples(t=>at(t)),sea,3.4);
   if(!real){
+   for(let l=1;l<m;l++){
+    const d=at(l/m);
+    s+=line2(O,d,'#68a1b586',.95,'3 5')+mark(d,sea,m<15?3.6:2.1);
+   }
    s+=path(samples(t=>at(t,51)),sky,1.55);
    if(u>0)s+=path(samples(t=>at(t*u,64)),gold,2);
    s+=tag(108,229,'Rₑ',sky,18)+tag(372,229,'Rₑ',sky,18);
-   if(u>0&&u<1)s+=tag(...at(u/2,95),'uθ',gold,17);
+   if(u>0&&u<1&&m<7)s+=tag(...at(u/2,95),u===.5?'θ/2':'uθ',gold,17);
    s+=tag(243,284,'O',ink,19)+tag(56,112,'A',sky,19)+tag(430,112,'B',sky,19);
   }else{
    s+=tag(243,284,'O',ink,19);
@@ -140,6 +233,10 @@ function groundLesson(){
    s+=tag(155,197,'Rₑ',sky,18)+tag(331,197,'Rₑ',sky,18);
   }
   s+=line2(O,I,gold,2.5)+mark(O,ink,5)+mark(A,sky,5.3)+mark(B,sky,5.3);
+  if(!real){
+   s+=tag(336,276,'θ = ∠AOB',sky,14);
+   if(u>0&&u<1&&m<7)s+=tag(...at((1+u)/2,98),u===.5?'θ/2':'(1−u)θ',ink,16)
+  }
   if(u>0&&u<1){
    if(!real){
     const lab=at(u,R+22);
@@ -173,9 +270,11 @@ function groundLesson(){
    pickers.forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.i===i)));
   }
   plan(g);slice(g);tint(index);
+  const reason=m===1?'A 和 B 已相隔约一个 D，直接保留端点，不需要补点。':'只保留 A、B 会留下约 '+m+' 个 D 的空档。把 θ 分成 '+m+' 份，内部补 '+(m-1)+' 个点。';
+  $('arcMission').innerHTML='<strong>第 '+i+' 层怎样补？</strong> '+reason+' 每段对应 '+fp(theta*deg/m,5)+'°，地表上约 '+fp(L/m,3)+' km。';
   txt('arcInputs','第 '+i+' 层　半径 '+r+' km　'+m+' 等分');
-  txt('ringNote','第 '+i+' 层有 '+6*m+' 个中心。绿色短弧 AB 上有 '+(m-1)+' 个内部点。');
-  txt('arcNote',($('arcReal').checked?'按真实角度绘制，弦和弧很接近。':'夹角放大至 96°，虚线为弦。')+'实际 θ ≈ '+fp(theta*deg,5)+'°。');
+  txt('ringNote','P 处相邻出发方向相差 60°。第 '+i+' 层绿色弧 AB 上要补 '+(m-1)+' 个点。');
+  txt('arcNote',($('arcReal').checked?'实际角度。':'夹角放大示意。')+'∠AOB ≈ '+fp(theta*deg,5)+'°，当前 ∠AOI ≈ '+fp(theta*u*deg,5)+'°。');
   txt('arcCounter','k = '+k+' / '+m);index.setAttribute('aria-valuetext','第 '+k+' 个分点，共 '+m+' 段');
   $('arcPrev').disabled=k===0;$('arcNext').disabled=k===m;
   const status=k===0?'起点 A':k===m?'终点 B':u===.5?'弧中点 I':'分点 I';

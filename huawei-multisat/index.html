@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="coordinates.css?v=project1">
 <script defer src="projection.js?v=project1"></script>
 <script defer src="coordinates.js?v=project1"></script>
-<link rel="stylesheet" href="ground.css?v=land1">
-<script defer src="ground.js?v=land1"></script>
+<link rel="stylesheet" href="ground.css?v=angles2">
+<script defer src="ground.js?v=angles2"></script>
 <script defer src="app.js?v=land1"></script>
 </head>
 <body>
@@ -295,7 +295,7 @@
      <div class="tag">Proposal 30 &amp; 32 <span>地面布局</span></div>
      <h2>在地球表面铺设六边形网格</h2>
      <p><strong>先在地球上定点，再让卫星对准这些点。</strong>华为的固定布局示例把感兴趣区域（ROI）内的小六边形中心用作波位。以 P 为起点，按选定的间距沿六个方向逐圈放点，再沿每一圈的六条边补点。七颗星共用这张地面网格。</p>
-     <div class="groundNav"><a href="#beam-radius">01　半径与间距</a><a href="#grid-corners">02　六个拐点</a><a href="#slerp">03　球面插值</a><a href="#grid-count">04　完整波位</a></div>
+     <div class="groundNav"><a href="#beam-radius">01　半径与间距</a><a href="#grid-corners">02　地心角与六个拐点</a><a href="#slerp">03　球面插值</a><a href="#grid-count">04　完整波位</a></div>
      <div class="param"><label for="tiers">网格层数 <var>n</var></label><output id="nLabel">5 层</output></div>
      <input type="range" id="tiers" min="1" max="40" value="5">
      <div class="picks" id="presets"><button data-n="1">1 层</button><button data-n="5">5 层</button><button data-n="20">20 层</button><button data-n="40">40 层</button></div>
@@ -337,8 +337,30 @@
     <div class="math">sin(α + η) / (R<sub>E</sub> + h) = sin α / R<sub>E</sub><br>η = arcsin[(1 + h / R<sub>E</sub>) sin α] − α<br>r<sub>3dB</sub> = R<sub>E</sub> η</div>
     <p>η 用弧度，半功率射线须与地球相交。反向代入 h = 600 km 和地表半径 25 km，所需半角约 2.386°，全宽约 4.771°。这只是指定边缘增益后的几何换算。斜扫时应将各方向的半功率射线分别与地球求交，轮廓通常不再是圆。</p>
    </div></details>
-   <div class="stephead" id="grid-corners"><span>02</span><h3>从地表 P 出发，先定每一圈的六个波位</h3></div>
-   <p>沿用星座部署一节的地心地固坐标系（ECEF）。O 是地心，地球半径 R<sub>E</sub> = 6,378 km，地面参考点 P = (6,378, 0, 0) km，恰好在 S0 正下方。让三个过 O 和 P 的平面分别切开地球，就得到经过 P 的三条大圆。每条都有两个出发方向。</p>
+   <div class="stephead" id="grid-corners"><span>02</span><h3>地面上走 43.3 km，为什么要算地心角？</h3></div>
+   <p><strong>先只放一个波位。</strong>假设已经站在地面参考点 P，要往东沿地表走一个中心间距，找到下一个波位 Q。我们知道走多远，仿真程序需要的却是 Q 的三维坐标。地心角能把这段地面距离换成一次旋转，旋转后的半径末端就是 Q。</p>
+   <p>把地球沿地心 O 和地表两点 P、Q 切开。截面是一个圆。把圆心 O 分别连到 P、Q，两条半径 OP、OQ 的夹角叫作<strong>地心角 ∠POQ</strong>。读角的名字时看中间的字母，O 就是角的顶点。</p>
+   <section class="turnLab" aria-label="沿地表走一步、走两步、换方向和补点的图解">
+    <div class="turnTop"><b>跟着同一个例子走四步</b><span>固定示例 · 半径 25 km · 中心 P 算第 1 层</span></div>
+    <div id="turnSteps" role="group" aria-label="地心角图解步骤">
+     <button data-frame="0">① 走一步<small>P → Q</small></button>
+     <button data-frame="1">② 走两步<small>P → A</small></button>
+     <button data-frame="2">③ 换方向<small>P → B</small></button>
+     <button data-frame="3">④ 沿边补点<small>A → I → B</small></button>
+    </div>
+    <div class="arcPair turnPair">
+     <figure><div class="groundFlex"><strong>从上方看地面</strong><small id="routeTitle"></small></div><div id="routeMap"></div><figcaption id="routeHint"></figcaption></figure>
+     <figure><div class="groundFlex"><strong id="cutTitle"></strong><small>地心角已放大</small></div><div id="routeCut"></div><figcaption id="cutHint"></figcaption></figure>
+    </div>
+    <div class="turnFoot"><div aria-live="polite"><strong id="turnEq"></strong><p id="turnWhy"></p></div><button class="bluebtn" id="turnNext">接着走两步 →</button></div>
+   </section>
+   <h4>为什么用弧长除以地球半径？</h4>
+   <p>想象 OP 是一根长度不变、能绕 O 转动的杆。转一整圈，杆尖沿地表走完一个大圆，走过的距离是 2πR<sub>E</sub>，转过的角是 360°，也就是 2π 弧度。走完整圈的几分之一，半径也转过一整圈的几分之一。</p>
+   <div class="math">弧长 s / (2πR<sub>E</sub>) = 地心角 δ / (2π)　 ⇒　δ = s / R<sub>E</sub>（弧度）<br>转成度数时，δ(°) = δ(弧度) × 180 / π</div>
+   <p>取地球半径 R<sub>E</sub> = 6,378 km，半径每转 1°，末端沿大圆走约 111.317 km。因此第 2 层走 43.301 km 只需要转约 0.389°。第 3 层从 P 出发，经过 Q 再走一步到 A，总共转约 0.778°。这两点都在地表，所以公式用地球半径。卫星高度和天线扫描角要到计算星地链路时才用到。</p>
+   <h4>只知道地心角，还缺哪一条信息？</h4>
+   <p>从 P 向东、向北或沿其他方向走同样的弧长，都能得到相同的地心角。所有这些终点在地球表面围成一圈。<strong>δ 决定走多远，出发方向决定落在这一圈的哪里。</strong>为了延续蜂窝布局中六个相邻中心的排列，在 P 的当地水平面上每隔 60° 选一个方向。相反的两个方向沿同一条大圆走，所以三条大圆就够了。</p>
+   <p class="insight"><strong>图上的两个“中心”要分开看。</strong>地面网格中心 P 在赤道上，坐标是 (6,378, 0, 0) km。地心 O 的坐标是 (0, 0, 0)，在 P 脚下 6,378 km。沿 +X 轴朝地球看，两点投影重合。站在 P 量到的是两条路线出发方向的夹角 60°。站在 O 量到的才是地心角。</p>
    <div class="earthPair">
     <figure class="earthCut">
      <div class="groundFlex"><strong>过 P 的三条大圆</strong><label><input type="checkbox" id="cornerReal"> 真实角度</label></div>
@@ -346,8 +368,8 @@
      <figcaption id="cornerNote"></figcaption>
     </figure>
     <div>
-     <h4>在每个方向上走同样长的弧</h4>
-     <p>P 单独算第 1 层。第 i 层在第 m = i − 1 圈，要从 P 沿大圆走 m 个标称间距 D。用弧长 s 除以地球半径，就得到地心角 δ = ∠POA。</p>
+     <h4>换一层，看看需要走几步</h4>
+     <p>这里沿用第 1 步滑块选取的间距 D。因为 P 单独占第 1 层，从 P 到第 i 层的拐点共走 m = i − 1 步。对每个方向都用同一个 δ，得到这一圈的六个拐点。</p>
      <div class="param"><label for="groundLayer">选择第 i 层</label><output id="layerLabel"></output></div>
      <input type="range" id="groundLayer" min="2" max="40" step="1" value="3">
      <div class="picks geoPicks" id="cornerPicks"><button data-i="2">2 层</button><button data-i="3">3 层</button><button data-i="4">4 层</button><button data-i="20">20 层</button><button data-i="40">40 层</button></div>
@@ -356,11 +378,19 @@
     </div>
    </div>
    <h4>怎样把六个方向写成坐标？</h4>
-   <p>在 P 的切平面上，从 +Y 朝 +Z 量起，每隔 60° 取一个方向。令 j = 0, 1, …, 5，方向角 φ<sub>j</sub> = j × 60°。先把 OP 绕 Z 轴转 δ 到 A，再绕 X 轴按 φ<sub>j</sub> 转动，就能扫出六个点。取 A 为第一个点，B 为第二个点。</p>
+   <p>在 P 的切平面上，从 +Y 朝 +Z 量起，每隔 60° 取一个方向。令 j = 0, 1, …, 5，方向角 φ<sub>j</sub> = j × 60°。先看 +Y 这条路线。它在赤道上，把 OP 绕 Z 轴转 δ，末端就从 P 到了 A。再保持 δ 不变，绕 OP 所在的 X 轴把 OA 转 60° 得到 OB，依次转下去得到其余四个方向的拐点。</p>
    <div class="math">V<sub>j</sub> = R<sub>E</sub> (cos δ,　sin δ cos φ<sub>j</sub>,　sin δ sin φ<sub>j</sub>)<br><span id="cornerXYZ"></span></div>
-   <p>沿 X 轴的投影是 R<sub>E</sub> cos δ，投到 Y–Z 平面的长度是 R<sub>E</sub> sin δ，再用 φ<sub>j</sub> 分到 Y 和 Z。这里的六个 V<sub>j</sub> 是<b>一整圈的六个拐点，每个都是一个波位中心</b>。第 1 步的 C、Q 属于这一类中心，小六边形的顶点 V 只用来量半径。</p>
-   <div class="stephead" id="slerp"><span>03</span><h3>沿弧 AB 补点，球面插值到底在分什么？</h3></div>
-   <p>取同一圈上相邻的 A、B。想象把地球沿 O、A、B 三点所在的平面切开。切口是一个大圆，<strong>把地心角 θ = ∠AOB 等分，就把短弧 AB 等分了。</strong>这就是球面线性插值（Spherical Linear Interpolation，SLERP）。</p>
+   <p>从 V<sub>j</sub> 向 X 轴作垂线。以 OV<sub>j</sub> 为斜边、δ 为地心处的角，邻边就是 X 坐标 R<sub>E</sub> cos δ，对边长 R<sub>E</sub> sin δ。将这条对边按方向角 φ<sub>j</sub> 分到 Y 和 Z，就得到了上式后两项。这里的六个 V<sub>j</sub> 是<b>一整圈的六个拐点，每个都是一个波位中心</b>。第 1 步的 C、Q 属于这一类中心，小六边形的顶点 V 只用来量半径。</p>
+   <div class="stephead" id="slerp"><span>03</span><h3>六个拐点都定了，为什么还要在边上补点？</h3></div>
+   <p><strong>第 2 层的六个点够用，第 3 层就有空档了。</strong>以 25 km 半径为例，第 2 层相邻的两个拐点沿地表相距约 43.301 km，正好接近一个标称间距。走到第 3 层，六个方向保持不变，拐点离 P 远了一倍，相邻的 A、B 之间也拉开到约 86.601 km。为了维持原有的波位密度，每条边中间都要再放一个中心 I。</p>
+   <p>可以先在平面蜂窝图上想一想。走到第 m 圈时，大六边形每条边恰有 m 个间距。搬到球面上，华为保留了这个格数，<strong>每条边分 m 段，补 m − 1 个内部点</strong>。球面曲率使每一段的实际长度与标称间距略有差异。</p>
+   <div class="switchArcs">
+    <div><b>第 2 步　从中心向外</b><strong>δ = ∠POA</strong><span>已知沿地表从 P 走到 A 的距离。把 OP 转过 δ 得到 OA，找出拐点 A。</span></div>
+    <div><b>第 3 步　沿一条边</b><strong>θ = ∠AOB</strong><span>已知 A、B，改用 OA 和 OB 量夹角。让 OA 转过 θ 的一部分，找到边上的 I。</span></div>
+   </div>
+   <p><strong>为什么这两个角看起来一样大？</strong>取 25 km 的波位半径，第 3 层的 δ 约为 0.77798°，θ 约为 0.77796°。在这一小块地面上，把地表近似看成平面，PA 和 PB 等长，出发方向又相差 60°，所以 PAB 近似等边三角形。弧 PA 和弧 AB 几乎一样长，对应的地心角自然也很接近。切换到第 40 层，角度差异会更明显。</p>
+   <p>现在把地球沿 O、A、B 所在的平面切开。OA 和 OB 夹住的短弧就是要补点的那条边。每转过相同的角度，半径末端就走过相同的弧长。这是球面线性插值（Spherical Linear Interpolation，SLERP）中“线性”的含义。</p>
+   <p class="insight" id="arcMission"></p>
    <div class="arcTool">
     <div class="arcOptions groundFlex">
      <div id="arcPicks" class="picks geoPicks"><button data-i="2">第 2 层</button><button data-i="3">第 3 层</button><button data-i="4">第 4 层</button><button data-i="5">第 5 层</button><button data-i="20">第 20 层</button><button data-i="40">第 40 层</button></div>
@@ -379,9 +409,13 @@
     </div>
     <div class="arcDetail" aria-live="polite" id="arcStatus"></div>
    </div>
+   <details><summary>第 3 层还有个办法吗？从 P 朝 30° 方向走两步，会不会正好到 I？</summary><div class="detailbody">
+    <p>方向对了，距离多了。看俯视图，A 和 B 在同一条以 P 为中心的圆周上，六边形的边在这条圆周内侧。弧中点 I 比 A、B 更靠近 P。若保持从 P 出发的距离不变，只换方向，就会沿着外围的圆走，偏离要补的那条边。</p>
+    <p>以半径 25 km 的第 3 层为例，地表弧 PA、PB 各长约 86.603 km。算出弧中点 I 后，沿地表从 P 到 I 约 75.001 km。若仍走 86.603 km，会多走约 11.601 km。以 A 和 B 为端点直接等分弧 AB，就能保证新点落在正确的边上。</p>
+   </div></details>
    <div class="earthPair equations">
     <div><h4>第一步，算出 AB 这一边有多长</h4>
-     <p>把 A 和 B 看成从 O 出发的向量。两个向量点乘等于长度之积乘夹角余弦。除以两个长度，反余弦就给出 θ。设 L 为 AB 的短弧长。</p>
+     <p>这一次已知两个端点，要求弧长，所以要把第 2 步的换算倒过来用。把 A 和 B 看成从 O 出发的向量。两个向量点乘等于长度之积乘夹角余弦。除以两个长度，反余弦就给出 θ。设 L 为 AB 的短弧长。</p>
      <div class="math">θ = arccos[(A · B) / (‖A‖ ‖B‖)]<br>L = R<sub>E</sub> θ<span id="thetaLive"></span></div>
      <p>理想球面上两个长度均为 R<sub>E</sub>。从附件读入有舍入误差的坐标时，先按各自的模长归一化，求反余弦前把计算值限制在 [−1, 1]。</p>
     </div>
@@ -392,7 +426,7 @@
     </div>
    </div>
    <h4>第三步，用两个正弦权重算出 I 的三维坐标</h4>
-   <p>设 w<sub>A</sub>、w<sub>B</sub> 分别为 A、B 的权重。把两个端点的 x、y、z 分量分别加权相加，得到 I。整个过程都在 OAB 平面内，OI 的长度始终等于地球半径。</p>
+   <p>现在知道了 OI 应该转到哪里，但程序还需要 I 的三个坐标。设 w<sub>A</sub>、w<sub>B</sub> 分别为 A、B 的权重。把两个端点的 x、y、z 分量分别加权相加，得到 I。整个过程都在 OAB 平面内，OI 的长度始终等于地球半径。</p>
    <div class="math">w<sub>A</sub> = sin[(1 − u)θ] / sin θ　　w<sub>B</sub> = sin(uθ) / sin θ<br>I = w<sub>A</sub> A + w<sub>B</sub> B<span id="weightsLive"></span></div>
    <details open><summary>为什么权重中会出现 sin θ？</summary><div class="detailbody">
     <div class="earthPair sinePair">

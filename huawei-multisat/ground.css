@@ -89,3 +89,54 @@
 .terrain .sinePair .radFrame{max-width:465px;padding:9px 10px 16px}
 .terrain .sinePair figcaption{font-size:.85rem}
 @media(max-width:815px){.terrain .sinePair{grid-template-columns:1fr}}
+
+.turnLab{border-radius:15px;overflow:hidden;border:1px solid #d1e0ea;margin:20px 0 28px;background:#eef5fa}
+.turnTop,.turnFoot{display:flex;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding:16px 20px}
+.turnTop{padding-bottom:10px}
+.turnTop b,.turnFoot strong{color:#075969}
+.turnTop span{font-size:.89rem;color:#44637b}
+#turnSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 17px 14px;gap:8px}
+#turnSteps button{padding:8px 2px;border-radius:9px;background:white;border:1px solid #d6e2ec;color:#254660;font-size:.96rem;font-weight:600}
+#turnSteps button small{display:block;font:560 .9rem/1.6 Arial,sans-serif;color:#517388}
+#turnSteps button:hover{border-color:#148984}
+#turnSteps button[aria-pressed=true]{background:#096d76;color:white;border-color:#096d76}
+#turnSteps button[aria-pressed=true] small{color:#dcfff5}
+.turnPair figure{padding:15px 19px}
+.turnPair figure>div:first-child{min-height:28px}
+.turnPair figure figcaption{min-height:3.4em}
+.turnPair svg{margin:2px auto;max-height:315px}
+.turnFoot>div{min-width:0;flex:1}
+.turnFoot p{font-size:.95rem;color:#29475e;line-height:1.7;margin:5px 0 0}
+.turnFoot button{min-width:152px}
+.switchArcs{display:grid;grid-template-columns:1fr 1fr;margin:20px 0;gap:16px}
+.switchArcs>div{display:grid;gap:6px;background:#eff6ff;border-left:4px solid #4092d8;padding:15px 20px;border-radius:8px;color:#234562;line-height:1.7}
+.switchArcs>div+div{background:#e7f8f5;border-color:#18aa92}
+.switchArcs b{color:#1565a4;font-size:.94rem}
+.switchArcs>div+div b{color:#057567}
+.switchArcs strong{font:600 1.23rem/1.48 Georgia,serif}
+@media(max-width:815px){
+ .turnPair{grid-template-columns:1fr 1fr}
+ .turnPair figure{padding:12px}
+ .turnPair figure+figure{border-top:0;border-left:1px solid #27405b}
+ .turnPair .groundFlex{display:block}
+ .turnPair .groundFlex small{display:block}
+ .turnPair figure figcaption{min-height:0}
+ .turnFoot{align-items:start}
+}
+@media(max-width:600px){
+ .turnTop,.turnFoot{display:block;padding:12px}
+ .turnTop span{display:block;margin-top:2px;font-size:.8rem}
+ #turnSteps{padding:0 7px 9px;gap:4px}
+ #turnSteps button{font-size:clamp(.72rem,3.3vw,.89rem);border-radius:6px}
+ #turnSteps button small{font-size:.76rem}
+ .turnPair{grid-template-columns:1fr}
+ .turnPair figure{padding:10px 12px}
+ .turnPair figure+figure{border-top:1px solid #27405b;border-left:none}
+ .turnPair .groundFlex{display:flex}
+ .turnPair svg{max-height:225px}
+ .turnFoot strong{font-size:.91rem}
+ .turnFoot p{font-size:.9rem}
+ .turnFoot button{width:100%;margin-top:10px}
+ .switchArcs{grid-template-columns:1fr;gap:10px}
+ .switchArcs>div{padding:12px 15px;gap:3px}
+}
