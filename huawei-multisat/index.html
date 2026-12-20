@@ -21,6 +21,14 @@
 <link rel="stylesheet" href="radio.css?v=hw127a">
 <script defer src="radio.js?v=hw127a"></script>
 <script defer src="app.js?v=hw127a"></script>
+<style>
+.kicker{flex-wrap:wrap;row-gap:6px}
+.kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
+.kicker .companion:hover,.kicker .companion:focus-visible{background:#65e2d6;color:#06243b}
+footer .equalend{flex-wrap:wrap}
+@media(max-width:480px){.kicker{column-gap:8px;letter-spacing:.035em}.kicker .companion{font-size:.84rem;padding-inline:8px}footer .equalend{font-size:.87rem;gap:8px}}
+@media(max-width:370px){.kicker:before{display:none}}
+</style>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -31,7 +39,7 @@
    <button id="menuToggle" class="smallmenu" aria-label="展开导航" aria-expanded="false"><i data-icon="menu"></i></button>
  </div></div>
  <div class="scene">
-   <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325</div>
+   <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325 <a class="companion" href="../qualcomm-multisat/" aria-label="查看高通多星仿真详解">高通篇</a></div>
      <h1>华为多星仿真方法详解</h1>
      <p>转动地球，沿轨道找出中央星和六颗邻星，<br class="desktop">逐步推演波位映射，结合华为与海思的提案理解跳波束和星间干扰。</p>
      <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>看七星怎么选</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看七星覆盖</button></div>
@@ -815,7 +823,7 @@
  <a href="https://help.agi.com/stk/Content/stk/tools-12.htm" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>STK · Walker 星座参数</strong><small>对照理解轨道面分布与相位。这些参数不代表华为选择了某种 Walker 构型。</small></span><b>网页</b></a>
 </section>
 </main>
-<footer><div class="wrap equalend"><a href="../">← 返回个人主页</a><a href="#overview">返回顶部</a></div></footer>
+<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../qualcomm-multisat/">高通多星仿真详解</a><a href="#overview">返回顶部</a></div></footer>
 <dialog id="lightbox"><form method="dialog"><button aria-label="关闭原图">关闭</button></form><img alt="华为提案覆盖原图" id="full"></dialog>
 <noscript>请启用 JavaScript，以使用逐步推演和坐标复算功能。</noscript>
 </body></html>
