@@ -31,7 +31,7 @@ function fromRing(total){return Math.ceil((Math.sqrt(12*total-3)+3)/6-1e-10)}
 function ring(i){return fromRing(i+1)-1}
 const blue='#1767d2',mint='#008b8b',orange='#e67c26',navy='#103153';
 let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',distrib='mixed',other=-1;
-const names=['星座部署','地面网格','波位映射','动态跳波束','干扰计算'],slugs=['constellation','grid','mapping','hopping','timing'];
+const names=['星座部署','地面网格','波位映射','动态跳波束','星间干扰'],slugs=['constellation','grid','mapping','hopping','timing'];
 function go(k,scroll=true){
  if(k===5){$('audit').scrollIntoView();return}
  pause();if(k!==1)ground.stop();if(k!==0)flights.stop();section=k;
@@ -40,7 +40,8 @@ function go(k,scroll=true){
  $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看复算核对':'下一节 · '+names[k+1]);
  draw();if(scroll){history.replaceState(null,'','#'+slugs[k]);$('lab').scrollIntoView({block:'start'})}
 }
-function draw(){[drawSat,drawGrid,drawMap,drawHop,drawTime][section]()}
+// The interference chapter is an illustrated reading of the contribution.
+function draw(){[drawSat,drawGrid,drawMap,drawHop][section]?.()}
 $('prev').onclick=()=>go(section-1);$('next').onclick=()=>go(section+1);
 all('[data-view]').forEach((b,i)=>{b.onclick=()=>go(i);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();let k=e.key==='Home'?0:e.key==='End'?4:(i+(e.key==='ArrowRight'?1:4))%5;go(k);$('t'+k).focus({preventScroll:true})}}});
 all('[data-go]').forEach(e=>e.onclick=()=>go(+e.dataset.go));
@@ -48,7 +49,7 @@ const nav=document.querySelector('nav');
 $('menuToggle').onclick=()=>$('menuToggle').setAttribute('aria-expanded',nav.classList.toggle('open'));
 nav.onclick=()=>{nav.classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))$('menuToggle').click()});
-all('.zoom').forEach(b=>b.onclick=()=>{$('full').src=b.dataset.img;$('lightbox').showModal()});
+all('.zoom').forEach(b=>b.onclick=()=>{$('full').alt=b.querySelector('img').alt;$('full').src=b.dataset.img;$('lightbox').showModal()});
 $('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('lightbox').close()};
 all('.scenepick').forEach(el=>{
  el.innerHTML='<div class="param">参考星座</div><div class="switch full"><button data-s="0">稀疏 · 22 × 45</button><button data-s="1">稠密 · 45 × 90</button></div>'
@@ -183,53 +184,20 @@ $('backSlot').onclick=()=>{pause();setSlider('slot',(+$('slot').value+10)%12+1)}
 $('nextSlot').onclick=()=>{pause();setSlider('slot',(+$('slot').value)%12+1)};
 slider('slot',drawHop);slider('limitB',drawHop);seg('algo',algo,v=>{algo=v;drawHop()});seg('distMode',distrib,v=>{distrib=v;drawHop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function intersect(t){return Math.max(0,Math.min(1,t+1)-Math.max(0,t))}
 const radio=radioLesson();
-function drawTime(){
- const g=sets[scene],row=g.d[spot],serv=g.idx[spot],tx=+$('txOffset').value;
- let options=range(7).filter(j=>j!==serv).sort((a,b)=>row[a]-row[b]);
- if(!options.includes(other))other=options[0];
- const a=row[serv],b=row[other],delay=(b-a)/299.792458,rx=tx+delay,over=intersect(rx),near=g.base*(+$('factor').value);
- txt('rxPoint','第 '+(spot+2)+' 行 · 服务星 S'+serv+' · 斜距 '+a.toFixed(2)+' km');
- $('rxSat').innerHTML=options.map(j=>'<option value="'+j+'">S'+j+' · '+row[j].toFixed(2)+' km</option>').join('');
- $('rxSat').value=other;txt('txLabel',tx.toFixed(1)+' ms');
- const w=size('timeViz'),h=318,x0=w<430?68:101,x1=w-18,lo=Math.min(tx,rx,0)-.28,hi=Math.max(tx,rx,0)+1.28,z=(x1-x0)/(hi-lo),x=t=>x0+(t-lo)*z;
- let s='',fs=w<400?12:14;
- function rect(left,y,width,ht,fill,r=4){return '<rect x="'+left+'" y="'+y+'" width="'+width+'" height="'+ht+'" rx="'+r+'" fill="'+fill+'"/>'}
- for(let tick=Math.ceil(lo);tick<=Math.floor(hi);tick++){
-  let stride=Math.max(1,Math.ceil(35/z));if(tick%stride!==0)continue;
-  s+=line(x(tick),30,x(tick),284,tick===0?'#889eb8':'#d0dfed',1,tick===0?'':'3 3')+label(x(tick),304,tick,'#49627c',fs)
- }
- s+=label(0,19,'卫星发射 · ms',navy,14,'start',670)+label(0,155,'UE 接收 · 以服务信号到达为零点',navy,14,'start',670);
- let track=(y,t,c,name)=>{
-   s+=rect(x0,y,x1-x0,25,'#dee9f3')+rect(x(t),y,z,25,c,3)+label(1,y+17,name,navy,fs,'start')
- };
- track(39,0,blue,'服务 S'+serv);track(82,tx,mint,'干扰 S'+other);track(175,0,blue,'服务 S'+serv);track(218,rx,mint,'干扰 S'+other);
- if(over>.00001){
-   const start=x(Math.max(rx,0));s+=rect(start,171,over*z,78,'#f59a3255',0)+rect(start,260,over*z,9,'#ed9230',2)
- }
- s+=label(1,270,'重叠','#b96614',fs,'start',640)+label(x1,18,'发射重叠 '+pct(intersect(tx)),'#56677a',fs,'end');
- svg('timeViz',w,h,'收发时间轴，服务星 S'+serv+'，干扰星 S'+other+'，到达重叠 '+pct(over),s);
- $('delta').innerHTML=delay.toFixed(3)+' <i>ms</i>';$('rxOverlap').innerHTML=(over*1000).toFixed(1)+' <i>μs</i>';txt('rxRatio',pct(over));
- txt('timeExplain','邻星信号到达于 '+rx.toFixed(3)+' ms，到 '+(rx+1).toFixed(3)+' ms 结束。'+(over>1e-6?'橙色表示与服务信号在 UE 侧的重叠。':'此时 UE 侧没有重叠。')+(a>near?'该点超出当前映射门限，本节仅作假设链路的时延计算。':b>near?'干扰星在映射门限外，本例假设它的其他波束在该位置仍产生干扰。':''));
- $('timeEq').innerHTML='τₛᵤ ≈ '+(a/299.792458).toFixed(4)+' ms　 τⱼᵤ ≈ '+(b/299.792458).toFixed(4)+' ms<br>Δτ = ('+b.toFixed(3)+' − '+a.toFixed(3)+') / 299.792458 ≈ '+delay.toFixed(4)+' ms<br>Δt<sub>rx</sub> = Δt<sub>tx</sub> + Δτ ≈ '+tx.toFixed(1)+' ms + '+delay.toFixed(4)+' ms ≈ '+rx.toFixed(4)+' ms';
- txt('overExample','当前较早的结束时刻为 '+Math.min(1,rx+1).toFixed(4)+' ms，较晚的开始时刻为 '+Math.max(0,rx).toFixed(4)+' ms。接收端重叠 '+(1000*over).toFixed(1)+' μs，重叠比例 η 为 '+pct(over)+'。1 ms 等于 1,000 μs。');
- radio.power(serv,other,tx,over);
-}
-$('rxSat').onchange=()=>{other=+$('rxSat').value;drawTime()};
-$('rx93').onclick=()=>{spot=91;other=-1;drawTime()};
-$('resetTime').onclick=()=>$('rfDefaults').click();
-slider('txOffset',drawTime);
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
 const hopLinks=['hop-scope','hop-evidence','hop-rule','hop-demo'];
-const powerLinks=['rf-start','rf-time','rf-beam','rf-link','rf-sum','rf-measure'];
+const interferenceLinks=['rf-start','rf-space','rf-active','rf-time','rf-drift','rf-measure'];
+// Bookmarks from the former demonstration now open the relevant part of the proposal.
+const oldRadioLinks=new Map([['rf-beam','rf-space'],['rf-link','rf-space'],['rf-sum','rf-active']]);
 function lessonPanel(id){
- const k=[lessonIds,gridLinks,assocLinks,hopLinks,powerLinks].findIndex(group=>group.includes(id));
+ const k=[lessonIds,gridLinks,assocLinks,hopLinks,interferenceLinks].findIndex(group=>group.includes(id));
  return k>=0?k:id==='planes'?0:slugs.indexOf(id)
 }
 function openLesson(initial=false){
- const id=location.hash.slice(1),k=lessonPanel(id);
+ const hash=location.hash.slice(1),id=oldRadioLinks.get(hash)||hash,k=lessonPanel(id);
+ if(id!==hash)history.replaceState(null,'','#'+id);
  if(!initial&&k<0)return;
  if(initial||k!==section)go(Math.max(k,0),false);
  if(k<0)return;

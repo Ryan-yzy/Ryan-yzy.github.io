@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>华为多星仿真方法详解 · NTN Lab</title>
-<meta name="description" content="沿华为与海思 R1-2609325 的星座部署、地表布局、卫星关联、跳波束和下行干扰计算，交互复算两个七星场景。">
+<meta name="description" content="根据华为与海思 R1-2609325 推演两组七星几何与波位映射，结合提案原图解读跳波束和星间干扰测量。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
 <link rel="stylesheet" href="style.css?v=project1">
@@ -18,9 +18,9 @@
 <script defer src="ground.js?v=angles2"></script>
 <link rel="stylesheet" href="association.css?v=map3">
 <script defer src="association.js?v=map3"></script>
-<link rel="stylesheet" href="radio.css?v=rf4">
-<script defer src="radio.js?v=rf4"></script>
-<script defer src="app.js?v=rf5"></script>
+<link rel="stylesheet" href="radio.css?v=hw127a">
+<script defer src="radio.js?v=hw127a"></script>
+<script defer src="app.js?v=hw127a"></script>
 </head>
 <body>
 <header class="sky" id="overview">
@@ -33,7 +33,7 @@
  <div class="scene">
    <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325</div>
      <h1>华为多星仿真方法详解</h1>
-     <p>转动地球，沿轨道找出中央星和六颗邻星，<br class="desktop">逐步复现华为与海思的波位映射、跳波束和星间干扰分析。</p>
+     <p>转动地球，沿轨道找出中央星和六颗邻星，<br class="desktop">逐步推演波位映射，结合华为与海思的提案理解跳波束和星间干扰。</p>
      <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>看七星怎么选</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看七星覆盖</button></div>
    </div>
  </div>
@@ -45,7 +45,7 @@
   <button role="tab" data-view="1" aria-selected="false" id="t1" aria-controls="p1"><i data-icon="grid"></i>地面网格</button>
   <button role="tab" data-view="2" aria-selected="false" id="t2" aria-controls="p2"><i data-icon="layers"></i>波位映射</button>
   <button role="tab" data-view="3" aria-selected="false" id="t3" aria-controls="p3"><i data-icon="hop"></i>动态跳波束</button>
-  <button role="tab" data-view="4" aria-selected="false" id="t4" aria-controls="p4"><i data-icon="signal"></i>干扰计算</button>
+  <button role="tab" data-view="4" aria-selected="false" id="t4" aria-controls="p4"><i data-icon="signal"></i>星间干扰</button>
  </div></div>
  <div class="wrap flow">
  <article role="tabpanel" id="p0" aria-labelledby="t0">
@@ -662,7 +662,7 @@
    <div class="rfFlow">
     <div><b>1　找可用波位</b><p>对卫星 j，从上一节的集合 Bⱼ 开始。Mⱼ = |Bⱼ| 是候选总数。每个地面格只撒一次用户，多星重叠时也不重复生成。先确定用户由谁服务，再统计各星的待发业务。</p></div>
     <div><b>2　分配波束与时间</b><p>固定轮询按预定顺序反复访问。华为倾向按用户分布、业务量、负载和服务要求动态选窄波束，并调整每束服务时长。低负载波位可以少发或静默，资源可以向热点倾斜。</p></div>
-    <div><b>3　检查同频冲突</b><p>可协调邻星的跳波束图案，减少重叠区同频波束同时工作。对每次发射记下卫星、目标波位、起止时间、频率和功率，供下一节逐束计算。华为未规定相邻波位一律互斥。</p></div>
+    <div><b>3　检查同频冲突</b><p>可协调邻星的跳波束图案，减少重叠区同频波束同时工作。华为建议按各时刻实际激活的波束评估干扰。下一节结合提案原图说明终端何时测量、网络如何协调。</p></div>
    </div>
    <p class="insight"><strong>华为给了调度原则。</strong>图 20 后的正文倾向动态跳波束，Proposal 33 建议评估动态激活，Proposal 35 同时保留静态和动态选项。未给出唯一排序公式、固定驻留时长、逐星激活序列或干扰门限。#127 纪要草案把波束占空比和频率复用因子列为各公司报告项。</p>
    <details><summary>公共信号、窄波束开关和星位更新各受什么约束？</summary><div class="detailbody">
@@ -706,146 +706,84 @@
   </section>
  </article>
  <article role="tabpanel" id="p4" aria-labelledby="t4" hidden>
-  <section id="rf-start" class="rf">
-   <div class="tag">Proposal 11、12、33 <span>下行干扰 · 从发射到接收</span></div>
-   <h2>邻星点亮了一束，UE 实际收到多少干扰？</h2>
-   <p class="assocLead">跟着第 3 节选中的波位 G，把一个用户设备（UE）放在它的中心。服务星对准 G。邻星的一束瞄准波位 H，UE 可能在这束的主瓣内，也可能只收到旁瓣。先查这束<strong>何时到达</strong>，再算<strong>朝 UE 发了多强</strong>，最后把接收窗口内各束的贡献相加。</p>
-   <div class="groundNav"><a href="#rf-time">01　到达窗口</a><a href="#rf-beam">02　波束指向</a><a href="#rf-link">03　单束功率</a><a href="#rf-sum">04　七星求和</a><a href="#rf-measure">05　仿真与测量</a></div>
-   <p class="mini">华为要求按各时刻实际激活的波束评估干扰，并关注星间时延和频偏。下面用附件坐标、链路预算参数和明确标出的教学假设做一段可复算的下行示例。结果不代表华为公布的性能。</p>
-   <div class="stephead" id="rf-time"><span>01</span><h3>先把两颗星发出的信号放到同一条接收时间轴</h3></div>
-  </section>
-  <section class="split">
-   <div class="explain"><div class="tag">双星示例 <span>先跟踪一条记录</span></div>
-    <h3>在卫星端错开，到了 UE 呢？</h3>
-    <p>假设 UE 位于所选波位中心，取距离最近的卫星作为服务星，另选一颗卫星作为干扰源。两星共用发射时间基准，传播距离不同，同频波束到达 UE 的时段就会错开。</p>
-    <div class="scenepick"></div>
-    <div class="pointline" id="rxPoint"></div>
-    <div class="equalend"><button class="textbutton" id="rx93">用第 7 层示例</button><button class="textbutton" data-go="2">重新选择波位</button></div>
-    <div class="param"><label for="rxSat">干扰卫星</label><select id="rxSat"></select></div>
-    <div class="param"><label for="txOffset">干扰波束发射起点</label><output id="txLabel"></output></div>
-    <input type="range" id="txOffset" min="-8" max="1" step="0.1" value="-1">
-    <p class="mini">此图只跟踪所选邻星第 0 轮的一束。每束持续 1 ms，服务束在 0 ms 开始发射。拖动起点可改变重叠时间。</p>
-   </div>
-   <div class="visual">
-    <div class="vtop"><h3>两束信号的到达时序</h3><button class="textbutton" id="resetTime">恢复示例</button></div>
-    <div id="timeViz" class="viz"></div>
-    <div class="numbers"><div><small>相对时延</small><b id="delta"></b></div><div><small>收端重叠</small><b id="rxOverlap"></b></div><div><small>重叠比例</small><b id="rxRatio"></b></div></div>
-    <p class="caption" id="timeExplain"></p>
+  <section class="rf" id="rf-start">
+   <div class="tag">R1-2609325 <span>华为、海思 · RAN1 #127</span></div>
+   <h2>星间干扰如何评估，终端又该在何时测量？</h2>
+   <p class="assocLead">华为建议在仿真中按<strong>每个时刻实际激活的波束</strong>评估干扰。在终端侧，邻星信号可能比服务星信号晚到，测量时机还要考虑<strong>相对传播时延、频偏及其变化</strong>。</p>
+   <div class="groundNav" aria-label="星间干扰章节">
+    <a href="#rf-space">01　空间分布</a><a href="#rf-active">02　激活与评估</a><a href="#rf-time">03　测量时机</a><a href="#rf-drift">04　漂移调整</a><a href="#rf-measure">05　上报与协调</a>
    </div>
   </section>
-  <section class="learn steps rf"><h3>怎样把时变干扰计入仿真？</h3>
-   <p>波位映射给出几何候选集。上图跟踪一个双星发射片段，独立于上一节的 S0 局部调度。即使某颗卫星没有覆盖选中波位，指向其他位置的波束仍可能通过旁瓣形成干扰。实际强度还取决于波束方向、功率、极化和接收滤波。</p>
-   <div class="why"><h4>先算传播时延，再平移接收窗口</h4>
-   <p>用 u 表示当前终端，s 表示服务星，j 表示所选干扰星。dₛᵤ、dⱼᵤ 均来自上面的三维斜距，假设终端就在波位中心。真空光速 c = 299,792.458 km/s，换算为每毫秒 299.792458 km。单程传播时延等于距离除以光速。</p>
-   <div class="math">τₛᵤ = dₛᵤ / c　　τⱼᵤ = dⱼᵤ / c<br>Δτ = τⱼᵤ − τₛᵤ = (dⱼᵤ − dₛᵤ) / c</div>
-   <p>Δτ 是邻星比服务星多花的传播时间。以服务信号在 UE 的到达起点为零。滑块给出邻星相对服务星的发射起点差 Δt<sub>tx</sub>，为负表示提前发射。再加上 Δτ 就得到相对接收起点 Δt<sub>rx</sub>。</p>
-   <div id="timeEq" class="math"></div>
-   <h4>用两段时间的交集算重叠比例</h4>
-   <p>本例两段发射的时长都为 T<sub>b</sub> = 1 ms。服务信号接收区间为 [0, T<sub>b</sub>]，干扰信号为 [Δt<sub>rx</sub>, Δt<sub>rx</sub> + T<sub>b</sub>]。取较早的结束时间减去较晚的开始时间，负值按 0 处理。</p>
-   <div class="math">T<sub>重叠</sub> = max(0, min(T<sub>b</sub>, Δt<sub>rx</sub> + T<sub>b</sub>) − max(0, Δt<sub>rx</sub>))<br>η = T<sub>重叠</sub> / T<sub>b</sub></div>
-   <p class="insight" id="overExample"></p>
-   </div>
-   <div class="stephead" id="rf-beam"><span>02</span><h3>卫星瞄准 H，为什么还要再画一条指向 UE 的线？</h3></div>
-   <p>确定服务束后，逐条检查其他同频发射。对邻星 j 的第 k 束，<strong>波束轴从卫星指向它要照顾的 H，传播路径从同一颗卫星指向受干扰的 UE。</strong>两条线的夹角决定 UE 偏离波束轴多少。链路距离与传播时延始终取到 UE 的那一条。</p>
-   <div class="rfPair">
-    <figure class="rfNight">
-     <div class="assocLine"><b id="rayName"></b><span>夹角已放大 · 示意</span></div>
-     <div id="rfDiagram" class="rfSvg"></div>
-     <figcaption id="rayNote"></figcaption>
+  <section class="imBlock" id="rf-space">
+   <div class="stephead"><span>01</span><h3>同一颗邻星为什么会影响多个波位？</h3></div>
+   <div class="imPair">
+    <figure>
+     <button class="zoom" data-img="original5.png" aria-label="放大图 5 星间干扰空间分布"><img src="original5.png" width="775" height="547" alt="图 5，偏离星下点方向 6° 的同频邻星在多个服务波位上形成强弱不同的干扰"><i data-icon="expand"></i></button>
+     <figcaption>图 5　同频邻星在服务星覆盖区内产生的干扰 <a href="original5.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
     </figure>
-    <div class="rfText">
-     <h4>让同一束改瞄另一个波位</h4>
-     <div class="switch full" id="rfAim"><button>对准 G</button><button>邻近波位</button><button>再远一些</button></div>
-     <p id="aimNote"></p>
-     <div id="aimMath" class="math"></div>
-     <p class="mini">H 从邻星映射到的中心里选。若 G 在该星范围外，第一档改用最近的可用中心。即使邻星不能直接服务 G，朝其他位置发出的信号仍可能落在 G。</p>
-    </div>
-   </div>
-   <p>设 sⱼ 为卫星坐标，bₖ 为 H 的坐标，rᵤ 为 UE 坐标。三个坐标都来自前面的地固系，单位为 km。先做终点减起点，再除以各自长度，得到两个单位向量。两个单位向量的点积就是夹角余弦。</p>
-   <div class="math">波束轴 q = (bₖ − sⱼ) / ‖bₖ − sⱼ‖　　到用户的方向 u = (rᵤ − sⱼ) / ‖rᵤ − sⱼ‖<br>离轴角 ψ = arccos(q · u)　　路径距离 dⱼᵤ = ‖rᵤ − sⱼ‖</div>
-   <h4>从方向得到天线增益</h4>
-   <p>方阵在两个方向上的响应可以不同。以卫星当地的东向和北向为阵面两轴，分别把 u 和 q 投影到这两根轴上。用 Δp、Δq 表示两个轴上“实际方向减指向”的投影差。对准 UE 时两者都为 0，所有阵元在接收方向同相叠加。偏离时相位不再完全相同，增益通常下降，也会出现旁瓣。</p>
-   <div class="math">A(x) = sin(36πx / 2) / [36 sin(πx / 2)]　　A(0) = 1<br>相对功率增益 g = |A(Δp) A(Δq)|²<br>G<sub>t</sub> = G<sub>峰值</sub> + 10 log₁₀ g　（dBi）<br><span id="afValue"></span></div>
-   <details><summary>为什么出现 36、π 和平方？投影的两个轴怎么求？</summary><div class="detailbody">
-    <p>沿用华为 #126bis R1-2607480 附录 3 的平面阵列因子，取 36 × 36 个阵元，阵元间距 λ/2，λ 为波长。每个方向有 36 个等幅阵元。相邻阵元的剩余相位差为 (2π/λ) × (λ/2) × x = πx，x 是该方向的投影差。</p>
-    <p>在一个轴上，将相位为 0、πx、…、35πx 的 36 个复振幅求和再除以 36。对等比数列求和，去掉整体相位后得到 A(x)。两轴相乘是整块阵列的振幅响应，取模平方才得到功率比。同一束内对阵元振幅求和，独立波束间再对功率求和。</p>
-    <p>令 n = sⱼ / ‖sⱼ‖ 为从地心指向卫星的单位向量，z 为地固系北极轴单位向量。取 e = (z × n) / ‖z × n‖ 为东向，v = n × e 为北向，× 表示叉积。则 Δp = (u − q) · e，Δq = (u − q) · v。这里假设阵面朝地心，阵面两轴沿东、北。</p>
-    <p>本页将相对阵列因子乘固定峰值增益，省略了实际阵元方向图和随扫描角变化的峰值修正。附录 3 另讨论了阵元方向图与球面积分。若已用包含扫描和离轴效应的完整增益图，不要再扣同一份扫描损耗或波束边缘损耗。</p>
-   </div></details>
-   <div class="stephead" id="rf-link"><span>03</span><h3>算出这一束在 UE 天线端的功率</h3></div>
-   <p>以 600 km 低轨、S 频段为例。为方便比较，服务束与干扰束都占用同一段 5 MHz。用全带宽发射功率，噪声也按同一带宽计算。设载频 f = 2 GHz，光速 c ≈ 3 × 10⁸ m/s，波长 λ = c/f ≈ 0.15 m。距离与波长代入公式时都用米。</p>
-   <div class="rfPair rfBudget">
     <div>
-     <h4>先算自由空间损耗，再列收支</h4>
-     <div class="math">L<sub>fs</sub> = 20 log₁₀(4π dⱼᵤ / λ)<br>P<sub>r</sub> = P<sub>t</sub> + G<sub>t</sub> + G<sub>r</sub> − L<sub>fs</sub> − L<sub>其他</sub></div>
-     <p>自由空间中，接收功率随距离平方的倒数衰减。P<sub>t</sub> 是单束发射功率，G<sub>t</sub> 是上一步算出的朝 UE 方向的发射增益，G<sub>r</sub> 是 UE 接收增益。增益用 dBi，损耗用 dB，收发功率用 dBm。</p>
-     <p>本例以 400 W / 32 = 12.5 W 为每束发射功率，即 10 log₁₀(12,500 mW / 1 mW) ≈ 40.97 dBm。每束功率固定，切换至 16 束时总功率变为 200 W，便于单独观察并发数量的影响。</p>
-    </div>
-    <div class="assocWork"><h4>沿两条链路各算一次</h4><div id="linkLines"></div>
-     <p class="mini" id="linkNote"></p>
+     <p class="imSource">图 5　·　Interference Management</p>
+     <h4>先看地面上的重叠区域</h4>
+     <p>图 5 中，邻星的波束轴偏离星下点方向 6°。波束斜向照射地面，覆盖范围随之展宽、拉长，同频信号会落入服务星的多个波位。与邻星波束重叠的区域受到的干扰更强。</p>
+     <p>横轴 Y 和纵轴 Z 表示位置，单位为米。图中的数字标识波位。按右侧色条，红色区域干扰较强，黄绿色区域较弱。原图未注明色条的功率单位。</p>
+     <p class="insight"><strong>图 5 展示一颗同频邻星的影响。</strong>这篇提案没有给出七星全部干扰合并后的功率或信干噪比累积分布（CDF）。</p>
     </div>
    </div>
-   <p class="insight" id="oneEnergy"></p>
-   <details><summary>这些参数来自哪里？与华为链路预算表有什么区别？</summary><div class="detailbody">
-    <p>R1-2609325 表 2 及 LBT.xlsx 的 LEO600 S 频段工作表给出 2 GHz、5 MHz 系统带宽、1,296 个阵元、单束约 41 dBm、峰值增益 33.126 dBi、终端增益 −5.5 dBi、噪声系数 7 dB。峰值也可用 2 dBi 的阵元增益加 10 log₁₀(1,296) 得到。</p>
-    <p>原表按不同信道的占用带宽和覆盖裕量算链路预算。本例假设占满 5 MHz、单接收支路、视距传播，令 L<sub>其他</sub> = 0 dB，展示纯几何与阵列效应。没有把阴影衰落裕量直接当作每次仿真的随机损耗。若仿真某一资源块，应使用分给它的功率和对应噪声带宽。</p>
-    <p>真实链路还要按模型加入扫描损耗、极化失配、气体衰减、阴影和快衰落等。若输入已经是该方向的等效全向辐射功率（EIRP），就直接替换 P<sub>t</sub> + G<sub>t</sub>。Proposal 35 的单阵元校准与这里开启波束赋形的业务算例分开进行。</p>
+  </section>
+  <section class="imBlock" id="rf-active">
+   <div class="stephead"><span>02</span><h3>波位有重叠，仿真还要看哪些波束正在发射</h3></div>
+   <p class="imSource">Observation 15　·　Proposal 31、33、35</p>
+   <blockquote lang="en">Interference should be evaluated based on the beams active at each time instant.<cite>R1-2609325　·　Proposal 33 前的正文</cite></blockquote>
+   <dl class="imList">
+    <div><dt>按星座确定位置</dt><dd>多星干扰具有方向性和不对称性。华为建议从参考星座选取卫星，随卫星运动更新星位、波位映射、信道和传播时延。简单平移复制参考星服务区和用户分布的环绕法（wrap-around）难以反映这种干扰。</dd></div>
+    <div><dt>按时刻确定激活波束</dt><dd>卫星能指向的地面波位多于它能同时激活的波束。华为倾向于根据业务需求和服务要求，动态选择激活的窄波束并分配服务时间。仿真应跟踪各时刻实际激活的波束，评估同星和星间干扰随时间的变化。</dd></div>
+    <div><dt>区分评估与校准</dt><dd>Proposal 35 将静态和动态跳波束都列为评估选项，频率复用因子由各公司报告。基线校准时，卫星接入节点和终端各取一个天线阵元，不做波束赋形，得到耦合损耗和几何指标（Geometry）。</dd></div>
+   </dl>
+   <details><summary>前次提案如何描述干扰波束的选取？</summary><div class="detailbody">
+    <p>在 RAN1 #126bis 的 R1-2607480 表 9 注 4 中，华为提出在波束间干扰建模时，计入对终端接收功率的合计贡献达到 90% 或以上的干扰波束。#127 的 Proposal 35 没有列出这一门限。</p>
+    <p><a class="imLink" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener">查看 #126bis 提案原文（ZIP）↗</a></p>
    </div></details>
-   <div class="stephead" id="rf-sum"><span>04</span><h3>从一束扩展到七颗星，干扰怎么相加？</h3></div>
-   <p>以服务束的 1 ms 接收窗口为准。<strong>先排除承载目标数据的那一束。</strong>同一颗星的其他同频束形成同星干扰，另六颗星的同频束形成星间干扰。一颗邻星可能贡献多束，每束都用自己的指向计算。选择“只看选中束”可以单独看上面的例子。</p>
-   <div class="rfPanel">
-    <div class="rfSwitches">
-     <div><b>参与求和的干扰源</b><div class="switch full" id="rfMode"><button>只看选中束</button><button>七星全部</button></div></div>
-     <div><b>选中干扰束的资源</b><div class="switch full" id="rfMute"><button>同频发射</button><button>移出本频段</button></div></div>
-     <div><b>每星同时激活</b><div class="switch full" id="rfK2"><button>16 束</button><button>32 束</button></div></div>
+  </section>
+  <section class="imBlock" id="rf-time">
+   <div class="stephead"><span>03</span><h3>按服务星的时序测量，为什么可能错过邻星干扰？</h3></div>
+   <div class="imPair">
+    <figure>
+     <button class="zoom" data-img="original6.png" aria-label="放大图 6 相对传播时延与测量时机"><img loading="lazy" src="original6.png" width="1764" height="1102" alt="图 6，服务信道测量位于 n 加 X ch，邻星干扰晚到 Δ，干扰测量机会相应后移"><i data-icon="expand"></i></button>
+     <figcaption>图 6　邻星信号晚到时的干扰测量资源配置 <a href="original6.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
+    </figure>
+    <div>
+     <p class="imSource">图 6　·　Proposal 11</p>
+     <h4>沿着图中的时间轴看两个时机</h4>
+     <p>终端（UE）在 <var>n</var> + <var>X</var><sub>ch</sub> 测量服务信道。图中的邻星干扰晚到 Δ，如果干扰测量资源只跟随服务信道测量时序，UE 可能错过邻星信号。</p>
+     <div class="imEq"><var>X</var><sub>int</sub> = <var>X</var><sub>ch</sub> + Δ</div>
+     <p>图中以时隙 <var>n</var> 为参考。<var>X</var><sub>ch</sub> 是服务信道测量偏移，Δ 是两星到该 UE 的相对传播时延。<var>X</var><sub>int</sub> 是干扰测量偏移，对应图中右侧的测量时机。</p>
     </div>
-    <div class="rfProbe">
-     <div><b>只改变选中束的指向</b><div class="switch full" id="rfAim2"><button>对准 G</button><button>邻近波位</button><button>再远一些</button></div></div>
-     <div><b>所选邻星第 0 轮的发射起点</b><div class="switch full" id="rfOffset"><button>提前 1 ms</button><button>同时发</button><button>晚 1 ms</button></div></div>
-    </div>
-    <p id="rfControlled" class="mini"></p>
-    <div class="assocLine rfSummary"><span id="rfScenario"></span><button id="rfAnother" class="textbutton">换一组背景波束</button></div>
-    <div id="rfNoLink" class="insight" hidden>当前波位没有通过门限的服务星，无法在这组映射中调度目标数据。上面的双星几何仍可参考。<button class="textbutton" id="rfRecover">恢复第 7 层示例</button></div>
-    <div id="rfValid">
-     <div class="rfPair rfSumPair">
-      <div><h4>服务窗口内的平均功率</h4>
-       <div id="rfParts"></div>
-       <div class="rfResults"><div><small>信干比 SIR</small><b id="rfSIR"></b></div><div><small>信干噪比 SINR</small><b id="rfSINR"></b></div></div>
-       <p class="mini" id="rfComp"></p>
-      </div>
-      <div class="rfNight">
-       <div class="assocLine"><b>UE 收到的瞬时干扰</b><span>同一 1 ms 窗口</span></div>
-       <div id="rfTrace" class="rfSvg"></div>
-       <div class="rfKey"><span>同星</span><span>星间</span></div>
-       <div class="param"><label for="rfCursor">移动接收时刻</label><output for="rfCursor" id="rfWhen"></output></div>
-       <input type="range" min="0" max="999" value="400" id="rfCursor">
-       <p id="rfInstant"></p>
-      </div>
-     </div>
-     <div class="math" id="rfActual"></div>
-     <p id="rfContrib"></p>
-     <details><summary>把干扰按来源卫星拆开</summary><div class="detailbody" id="rfSources"></div></details>
-    </div>
-    <div class="assocLine"><button class="textbutton" id="rfGoTime">调整发射时间 ↑</button><button class="textbutton" id="rfGoAim">调整干扰束指向 ↑</button><button class="textbutton" id="rfDefaults">恢复完整算例</button></div>
    </div>
-   <h4>先定位发射记录，再算它在接收窗口中的贡献</h4>
-   <p>把每次发射记作 ℓ，记录卫星 j、目标波位 k、起点 tℓ、持续时间 Tℓ、频率和功率。设服务发射从 0 开始，服务星编号为 s，服务接收窗口为 [0,T)。用两颗星到同一 UE 的时延差，把记录平移到接收端。</p>
-   <div class="math">到达起点 rℓ = tℓ + τⱼᵤ − τₛᵤ<br>接收重叠比例 ηℓ = max(0, min(T, rℓ + Tℓ) − max(0, rℓ)) / T<br>线性接收功率 pℓ = 10<sup>Pᵣ,ℓ / 10</sup> mW　　窗口平均贡献 = ηℓ × ρℓ × pℓ</div>
-   <p>ρℓ 表示落入所测频带的功率比例。本页同频取 1，理想正交取 0。各束互不相干，发射期间功率视为常数。ηℓ 乘的是线性功率，表示在整个窗口内摊平后的贡献。在实际重叠的某一瞬间，该束贡献的是完整功率。若邻星下一束也在窗口内到达，必须作为另一条记录计入。</p>
-   <div class="math">I<sub>同星</sub> = ∑<sub>本星其他记录</sub> ηℓρℓpℓ　　I<sub>星间</sub> = ∑<sub>其他星全部记录</sub> ηℓρℓpℓ<br>N<sub>dBm</sub> = −174 + 10 log₁₀(B / 1 Hz) + NF ≈ −100.01 dBm<br>SIR = S / (I<sub>同星</sub> + I<sub>星间</sub>)<br>SINR = S / (I<sub>同星</sub> + I<sub>星间</sub> + N)　　SINR<sub>dB</sub> = 10 log₁₀(SINR)</div>
-   <p>S 是服务束在整个窗口内的平均接收功率。噪声项中 −174 dBm/Hz 是约 290 K 下的热噪声密度，B = 5 × 10⁶ Hz 是接收带宽，NF = 7 dB 是噪声系数。把噪声也转成线性功率 N 后再相加。图中按皮瓦显示，1 mW = 10⁹ pW。SIR 只考虑干扰，SINR 还考虑噪声。</p>
-   <p class="insight">图上光标显示某一接收时刻的结果，此时只加正在到达的波束。窗口结果是平均信号功率与平均干扰加噪声功率的比值。对瞬时 SINR 的 dB 数直接取平均会得到另一种量。若实际评估跨符号或跨子载波的解调性能，要进一步处理频偏、接收滤波、符号边界和信道变化。</p>
-   <details><summary>七星算例怎样选激活波束？怎样避免漏算前后两轮？</summary><div class="detailbody">
-    <p>这里采用可重复的分时轮询示例。继承第 3 节七星集合、F 和 G，以及第 4 节的并发上限 K。每星只在自己的映射集合内选波位。每轮 1 ms，连续满载，所有激活束占用同一个 5 MHz 频段。服务星选最近且通过门限的星，服务束对准 G，整个窗口都在发。该选择便于复算，正式 UE 关联应按接收功率执行。</p>
-    <p>每星先以固定种子打乱候选中心，按轮次循环取 K 个。服务星和选中的邻星在各自第 0 轮各保留一个位置给 G、H，其余取 K − 1 个。为单独观察 H 的变化，服务星的 G 和选中邻星的三个备选指向都从各自的背景池中移除。可更换背景样本。把选中束移到其他频段时，其余波束与单束功率保持不变。</p>
-    <p>设星 j 的第 0 轮在 aⱼ ms 开始，选中邻星使用上方的发射起点，其他星取 0。第 n 轮的相对接收起点是 aⱼ + n + Δτⱼ，单位为 ms。令 n = ⌊−aⱼ − Δτⱼ⌋ 找到在窗口起点到达的那一轮，再看下一轮。两轮与窗口的交集总长为 1 ms，重叠为零的记录舍去。对每一束算各自的方向增益。图上方的双星时序仅展示所选邻星第 0 轮的一束。</p>
-    <p>本节是计算方法示例，独立于前一节的 19 格小动画。未加相邻波位禁配、星间避让、功率自适应或多用户预编码。动态跳波束只需把轮询记录替换为调度器的实际发射清单。做统计时对每个被调度的 UE 和资源重复上述过程，分开报告激活占空比、条件 SINR 分布和吞吐量。未获服务的时刻不应直接作为 0 dB 样本。</p>
-   </div></details>
-   <div class="stephead" id="rf-measure"><span>05</span><h3>仿真器能分清每一束，终端怎样测？</h3></div>
-   <p>仿真器知道每束何时发射、朝哪发，所以可以逐项相加，还能移走一束比较 SINR。实际 UE 在一个时频资源上通常只观察到叠加信号。单个 L1-SINR 能反映服务质量，却很难单独说明哪颗邻星的哪一束贡献最大。</p>
-   <p>华为图 5 至图 7、Proposal 11 和 12 建议研究波束级干扰测量与上报。网络可配置候选干扰测量资源（CSI-IM）或零功率 CSI-RS，根据相对时延选择测量时机，并考虑相对频偏。关联非零功率 CSI-RS 可以给出接收波束的空间参考。周期性机会还要跟踪时延与频偏漂移。</p>
-   <p>对齐邻星到达窗口有助于捕获该束的功率。估计它对服务数据的实际影响，还要回到服务资源上检查重叠。若测到的是参考信号，需校正到业务信号的功率、带宽和方向。这里的窗口 SINR 属于系统级功率算例，不能直接当成协议定义的 L1-SINR 上报值。</p>
-   <p class="mini">资料依据包括华为、海思 R1-2609325 正文和 LBT.xlsx、R1-2607480 附录 3，另可参考 <a href="https://www.itu.int/rec/R-REC-P.525-5-202411-I/en" target="_blank" rel="noopener">ITU-R P.525-5 自由空间损耗</a>、<a href="https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html" target="_blank" rel="noopener">相控阵与阵列因子</a>和<a href="https://www.analog.com/en/resources/technical-articles/specifications-and-measurement-of-local-oscillator-noise-in-integrated-circuit-base-station-mixers.html" target="_blank" rel="noopener">热噪声与噪声系数</a>。原提案下载见<a href="#sources">资料来源</a>。</p>
+   <p>华为建议网络配置候选干扰测量资源（CSI-IM）或零功率信道状态信息参考信号（ZP CSI-RS）资源，在需要时按相对传播时延选择并激活合适的资源或时机，同时考虑相对频偏。与非零功率 CSI-RS 的关联为 UE 提供接收波束方向的准共址（QCL）假设。</p>
+   <details><summary>查看 Proposal 11 英文原文</summary><div class="detailbody"><p lang="en">Proposal 11: RAN1 should study beam-level inter-satellite interference measurement and report considering the relative propagation delay and frequency offset between the serving and interfering satellites to assist with coordinated multi-satellite dynamic beam hopping in LEO constellations.</p></div></details>
+  </section>
+  <section class="imBlock" id="rf-drift">
+   <div class="stephead"><span>04</span><h3>初次对齐后，为什么还要调整后续测量时机？</h3></div>
+   <p class="imSource">图 7　·　Proposal 12</p>
+   <p>卫星移动会改变两条传播路径的时延差。对于周期性或半持续的 CSI-IM，首次测量即使正好遇到干扰，后续测量也可能逐渐偏离干扰到达时刻。</p>
+   <figure class="imWide">
+    <button class="zoom" data-img="original7.png" aria-label="放大图 7 周期测量的累计时差与漂移调整"><img loading="lazy" src="original7.png" width="1424" height="367" alt="图 7，第一行按初始时延配置测量，中间一行显示实际干扰到达，最下一行按漂移率调整测量时机"><i data-icon="expand"></i></button>
+    <figcaption>图 7　沿同一列从上往下看初始配置、实际到达和调整后的时机 <a href="original7.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
+   </figure>
+   <dl class="imList">
+    <div><dt>上排 · 固定初始时差</dt><dd>图中第 <var>q</var> 个周期的参考时刻为 <var>t</var><sub>q</sub> = <var>t</var><sub>0</sub> + <var>qP</var>，其中 <var>P</var> 为周期，<var>q</var> 从 0 开始。红色虚框沿用初始时差 Δτ(<var>t</var><sub>0</sub>)，即初始时刻干扰星到 UE 的时延减去服务星到 UE 的时延。</dd></div>
+    <div><dt>中排 · 实际到达</dt><dd>两星的相对传播时延变为 Δτ(<var>t</var><sub>q</sub>)。图中累计时差 <var>e</var><sub>q</sub> = Δτ(<var>t</var><sub>q</sub>) − Δτ(<var>t</var><sub>0</sub>)。示例中干扰越来越晚到，与初始测量安排逐渐错开。</dd></div>
+    <div><dt>下排 · 跟踪漂移</dt><dd>图 7 用相对时延漂移率预测第 <var>q</var> 次测量时的时差。<div class="imEq">Δτ̂<sub>q</sub> = Δτ(<var>t</var><sub>0</sub>) + (<var>t</var><sub>q</sub> − <var>t</var><sub>0</sub>) Δτ̇</div>Δτ̂<sub>q</sub> 是预计时差，括号中为经过的时间，Δτ̇ 是相对时延漂移率。漂移率为正时推迟测量，为负时提前测量。华为建议根据网络提供的相对定时、频率及漂移参数调整测量时机，并在适用时调整频率。</dd></div>
+   </dl>
+   <details><summary>查看 Proposal 12 英文原文</summary><div class="detailbody"><p lang="en">Proposal 12: RAN1 should study drift-aware adjustment of periodic/semi-persistent interference measurement resources to account for time-varying relative propagation delay and frequency offset between the serving and interfering satellites.</p></div></details>
+  </section>
+  <section class="imBlock" id="rf-measure">
+   <div class="stephead"><span>05</span><h3>网络怎样用测量结果协调跳波束？</h3></div>
+   <p class="imSource">图 5、6 后的正文　·　Proposal 11</p>
+   <p>物理层信干噪比（L1-SINR）能反映单个 UE 的服务波束质量，但对各波束之间的干扰关系提供的信息有限。多星场景中，网络需要更明确的波束级干扰信息来协调跳波束。</p>
+   <p>华为建议 UE 将干扰指示与所选的<strong>测量资源和测量时机</strong>关联上报，补充信道质量指示（CQI）和 L1-SINR。网络据此可以协调不同卫星的跳波束图案，减少重叠区域内同频波束同时激活的机会，也可以在强干扰波位或区域采用更高的频率复用因子。</p>
+   <p class="insight"><strong>图 6、7 说明测量时机如何调整。</strong>提案没有给出不同测量方法的误差或增益对比，也未指定终端必须采用哪一种 FFT 窗口。</p>
+   <a class="imLink" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener">华为、海思 R1-2609325　·　提案原文及附件（ZIP）↗</a>
   </section>
  </article>
  <div class="pagefoot"><button id="prev" class="plain"></button><button class="bluebtn" id="next"></button></div>
@@ -866,9 +804,9 @@
   <details><summary>查看复算假设、仿真校准和会议结论</summary><div class="detailbody"><p><strong>坐标与顺序</strong>　附件第一张表给出 4,681 个波位中心。中心占第 2 行，后续按环排列，20 层使用前 1,141 个数据点。其余两张表包含 19 和 61 颗候选星。以表 10 确认七星编号，计算保留附件坐标精度。</p><p><strong>基线校准</strong>　华为提议先以卫星接入节点和终端各自的单天线阵元计算耦合损耗与几何指标，关闭波束赋形增益，再引入阵列、调度与业务负载进行系统级评估。</p><p><strong>会议结论</strong>　#127 会议纪要草案记录了七星、地球球面均匀六边形区域、固定布局、按 RSRP 关联以及 0 dB 切换余量等假设。卫星位置、区域间距、最小仰角、复用因子与波束占空比由公司报告。两套星座、25 km 半径和 F = 1.25 是华为的示例。</p></div></details>
  </div>
 </section>
-<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置，附录给出地面波位生成方法。两角构造、投影动画、球面插值图解、调度分数和功率算例为本页推导与演示。</p>
+<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置，附录给出地面波位生成方法。两角构造、投影动画、球面插值图解和局部调度分数为本页推导与演示。星间干扰一节采用华为与海思提案中的图 5、6、7 及正文。</p>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 11–16、30–35，图 5–9、20，表 1–3、10，LBT.xlsx 及卫星坐标附件</small></span><b>ZIP</b></a>
- <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29、表 9 载荷参数、附录 3 平面阵列因子</small></span><b>ZIP</b></a>
+ <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29、表 9 载荷参数及注 4 的波束间干扰建模假设</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>
  <a href="https://math.umd.edu/~immortal/MATH431/book/ch_quaternions.pdf#page=31" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>University of Maryland · Spherical Linear Interpolation</strong><small>球面线性插值的几何构造与正弦权重</small></span><b>PDF</b></a>
  <a href="https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>Natural Earth · 陆地轮廓</strong><small>1:110m 陆地数据用于绘制三维地球背景，卫星位置与距离按球面模型计算</small></span><b>地图</b></a>

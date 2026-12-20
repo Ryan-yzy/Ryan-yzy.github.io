@@ -9,8 +9,8 @@
 .rf h4{margin:1.25rem 0 .65rem}
 .rf h4:first-child{margin-top:0}
 .rf p{line-height:1.87}
-.rfText p,.rfBudget p{margin-top:10px}
-.rfPair,.rfCases,.rfFlow,.rfSwitches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(25px,3.5vw,58px);align-items:center;margin:22px 0}
+.rfText p{margin-top:10px}
+.rfPair,.rfCases,.rfFlow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(25px,3.5vw,58px);align-items:center;margin:22px 0}
 .rfNight{min-width:0;padding:21px 24px;background:radial-gradient(ellipse at 25% 0,#113853,#061a33 80%);border-radius:16px;color:white}
 .rfNight .assocLine span,.rfNight .mini,.rfNight figcaption,.rfNight p{color:#c2dded;font-size:.9rem;line-height:1.7}
 .rfNight .param output{color:#7df5d9}
@@ -36,47 +36,70 @@
 .rfCases>div,.rfFlow>div{border:1px solid #d3e1ed;padding:20px;border-radius:12px}
 .rfCases h4{margin-top:5px}
 .rfCases small{color:#05626e;font-weight:620}
-.rfFlow,.rfSwitches{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rfFlow{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rfFlow>div{border-width:0;background:#f2f7fb}
 .rfFlow b{color:#0a5863}
 .rfFlow p{font-size:.96rem;margin-top:6px}
 #p3>.split{margin-top:20px}
-#p3>.split h3,#p4>.split h3{margin-top:8px;margin-bottom:10px}
-#p4 .rf .why{max-width:none}
-.rfSvg svg{width:100%;height:auto;display:block;margin:10px auto}
-#rfDiagram svg{max-width:490px}
-.rfEquation{border-bottom:1px solid #cfdeec;padding:12px 0 14px}
-.rfEquation b{font-weight:560}
-.rfEquation p{margin:2px 0;font-size:.95rem}
-.rfEquation strong{font-size:1.19rem}
-.rfPanel{margin:22px 0;border-radius:15px;background:#f5f9fc;border:1px solid #dce8f1;padding:22px 25px}
-.rfSwitches{gap:12px 24px;margin:0}
-.rfSwitches b{font-size:.95rem}
-.rfSwitches button,.rfText .switch button{padding-inline:5px}
-.rfSummary{margin-top:16px;color:#48617e;font-size:.94rem}
-.rfLine{display:flex;align-items:center;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;border-bottom:1px solid #d8e5ee;padding:9px 0;color:#374f6b}
-.rfLine b{font-weight:620;color:#163350}
-#rfParts>div:nth-child(4){font-size:.87rem;padding:6px 0 7px 14px}
-#rfParts>div:nth-child(4) b{color:#52677e}
-.rfResults{display:flex;justify-content:space-between;gap:10px;margin:12px 0 5px}
-.rfResults>div{display:flex;flex-direction:column;flex:1}
-.rfResults b{font-size:clamp(1.2rem,1.9vw,1.65rem);color:#006b70}
-#rfValid .math{background:#e3eef7}
-.rfPanel .switch.full button[aria-pressed=true]{color:white;background:#05777d}
-#rfTrace svg{margin-bottom:4px}
-.rfPanel .rfPair{gap:clamp(20px,3vw,48px);margin-top:12px}
+#p3>.split h3{margin-top:8px;margin-bottom:10px}
+
+.rfText .switch button{padding-inline:5px}
+#p4{--em:#08656a}
+#p4 .imBlock{padding:32px 0 4px;border-top:1px solid var(--line);margin-top:30px;scroll-margin-top:84px}
+#p4 .imBlock:first-of-type{margin-top:20px}
+#p4 .imPair{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(25px,4vw,65px);align-items:center;margin:22px 0}
+#p4 .imSource{font-size:.9rem;line-height:1.6;letter-spacing:.025em;font-weight:630;color:var(--em);margin:0 0 10px}
+#p4 .imBlock p+p,#p4 .imBlock h4+p{margin-top:12px}
+#p4 .imBlock h4{font-size:1.15rem}
+#p4 .imBlock p{max-width:1040px}
+#p4 figure{margin:0;min-width:0}
+#p4 .imWide{max-width:1100px;margin:24px auto 16px}
+#p4 .zoom{border-radius:12px;border:1px solid var(--line);padding:19px 14px 14px;cursor:zoom-in}
+#p4 .zoom img{width:100%;height:auto;aspect-ratio:auto;max-height:none}
+#p4 .zoom:hover{border-color:#428698}
+#p4 .zoom i{top:4px;right:4px;padding:4px;border-radius:4px}
+#p4 .zoom [data-icon] svg{width:17px;height:17px}
+#p4 figcaption{line-height:1.7;margin:9px 0 0;font-size:.88rem}
+#p4 figcaption a,#p4 .imLink{color:var(--em);font-weight:620}
+#p4 figcaption a{white-space:nowrap;margin-left:6px}
+#p4 .imLink{display:inline-block;margin-top:16px}
+#p4 .imLink:hover,#p4 figcaption a:hover{text-decoration:underline;text-underline-offset:3px}
+#p4 blockquote{margin:17px 0 25px;padding:15px 23px 14px;background:#eff9f8;border-left:3px solid #009b97;color:#123952;font:1.23rem/1.55 Georgia,serif}
+#p4 cite{display:block;font:500 .88rem/1.6 Arial,sans-serif;color:#326167;margin-top:6px}
+#p4 .imList{margin:8px 0}
+#p4 .imList>div{display:grid;grid-template-columns:12rem 1fr;gap:1.4rem;padding:16px 0}
+#p4 .imList>div+div{border-top:1px solid var(--line)}
+#p4 dt{font-weight:650;color:#11535d;line-height:1.85}
+#p4 dd{margin:0;line-height:1.9;color:var(--sub);max-width:940px}
+#p4 .imEq{font-size:1.35rem;font-family:Georgia,serif;font-variant-numeric:lining-nums;line-height:1.6;background:#edf6fb;border-radius:8px;color:#0c4566;margin:14px 0;padding:11px 22px}
+#p4 sub{font-size:.74em;line-height:0}
+#p4 details{margin-top:18px}
+#p4 .detailbody [lang=en]{font-family:Georgia,serif;line-height:1.75;font-size:1.07rem}
+#p4 .detailbody .imLink{margin-top:0}
 @media(max-width:950px){
  .rfFlow{grid-template-columns:minmax(0,1fr);gap:10px}
- .rfSwitches{gap:13px}
- .rfNight,.rfPanel{padding:16px}
- .rfSwitches .switch.full button{font-size:.82rem;padding:5px}
+ .rfNight{padding:16px}
+ #p4 .imPair{grid-template-columns:minmax(0,1fr);gap:18px}
+ #p4 .imPair figure{max-width:650px;margin:auto}
+ #p4 .imList>div{grid-template-columns:10.5rem 1fr;gap:1.15rem}
 }
 @media(max-width:824px){
  .rfCases,.rfPair{grid-template-columns:minmax(0,1fr);gap:16px}
- .rfSwitches{grid-template-columns:minmax(0,1fr)}
- .rfSwitches>div{display:grid;grid-template-columns:.83fr 1.35fr;align-items:center;gap:8px}
- .rfSwitches .switch.full{margin:0}
- #rfTrace svg{max-width:500px}
+}
+@media(max-width:660px){
+ #p4 .imBlock{margin-top:22px;padding-top:24px;scroll-margin-top:72px}
+ #p4 .imBlock .stephead{align-items:baseline}
+ #p4 h3{font-size:1.18rem}
+ #p4 .imPair{margin:15px 0}
+ #p4 .imList>div{grid-template-columns:1fr;gap:4px;padding:12px 0}
+ #p4 .imList dd,#p4 .imBlock p{font-size:.98rem;line-height:1.86}
+ #p4 .zoom{padding:8px 5px}
+ #p4 .zoom i{display:none}
+ #p4 .imWide{margin:16px 0}
+ #p4 blockquote{font-size:1.1rem;margin:15px 0;padding:12px 16px}
+ #p4 .imBlock p.imSource{font-size:.855rem}
+ #p4 figcaption{font-size:.83rem;text-align:left}
+ #p4 .groundNav a{min-width:0;flex:1 1 auto;justify-content:center}
 }
 @media(max-width:580px){
  .rf h2{font-size:1.48rem}
@@ -84,19 +107,9 @@
  .rf .assocHead{gap:10px}
  .rfScene.switch{width:100%}
  .rfNight,.rfCases>div,.rfFlow>div{padding:15px}
- .rfPanel{margin-inline:-4px;padding:12px}
  #supplyBars button{grid-template-columns:25px minmax(0,1fr) 47px;gap:6px;padding:9px 6px;font-size:.9rem}
  .rfKey{font-size:.8rem;gap:5px 8px}
  .rfNight .assocLine span,.rfNight .mini,.rfNight figcaption,.rfNight p{font-size:.85rem}
- .rfLine{font-size:.9rem}
- .rfSwitches b,.rfPanel .textbutton{font-size:.85rem}
- .rfPanel .rfNight{padding:13px}
- .rfText .switch.full button{padding-inline:5px}
+ .rfText .switch.full button{padding-inline:6px}
  .rf .math{font-size:1rem}
- .rfResults b{font-size:1.18rem}
 }
-.rfProbe{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin-top:15px;border-top:1px solid #d4e2eb;padding-top:14px;font-size:.93rem}
-#rfControlled{color:#0b555e;margin-top:13px}
-.rfProbe .switch.full button{padding-inline:6px}
-@media(max-width:850px){.rfProbe{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:500px){.rfProbe .switch.full button{font-size:.8rem;padding-inline:2px}}
