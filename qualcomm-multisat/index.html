@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高通多星仿真方法详解 · NTN Lab</title>
-<meta name="description" content="从高通 R1-2610487 的区域间距推导七星布局，复算波束数量，对照前次提案理解干扰副本与测量。">
+<title>高通多星仿真 · RAN1 #127 · 地面区域与多星校准 | NTN Lab</title>
+<meta name="description" content="高通 R1-2610487。从 2,791 个地面区域出发，推演七星布局，看终端如何选小区、仿真时如何选取干扰副本。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
-<link rel="stylesheet" href="style.css?v=geo2">
-<script defer src="main.js?v=geo2"></script>
+<link rel="stylesheet" href="style.css?v=meetings">
+<script defer src="main.js?v=meetings"></script>
 <style>
 .kicker{flex-wrap:wrap;row-gap:6px}
 .kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
@@ -17,36 +17,38 @@ footer .equalend{flex-wrap:wrap}
 @media(max-width:480px){.kicker{column-gap:8px;letter-spacing:.035em}.kicker .companion{font-size:.84rem;padding-inline:8px}footer .equalend{font-size:.87rem;gap:8px}}
 @media(max-width:370px){.kicker:before{display:none}}
 </style>
-</head><body>
+</head><body data-edition="127">
 <header class="sky" id="overview">
  <div class="headline"><div class="wrap toprow">
    <a class="brand" href="#overview"><img src="icon.svg" alt="">NTN <span>Lab</span></a>
-   <nav aria-label="网站导航"><a href="#overview">方法概览</a><a href="#lab">交互推演</a><a href="#audit">版本对照</a><a href="#sources">资料来源</a></nav>
+   <nav aria-label="网站导航"><a href="#overview">方法概览</a><a href="#lab">交互推演</a><a href="#audit">仿真步骤</a><a href="#sources">资料来源</a></nav>
    <a class="paper" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2610487.zip" target="_blank" rel="noopener"><i data-icon="file"></i>提案原文</a>
    <button id="menuToggle" class="smallmenu" aria-label="展开导航" aria-expanded="false"><i data-icon="menu"></i></button>
  </div></div>
  <div class="scene">
    <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2610487 <a class="companion" href="../huawei-multisat/" aria-label="查看华为多星仿真详解">华为篇</a></div>
-     <h1>高通多星仿真方法详解</h1>
-     <p>从 25.58 km 的地面网格出发，推演七星布局，<br class="desktop">看波束照向哪里、归哪个小区，再看干扰怎样计算。</p>
-     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><a class="ghost" href="#audit"><i data-icon="layers"></i>对比前次提案</a></div>
+<h1>高通多星仿真 <span>#127</span></h1><p>从 2,791 个地面区域出发，推演七星布局，<br class="desktop">看终端如何选小区、仿真时如何选取干扰副本。</p>
+     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><a class="ghost" href="126bis.html"><i data-icon="layers"></i>查看 #126bis</a></div>
    </div>
  </div>
 </header>
 <main>
 <div id="lab">
-<div class="chapbar"><div class="wrap tabs" role="tablist" aria-label="高通仿真流程">
-<button role="tab" data-view="0" aria-selected="true" id="t0" aria-controls="p0"><i data-icon="grid"></i>地面网格</button>
-<button role="tab" data-view="1" aria-selected="false" id="t1" aria-controls="p1"><i data-icon="sat"></i>七星布局</button>
-<button role="tab" data-view="2" aria-selected="false" id="t2" aria-controls="p2"><i data-icon="layers"></i>波束映射</button>
-<button role="tab" data-view="3" aria-selected="false" id="t3" aria-controls="p3"><i data-icon="signal"></i>干扰计算</button>
-<button role="tab" data-view="4" aria-selected="false" id="t4" aria-controls="p4"><i data-icon="hop"></i>干扰测量</button>
-</div></div>
+<div class="chapbar"><div class="wrap editions"><nav class="issue" aria-label="选择高通提案"><span>高通 · RAN1</span><div>
+<a href="126bis.html" data-related>#126bis</a>
+<a href="./?v=meetings" aria-current="page">#127</a>
+</div></nav><div class="tabs" role="tablist" aria-label="仿真流程">
+<button role="tab" data-view="0" aria-label="地面网格" aria-selected="true" id="t0" aria-controls="p0"><i data-icon="grid"></i><span>地面网格</span><b aria-hidden="true">网格</b></button>
+<button role="tab" data-view="1" aria-label="七星布局" aria-selected="false" id="t1" aria-controls="p1"><i data-icon="sat"></i><span>七星布局</span><b aria-hidden="true">七星</b></button>
+<button role="tab" data-view="2" aria-label="波束映射" aria-selected="false" id="t2" aria-controls="p2"><i data-icon="layers"></i><span>波束映射</span><b aria-hidden="true">波束</b></button>
+<button role="tab" data-view="3" aria-label="终端关联" aria-selected="false" id="t3" aria-controls="p3"><i data-icon="users"></i><span>终端关联</span><b aria-hidden="true">终端</b></button>
+<button role="tab" data-view="4" aria-label="干扰副本" aria-selected="false" id="t4" aria-controls="p4"><i data-icon="signal"></i><span>干扰副本</span><b aria-hidden="true">干扰</b></button>
+<button role="tab" data-view="5" aria-label="干扰测量" aria-selected="false" id="t5" aria-controls="p5"><i data-icon="hop"></i><span>干扰测量</span><b aria-hidden="true">测量</b></button>
+</div></div></div>
 <div class="wrap flow">
 <article role="tabpanel" id="p0" aria-labelledby="t0" >
 <section>
-<div class="heading"><div><div class="tag">Proposal 11.1-2 <span>高通参考场景 · 交互复算</span></div><h2>25.58 km 量的是哪一段？</h2></div><div class="switch full" id="scene"><button data-i="0" aria-pressed="true">#127 校准场景</button><button data-i="1" aria-pressed="false">#126bis 宽小区</button></div></div>
-<p class="lead" id="intro"></p>
+<div class="heading"><div><div class="tag">Proposal 11.1-2 <span>高通参考场景 · 交互复算</span></div><h2>25.58 km 量的是哪一段？</h2></div></div><p class="lead" id="intro"></p>
 <div class="walk" id="walk"><button data-i="0"><b>1</b>星下点波束</button><button data-i="1"><b>2</b>区域间距</button><button data-i="2"><b>3</b>铺满各层</button><button data-i="3"><b>4</b>仰角核对</button></div>
 <div class="pairing">
 <div class="visual gridviz"><div class="vtop"><h3 id="mapTitle"></h3><button id="reset" class="textbutton">恢复提案参数</button></div>
@@ -63,7 +65,7 @@ footer .equalend{flex-wrap:wrap}
 <p>把地球看成半径 6,371 km 的球，卫星高度固定为 600 km。对 30° 最低仰角反求，星下点到服务边界的地表弧长约为 <strong>853.47 km</strong>。沿六边形的角方向量，最外层的区域中心和区域顶点离星下点有多远？</p>
 <div class="twoUp alignMid">
 <div class="visual"><div class="vtop"><h3>沿角方向的地面距离</h3><small>球面复算</small></div><div id="edgeChart" class="viz"></div><p class="caption">橙线为 30° 边界。切换场景或改变上方环数，距离与仰角会同步更新。</p></div>
-<div><h4 id="edgeTitle"></h4><p id="edgeNote"></p><div id="edgeBtns" class="picks"><button data-case="0">复算 30 层区域</button><button data-case="1">复算 4 层宽小区</button></div>
+<div><h4 id="edgeTitle"></h4><p id="edgeNote"></p><div class="picks"><button data-case="0">恢复 30 圈，查看仰角</button></div>
 <p class="mini">复算时，把平面上从中心量出的直线距离当作地表弧长，方向保持不变。整片六边形和圆形仰角边界形状不同。高通把 30 层写作近似覆盖，未要求每个边缘点恰好达到 30°。</p></div>
 </div>
 <details><summary>如何从最外层的区域中心推到最远顶点？</summary><div class="detailbody"><p>把地球半径记为 R，卫星高度记为 h。设相邻中心距为 D，最外层角点的中心坐标为 (nD, 0)。正六边形的外接圆半径为 D/√3。沿该方向最远的两个顶点，横向比中心多走 D/2，纵向再偏移 ±D/(2√3)。</p>
@@ -72,7 +74,7 @@ footer .equalend{flex-wrap:wrap}
 </section>
 </article>
 <article role="tabpanel" id="p1" aria-labelledby="t1" hidden>
-<div class="heading"><div><div class="tag">Proposal 11.1-1 <span>第 11.1 节 · 七星布局</span></div><h2>知道地面间距，怎样放出七颗星？</h2></div><div class="switch full" id="satScene"><button data-i="0" aria-pressed="true">#127 校准场景</button><button data-i="1" aria-pressed="false">#126bis 宽小区</button></div></div>
+<div class="heading"><div><div class="tag">Proposal 11.1-1 <span>第 11.1 节 · 七星布局</span></div><h2>知道地面间距，怎样放出七颗星？</h2></div></div>
 <p class="lead">一颗卫星正下方的地面点叫作<strong>星下点</strong>。先把参考星 S0 放在地面网格中心 P0 正上方 600 km。再找出第一颗邻星 S1 的星下点 P1。知道 P1 在哪里，其余五个位置就能依次画出来。每颗星覆盖的一片地面叫服务区。下面按高通给定的步数，演示一种具体排法。</p>
 <div class="walk guidedNav" id="locateNav" aria-label="七星位置推导"><button data-i="0"><b>1</b>数网格步</button><button data-i="1"><b>2</b>找到 P1</button><button data-i="2"><b>3</b>转出六点</button><button data-i="3"><b>4</b>确定星位</button></div>
 <div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="locateFig"></h3><small id="locateMeta"></small></div><div class="viz" id="locateViz"></div><div class="legend" id="locateKey"></div></div>
@@ -106,8 +108,8 @@ footer .equalend{flex-wrap:wrap}
 </article>
 
 <article role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-<div class="heading"><div><div class="tag">第 11.1 节 <span>固定波束 · 地面位置与指向</span></div><h2>选定一个地面点，卫星的波束往哪儿指？</h2></div><div class="switch full" id="aimScene"><button data-i="0">#127 校准场景</button><button data-i="1">#126bis 宽小区</button></div></div>
-<p class="lead">先看<strong>卫星照向哪里</strong>。从卫星向地面选定的点连一条直线，就是波束中心的指向。再看<strong>哪几条窄波束属于同一个小区</strong>。小区是发送公共信号的范围，传数据时可以在这个范围内使用多条较窄的波束。<a class="jumpAssignment" href="#beamAssignment">直接看窄波束怎么分给小区 ↓</a></p>
+<div class="heading"><div><div class="tag">第 11.1 节 <span>固定波束 · 地面位置与指向</span></div><h2>选定一个地面点，卫星的波束往哪儿指？</h2></div></div>
+<p class="lead">地面区域用于放置终端，发送公共信号的范围叫小区，传数据时可以使用更窄的波束。高通允许采用固定波束或为终端单独确定指向。下面按固定波束演示，选一个区域中心，再从卫星向这个点连线。<a class="jumpAssignment" href="#narrowLayout">查看第 7 节的分组算例 ↓</a></p>
 <div class="walk guidedNav" id="aimNav" aria-label="从地面点到波束方向"><button data-i="0"><b>1</b>选地面点</button><button data-i="1"><b>2</b>连到卫星</button><button data-i="2"><b>3</b>读出方向</button><button data-i="3"><b>4</b>复制到邻星</button></div>
 <div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="aimFig"></h3><small id="aimMeta"></small></div><div class="viz" id="aimViz"></div><div class="legend" id="aimKey"></div></div>
 <div class="guide">
@@ -128,23 +130,15 @@ footer .equalend{flex-wrap:wrap}
 <p>表中每行都从该星的星下点出发，沿着随卫星一起转过去的网格，走相同的步数。星下点和落点的坐标都按上一节的 X、Y、Z 顺序给出。点击下方卫星编号，主图会切到相应的复制结果。</p>
 <div class="tableouter positionTable"><table><thead><tr><th>卫星</th><th>星下点坐标（km）</th><th>选中落点坐标（km）</th></tr></thead><tbody id="aimTable"></tbody></table></div>
 </div></details>
-<section class="learn" id="beamAssignment"><div class="tag">#126bis · R1-2608647 <span>固定波束示例 · 图 11.1-3 至 11.1-5</span></div>
-<h3>一条窄波束，怎么分给一个宽小区？</h3>
-<p>高通在 #127 允许各公司说明区域、小区和波束之间的对应关系，没有给出统一的分配表。要看具体做法，可以回到前次提案。下面固定用<strong>中心外 4 圈、中心距 200 km 的 61 个宽小区</strong>。把一条波束的方向用两个数 u 和 v 表示，横向画 u、纵向画 v，这张图就叫 UV 平面。小区中心和窄波束中心都画在这张图上，才能直接比较距离。</p>
-<div class="walk guidedNav" id="assignNav" aria-label="前次固定波束的归属"><button data-i="0"><b>1</b>画宽小区</button><button data-i="1"><b>2</b>看六个角</button><button data-i="2"><b>3</b>铺窄波束</button><button data-i="3"><b>4</b>找最近中心</button></div>
-<div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="assignFig"></h3><small id="assignMeta"></small></div><div class="viz" id="assignViz"></div><div class="legend" id="assignKey"></div></div>
-<div class="guide">
-<div class="equalend"><span class="stepIndex" id="assignNo"></span><div class="flex"><button class="plain" id="assignPrev">上一步</button><button class="bluebtn" id="assignNext">下一步</button></div></div>
-<div class="desc" aria-live="polite"><h3 id="assignTitle"></h3><p id="assignText"></p><div class="math" id="assignMath"></div></div><div class="picks" id="beamPicks"><button data-i="0">靠近中心</button><button data-i="1">小区交界</button><button data-i="2">服务区外沿</button></div><p class="mini" id="pickHelp"></p></div></div>
-<details><summary>重算窄波束间距，核对边界外保留的波束</summary><div class="detailbody"><p>前稿用波束的半功率宽度 2.82° 算出两侧边界在 UV 平面上的距离，再乘以 √3/2，得到相邻窄波束中心的间距。服务区边界外再保留半个间距以内的中心。这样，靠近外沿的小区也能分到边界附近的波束。</p><div id="oldCount" class="math"></div><p>本页把每个宽小区的六个顶点投到 UV 平面，按顺序用直线连接。保留下来的每一条窄波束都与 61 个小区中心比较距离。图中的编号只用于跟踪同一小区和同一条波束。</p></div></details>
-</section>
+<section class="learn"><h3>区域、小区和波束，哪一层的数量已知？</h3>
+<div class="cols3"><div><h4>区域 · 2,791 个</h4><p>校准场景按地面网格划分服务区，规定在哪里放置终端。中心外 30 圈决定区域总数。</p></div><div><h4>小区 · 由方案确定</h4><p>仿真方可以把多个区域放入同一小区。提案允许另行说明区域如何划给小区，也允许说明用哪条波束发送小区公共信号。</p></div><div><h4>波束 · 固定或按终端确定</h4><p>固定波束需要说明布局。一个小区可以使用多条数据波束，提案允许另行说明对应关系。仅凭区域数，无法算出同时发射的波束数。</p></div></div></section>
 <section class="learn" id="narrowLayout"><div class="tag">#127 · 第 7 节 <span>另一套独立算例</span></div><h3>2,791 个地面区域和 1,213 个窄波位有什么关系？</h3>
 <p>第 11.1 节的 2,791 个区域是按地面中心距 25.58 km 向外排 30 圈得到的。第 7 节换了一个起点，先在 UV 平面上等距排列窄波束，再只保留地面仰角达到 30° 的中心，得到 1,213 个窄波位。高通没有给出这两组点之间的逐一对应表。</p>
 <div class="pairing">
 <div class="visual"><div class="vtop"><h3>窄波束中心</h3><div class="switch" id="uvView"><button data-i="0" aria-pressed="true">UV 平面</button><button data-i="1" aria-pressed="false">地球表面</button></div></div><div class="viz"><canvas id="uvMap" aria-label="窄波束的方向和地面落点"></canvas></div>
 <div class="legend"><span><b class="dot midway"></b>共同保留</span><span><b class="dot origin"></b>舍入后额外纳入</span><span><b class="dash"></b>30° 截止边界</span></div></div>
 <div class="guide"><h3>怎样复算 1,213 个窄波位？</h3>
-<p>这里把各个波束的方向 (u, v) 画在同一张图上，仍用这张 UV 平面图。高通取 3 dB 轮廓半径约为 0.025。使三个相邻波束的轮廓交于一点，中心距就是半径的 √3 倍。点击下面两种精度，观察靠近外缘的点。</p>
+<p>把波束方向 (u, v) 画在同一张 UV 平面图上。高通取 3 dB 轮廓半径约为 0.025。使三个相邻波束的轮廓交于一点，中心距就是半径的 √3 倍。点击下面两种精度，观察靠近外缘的点。</p>
 <div class="switch full" id="precision"><button data-i="0" aria-pressed="true">0.025 × √3</button><button data-i="1" aria-pressed="false">简写 0.043</button></div>
 <div class="numbers" id="uvStats"></div><p id="uvMsg" class="insight"></p><p class="caption">本页按波束中心裁剪，从正下方开始按六角网格排布。此处固定 600 km 与 30°，独立于地面环数。</p></div>
 </div>
@@ -161,40 +155,29 @@ footer .equalend{flex-wrap:wrap}
 <div class="visual"><div class="vtop"><h3>表 7-8 · 分组构成</h3></div><div id="groups"></div></div></div>
 <figure><button class="zoom" aria-label="放大图 7-5 · 高通的分层宽波束布局"><img loading="lazy" src="qc127-16.png" alt="图 7-5 · 高通的分层宽波束布局"><i data-icon="expand"></i></button><figcaption>图 7-5 · 高通的分层宽波束布局</figcaption></figure>
 </section>
-<section class="learn"><h3>从撒点到调度，还需要哪些映射？</h3>
-<div class="cols3"><div><h4>区域 Region</h4><p>决定终端在哪里生成。高通允许每个六边形内均匀撒点，区域间人数相同或不同。人数相同时，表中密度为 10 UE/km²。人数不同时需说明密度模型。</p></div>
-<div><h4>小区 Cell</h4><p>承载公共信号和消息，可以有独立调度器。终端依据小区定义波束的参考信号接收功率（RSRP）选择小区，切换余量取 0 dB。一个小区可以覆盖多个区域。</p></div>
-<div><h4>波束 Beam</h4><p>数据可用更窄的固定波束或终端专用波束。固定方案另报布局。小区内采用比例公平（PF）调度，跨小区调度可另报。提案列出复用因子 1、3、4。</p></div></div>
-<details><summary>10 UE/km² 对应每个区域多少终端？</summary><div class="detailbody"><p>以局部平面近似，中心距为 D 的正六边形面积是 √3 D²/2。取 D = 25.58 km，每个区域面积约为 566.67 km²，乘以表中的均匀密度，每个区域平均约有 5,667 个终端。这个数描述用户空间密度，不代表一次调度需要同时服务这些终端。表中另设 100% 室外，终端朝向沿用 TR 38.821。</p><p>若采用区域间非均匀分布，还应给出各区域的人数或密度规则。此时不能直接套用均匀分布下的最大 RSRP 选副本步骤。</p></div></details><p class="insight">第 11.1 节允许另报区域到小区、小区到波束的映射。仅凭网格数量，推不出每星的小区数、并发波束数或每个时隙的干扰集合。</p>
-<details><summary>对照前次提案的宽小区、窄波束及保护带原图</summary><div class="detailbody"><p>前次固定波束算例把 61 个地面宽小区的顶点投影到 UV 平面，再以间距 k·2sin(HPBW/2) 铺窄束，允许服务区边界外再留 g 倍间距。k = √3/2、g = 0.5 时得到 1,303 束。新版直接按 30° 对另一套 UV 网格裁剪，两个数的差不能解释为节省了 90 束。</p><figure><button class="zoom" aria-label="放大前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><img loading="lazy" src="qc126b-26.png" alt="前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><img loading="lazy" src="qc126b-27.png" alt="前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><img loading="lazy" src="qc126b-28.png" alt="前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-5 · 1,303 个窄波束的地面轮廓</figcaption></figure></div></details>
-</section>
 </article>
 <article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
-<div class="tag">Proposal 11.1-1 <span>均匀用户分布 · 环绕复制</span></div><h2>六颗邻星上有同一个小区的副本，算几次？</h2>
-<p class="lead">对统计区域里的一个终端，高通建议<strong>每个逻辑小区只保留一个环绕副本</strong>，可按最大 RSRP 选出代表副本。不同逻辑小区分别选，所以最后可以同时保留多颗卫星。这个条件只写在多星、均匀用户分布的环绕模型下。</p>
-<div class="pairing">
+<div class="tag">Proposal 11.1-1 <span>终端分布与小区关联</span></div><h2>终端放在哪个区域，最后由哪个小区服务？</h2><p class="lead">高通在每个六边形区域内部均匀生成终端位置。不同区域可以放入相同数量的终端，也可以根据各地的用户密度放入不同数量。图中只放大中心和周围 6 个区域。</p>
+<div class="pairing"><div class="visual gridviz"><div class="vtop"><h3 id="dropTitle"></h3><small>终端位置示意</small></div><div class="viz" id="dropImage"></div><div class="legend" id="dropKey"></div></div>
+<div class="guide"><h3>选择终端分布</h3><div class="switch full" id="distMode"><button data-i="0">各区域人数相同</button><button data-i="1">各区域人数不同</button></div><div id="dropStats" class="numbers"></div><p id="dropInfo" aria-live="polite"></p><button class="plain" id="reshuffle">重新生成终端位置</button><p class="mini">图中圆点只演示分布方式，人数已缩减。选择人数不同时，仿真方需要说明各区域的用户密度。</p></div></div><section class="learn"><h3>怎样从一个地面点确定服务小区？</h3>
+<div class="cols3"><div><h4>① 确定候选小区</h4><p>先说明哪些区域属于同一小区、哪些波束发送该小区的公共信号。有了这两组对应关系，才能对各小区进行比较。</p></div>
+<div><h4>② 比较接收功率</h4><p>在同一个终端位置，比较用于识别各小区的波束的参考信号接收功率（RSRP）。提案以 RSRP 作为关联依据，切换余量取 0 dB。</p></div>
+<div><h4>③ 安排数据传输</h4><p>小区内采用比例公平（PF）调度。跨小区如何安排传输可另行说明。频率复用因子可取 1、3、4，具体资源分配会影响哪些传输相互干扰。</p></div></div><details><summary>10 UE/km² 对应每个区域多少终端？</summary><div class="detailbody"><p>以局部平面近似，中心距为 D 的正六边形面积是 √3 D²/2。取 D = 25.58 km，每个区域面积约为 566.67 km²，乘以表中的均匀密度，每个区域平均约有 5,667 个终端。这个数描述用户空间密度，不代表一次调度需要同时服务这些终端。表中另设 100% 室外，终端朝向沿用 TR 38.821。</p><p>若采用区域间非均匀分布，还应给出各区域的人数或密度规则。此时不能直接套用均匀分布下的最大 RSRP 选副本步骤。</p></div></details><p class="insight">第 11.1 节允许另报区域到小区、小区到波束的映射。仅凭网格数量，推不出每星的小区数、并发波束数或每个时隙的干扰集合。</p></section></article>
+<article role="tabpanel" id="p4" aria-labelledby="t4" hidden><div class="tag">Proposal 11.1-1 <span>均匀用户分布 · 环绕复制</span></div><h2>六颗邻星上有同一个小区的副本，算几次？</h2><p class="lead">把参考星的服务区复制到邻星后，同一个小区会在多个位置出现。每个位置都叫这个小区的一个副本。对统计区域内的每个终端，高通建议<strong>同一小区只保留一个副本</strong>，可选参考信号接收功率（RSRP）最大的那个。这条规则只适用于终端均匀分布的多星场景。</p><div class="pairing">
 <div class="visual"><div class="vtop"><h3>每行保留一个副本</h3><small>示例值 · dBm</small></div>
 <div id="matrix"></div><p class="caption">每行是一个干扰小区，每列是该小区在一颗邻星上的副本。深色为该行最大值。仅演示六颗邻星上的候选项，已排除目标服务链路。</p></div>
 <div class="guide"><h3>调强一条候选链路</h3><p>试着把 S1 上小区 A 的 RSRP 调到 −88 dBm 以上，观察哪些选中项发生了变化。</p><label class="param" for="rx">A 在 S1 上的 RSRP<output id="rxO"></output></label><input type="range" id="rx" min="-110" max="-75" value="-96" step="1">
 <div id="winners" aria-live="polite"></div><button class="plain" id="resetRx">恢复示例</button>
 <p class="mini">表中功率为教学数据。相等时本页按星编号选较小者。提案未规定并列处理。</p></div>
 </div>
-<div class="cols3"><div><h4>先按小区分组</h4><p>把同一个逻辑小区 c 的各个复制位置放到同一集合 R(c)。不同小区即使属于同一颗卫星，也要分组处理。</p></div><div><h4>再选代表位置</h4><p>对每个终端 u 和每组 c，比较各副本的 RSRP。下式给出高通列出的一种选择。</p><div class="math">r* (u,c) = arg max<sub>r ∈ R(c)</sub> RSRP<sub>u,c,r</sub></div></div><div><h4>再看实际调度</h4><p>计算数据干扰时，还要确定所选副本当时是否发射、时频资源是否重叠，以及数据波束增益和功率。表中的 RSRP 只用于选择，无法单独确定数据 SIR。</p></div></div>
-<section class="learn"><h3>旧版的 W 筛选，到底筛掉了什么？</h3>
-<p>旧稿给出全量考虑活动干扰小区和只取部分邻星近端小区两条路径。后一条首先按服务小区到邻星中心的六角距离筛星。下图固定 n = 4，选择一个服务小区，再改变环绕深度 W。</p>
-<div class="pairing"><div class="visual"><div class="vtop"><h3>61 个宽小区 · 每格显示保留星数</h3></div><div class="viz" id="gate"></div><div class="legend"><span><b class="dot origin"></b>目标小区</span><span><b class="dot midway"></b>保留邻星</span><span><b class="dot muted"></b>其余邻星</span></div></div>
-<div class="guide"><h3>先按距离筛星，再考虑近端小区</h3>
-<label class="param" for="w">旧稿环绕深度 W<output id="wO"></output></label><input type="range" id="w" min="0" max="9" value="2" step="1"><div class="picks" id="gateDemo"><button data-i="0" aria-pressed="true">中心小区</button><button data-i="1" aria-pressed="false">外圈角点</button><button data-i="2" aria-pressed="false">外圈边中</button></div>
-<div id="gateInfo"></div><p class="caption">W = 0 和 9 按原图分别表示不计副本和全量。中间值只演示筛星，未假定每颗星固定取多少个近端小区。</p></div></div>
-<details><summary>核对前稿图 11.1-1 的 W = 5 与 W = 2</summary><div class="detailbody"><div class="pair"><figure><button class="zoom" aria-label="放大前稿图 11.1-1 · W = 5"><img loading="lazy" src="qc126b-23.png" alt="前稿图 11.1-1 · W = 5"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-1 · W = 5</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-1 · W = 2"><img loading="lazy" src="qc126b-24.png" alt="前稿图 11.1-1 · W = 2"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-1 · W = 2</figcaption></figure></div></div></details>
-</section>
-<section class="learn"><h3>高通给出了新的多星干扰分布吗？</h3><div class="twoUp alignMid"><figure><button class="zoom" aria-label="放大R1-2608647 图 11.1-2 · LOS-only SIR CDF，n = 4，10 次撒点"><img loading="lazy" src="qc126b-25.png" alt="R1-2608647 图 11.1-2 · LOS-only SIR CDF，n = 4，10 次撒点"><i data-icon="expand"></i></button><figcaption>R1-2608647 图 11.1-2 · LOS-only SIR CDF，n = 4，10 次撒点</figcaption></figure><div>
-<p><strong>能核对到的曲线来自 #126bis。</strong>横轴是信干比（SIR），纵轴是累积分布（CDF）。在同一个低分位上，蓝线 W = 0 位于右侧，忽略邻星副本会高估弱用户的 SIR。图中 W = 2、4、5 的曲线与全量曲线很接近。</p><p>这里只考虑视距传播、固定布局和 10 次撒点。#127 第 11.1 节给出校准参数和布局图，没有给出这套 30 层场景的新 SIR 或 SINR 分布，也没有用这张旧图验证最大 RSRP 选副本的效果。</p>
-<p class="insight">W 回答“哪些邻星进入候选集”，最大 RSRP 回答“同一小区的哪些副本保留”。#127 的表格未要求把两种方法串联起来。</p></div></div></section>
-</article>
-
-<article role="tabpanel" id="p4" aria-labelledby="t4" hidden>
-<div class="tag">Observation 6.3 · Proposal 6.3 <span>两次提案沿用</span></div><h2>仿真里选到了干扰星，终端就测得到吗？</h2>
+<div class="cols3"><div><h4>先按小区分组</h4><p>把同一个小区 c 的各个复制位置放到同一集合 R(c)。不同小区即使属于同一颗卫星，也要分组处理。</p></div><div><h4>再选代表位置</h4><p>对每个终端 u 和每组 c，比较各副本的 RSRP。下式给出高通列出的一种选择。</p><div class="math">r* (u,c) = arg max<sub>r ∈ R(c)</sub> RSRP<sub>u,c,r</sub></div></div><div><h4>再看实际调度</h4><p>计算数据干扰时，还要确定所选副本当时是否发射、时频资源是否重叠，以及数据波束增益和功率。表中的 RSRP 只用于选择，无法单独确定数据的信干比。</p></div></div>
+<section class="learn"><h3>选完副本以后，仿真还需要输出什么？</h3>
+<p>先从每行选出一个位置，再核对各小区的调度和时频资源，计算终端实际收到的服务信号与干扰。某一颗邻星可以同时保留多个不同小区的副本。表中数值仅用于演示选择过程。</p>
+<div class="twoUp"><div><h4>耦合损耗（Coupling loss）</h4><p>按提案的定义，统计从发射天线阵元到接收天线阵元的信号损耗。对比各家仿真前，需要确保使用相同的收发参考位置。</p></div>
+<div><h4>Geometry</h4><p>高通将 Geometry 列为另一项基准校准指标。第 11.1 节的表格没有列出它的完整计算式，也没有说明该指标中噪声的处理方式。本页不从副本选择表推算这一指标。</p></div></div>
+<p class="insight">第 11.1 节给出了 30 圈区域布局和校准条件，未给出这套场景的信干比分布，也没有给出按最大 RSRP 选副本所带来的性能增益。</p></section></article>
+<article role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+<div class="tag">Observation 6.3 · Proposal 6.3 <span>第 6.3 节 · 终端测量</span></div><h2>仿真里选到了干扰星，终端就测得到吗？</h2>
 <p class="lead">系统级仿真可以直接读取每条链路的状态。终端只能在配置的时频资源上观测。高通指出，星间传播时延和多普勒不同，可能让干扰测量资源（CSI-IM）上的结果偏离接收数据时实际遇到的干扰。</p>
 <div class="pairing"><div class="visual"><div class="vtop"><h3>接收时序示意</h3><small>仅考虑相对时延</small></div>
 <div class="viz" id="timing"></div><div class="legend"><span><b class="dot axial"></b>观测窗口</span><span><b class="dot origin"></b>邻星短时信号</span><span><b class="dot midway"></b>交叠部分</span></div></div>
@@ -203,7 +186,7 @@ footer .equalend{flex-wrap:wrap}
 <div class="switch full" id="align"><button data-i="0" aria-pressed="true">服务星定时</button><button data-i="1" aria-pressed="false">跟随邻星到达</button></div>
 <div id="timeStats" class="numbers"></div><p id="timeMsg" class="mini"></p></div></div>
 <section class="learn"><h3>这项提议具体说到了哪一步？</h3>
-<div class="twoUp"><div><h4>高通提出的研究方向</h4><p>研究多星干扰测量流程，包括可能的时频补偿，以及对 CSI-IM 和相关信道状态信息参考信号（CSI-RS）设计的增强。前后两稿的 Observation 6.3 和 Proposal 6.3 内容一致。</p>
+<div class="twoUp"><div><h4>高通提出的研究方向</h4><p>研究多星干扰测量流程，包括可能的时频补偿，以及对 CSI-IM 和相关信道状态信息参考信号（CSI-RS）设计的增强。这里讨论终端怎样测量，和第 11.1 节的系统级仿真分开。</p>
 <p>第 6.3 项没有指定终端必须平移快速傅里叶变换（FFT）窗口，也没有给出两种接收定时的性能对比。</p></div>
 <div class="worked"><h4>本页示意的边界</h4><div class="math">时间交叠率 = max(0, 1 − |Δτ − δ| / T)</div><p>δ 是窗口相对服务星的移动量。交叠率只描述两个等长时段的重合程度。即使完全重合，移动后也可能离开服务星预留的静默资源。真实测量还涉及频偏、符号边界和资源映射，不能把交叠率换算为测得的干扰功率。</p></div>
 </div>
@@ -212,19 +195,12 @@ footer .equalend{flex-wrap:wrap}
 <div class="pagefoot"><button class="plain" id="prev"></button><button class="bluebtn" id="next"></button></div>
 </div></div>
 <section id="audit" class="audit"><div class="wrap">
-<div class="tag">RAN1 #126bis 与 #127 <span>版本对照</span></div>
-<h2>高通这次改了什么？</h2><p class="lead">前版网页依据 R1-2608437。会议文稿索引将它标为已修订，后续稿为 R1-2608647。两份旧稿的多星评估正文和配图一致，因此下表以前次修订稿对照 R1-2610487。</p>
-<div class="tableouter compare"><table>
-<thead><tr><th>技术问题</th><th>#126bis · R1-2608647</th><th>#127 · R1-2610487</th></tr></thead><tbody>
-<tr><td><button data-go="0">地面几何</button></td><td>以宽小区建模，例取 4 圈、200 km、61 个宽小区。</td><td>给出地表校准参数。中心外 30 圈，中心距 25.58 km，最低仰角 30°，共 2,791 个区域。</td></tr><tr><td><button data-go="1">卫星放置</button></td><td>参考星加六颗邻星，相隔 2n + 1 个六角网格步，球面上采用最小旋转。</td><td>沿用布星与最小旋转。明确地球曲率、参考服务区和用户分布的复制。</td></tr><tr><td><button data-go="2">波束与小区</button></td><td>固定窄束算例按宽小区轮廓和保护带构造，得到 1,303 束。</td><td>区分区域、小区和波束。另在第 7 节给出 1,213 个窄波位、235 个宽波束的分层算例。</td></tr><tr><td><button data-go="2">用户与关联</button></td><td>小区内均匀撒点，可按几何或无线距离关联。</td><td>允许区域间人数不同。按小区定义波束的 RSRP 关联，切换余量 0 dB。</td></tr><tr><td><button data-go="3">干扰处理</button></td><td>考虑全部活动干扰小区，或用 W 选邻星后再取近端小区。</td><td>均匀分布下，同一小区只选一个环绕副本，可取最大 RSRP。没有重列 W 的门限。</td></tr><tr><td><button data-go="3">校准与结果</button></td><td>给出不同 W 下的视距 SIR 累积分布。</td><td>基线指标列出阵元到阵元的耦合损耗和 Geometry。第 11.1 节没有给出新分布。</td></tr><tr><td><button data-go="4">终端测量</button></td><td>提出研究时频差异对 CSI-IM 及相关 CSI-RS 的影响。</td><td>延续 Proposal 6.3，未指定唯一的接收或补偿方式。</td></tr>
-</tbody></table></div>
-<p class="mini">“新版”仅指相对高通前次文稿的变化。#126bis 的 R1-2608822 讨论稿中已经出现过最大 RSRP 选副本等候选方法。本文介绍高通的公司提案，参数与示例不代表 3GPP 已统一采用。新稿未重列的做法也不能据此判断为撤回。</p>
+<div class="tag">RAN1 #127 <span>R1-2610487</span></div><h2>仿真步骤速查</h2><p>选择任一步，回到对应的图和参数。</p><div class="runSheet"><button data-go="0"><span>01　地面网格</span><strong>画出等间距地面区域</strong><span>600 km 高度下，中心距 25.58 km，30 圈共 2,791 个区域，目标最低仰角 30°。</span><b aria-hidden="true">→</b></button><button data-go="1"><span>02　七星布局</span><strong>复制参考星的服务区</strong><span>邻星距参考中心 61 个网格步，在球面上一起复制卫星、区域和终端。</span><b aria-hidden="true">→</b></button><button data-go="2"><span>03　波束映射</span><strong>说明小区和波束的对应关系</strong><span>固定波束需说明布局。第 7 节的 1,213 个窄波位和 235 个宽波束属于独立算例。</span><b aria-hidden="true">→</b></button><button data-go="3"><span>04　终端关联</span><strong>生成终端并确定服务小区</strong><span>区域内均匀放置，区域间人数可相同或不同。按小区公共信号的 RSRP 关联。</span><b aria-hidden="true">→</b></button><button data-go="4"><span>05　干扰副本</span><strong>选副本并核对校准指标</strong><span>均匀分布下每个小区只保留一个副本，可取最大 RSRP。校准指标包括耦合损耗与 Geometry。</span><b aria-hidden="true">→</b></button><button data-go="5"><span>06　干扰测量</span><strong>另看终端如何测量</strong><span>第 6.3 节讨论时延、频偏以及测量资源的影响。</span><b aria-hidden="true">→</b></button></div>
 </div></section>
 <section class="wrap sources" id="sources"><h2>资料来源</h2>
-<p class="mini">正文和图表来自高通提交的《NTN specific requirements》。七星坐标、边界复算和 UV 计数由本页计算。副本功率与接收时序使用教学示例。原图可点击放大，以下链接指向 3GPP 归档。</p>
-<a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2610487.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2610487 · RAN1 #127 · 高通主稿</strong><small>§11.1 系统级仿真与校准，图 7-4、7-5 及表 7-8 分层波束，提议 6.3 干扰测量</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2608647.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2608647 · RAN1 #126bis · 高通修订稿</strong><small>§11.1 与图 11.1-1 至 11.1-5，筛星、SIR 分布和固定波束构造</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2608437.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2608437 · RAN1 #126bis · 旧网页依据</strong><small>高通初稿，核对旧网页的 61 个宽小区和 1,303 个窄波束</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2608822.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2608822 · RAN1 #126bis · 评估假设讨论</strong><small>Proposal 1-5 与后续版本，核对已有讨论及待定参数</small></span><b>ZIP</b></a>
+<p class="mini">本页解读高通提交的《NTN specific requirements》。提案中的参数和算例仅代表该公司的建议。七星坐标、波束复算、终端分布示意和时序演示由本页生成。干扰副本的接收功率为演示数值。下方链接指向 3GPP 归档。</p>
+<a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2610487.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2610487 · RAN1 #127 · 高通主稿</strong><small>§11.1 系统级仿真与校准，图 7-4、7-5 及表 7-8 分层波束，提议 6.3 干扰测量</small></span><b>ZIP</b></a>
 </section></main>
-<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../huawei-multisat/">华为多星仿真详解</a><a href="#overview">返回顶部</a></div></footer>
+<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../huawei-multisat/">华为多星仿真详解</a><a href="126bis.html">高通 #126bis</a><a href="#overview">返回顶部</a></div></footer>
 <dialog id="lightbox"><form method="dialog"><button aria-label="关闭原图">关闭</button></form><img id="full" alt="高通原图"></dialog>
 <noscript>请启用 JavaScript 查看交互图与复算结果。</noscript></body></html>
-

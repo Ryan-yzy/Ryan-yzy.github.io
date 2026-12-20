@@ -182,3 +182,76 @@ article p strong{color:#0c4656}.learn h3{font-size:1.46rem}.zoom img{aspect-rati
  #beamAssignment,.guidedNav{scroll-margin-top:64px}
  .stepIndex{font-size:.84rem}
 }
+
+/* Each meeting is a full document. Keep the matching chapter within reach. */
+.hero h1 span{font:650 .82em/1.15 Arial,sans-serif;letter-spacing:-.03em;color:#7cf0e3}
+.hero p{max-width:59%}
+.editions{display:flex;align-items:center;gap:20px}
+.issue{display:flex;align-items:center;flex:none;color:#365977}
+.issue>span{display:none}
+.issue>div{display:flex;align-items:center;gap:4px;padding:4px;background:#eef4f8;border-radius:10px}
+.issue a{border-radius:7px;color:#385774;font:650 .93rem/1.2 Arial,sans-serif;text-align:center;min-width:68px;padding:10px 12px;transition:background-color .18s}
+.issue a:hover{background:#d8e8f2;color:#094866}
+.issue a[aria-current]{color:#fff;background:#087e81;box-shadow:0 1px 3px #06284320}
+[data-edition="126bis"] .issue a[aria-current]{background:#1c62a2}
+.editions .tabs{flex:1;min-width:0}
+.editions .tabs button{font-size:1rem;gap:8px;white-space:nowrap}
+.editions .tabs button b{display:none}
+.editions .tabs button i svg{width:22px;height:22px}
+#narrowLayout,#beamAssignment,.guidedNav{scroll-margin-top:89px}
+#dropImage{max-width:570px}
+#dropInfo{margin:1.15rem 0 1rem}
+#distMode{margin:1.1rem 0}
+#distMode button{padding-inline:9px}
+#p3 .guide .mini{margin-top:1rem}
+#gate [data-pair]{cursor:pointer}
+#gate [data-pair]:hover polygon{stroke:#ed9c3c;stroke-width:2.5px}
+.distanceList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:.9rem 0}
+.distanceList span{display:grid;place-items:center;gap:5px;background:#eff4f8;padding:8px 2px;color:#516882;border-radius:7px;font-size:.87rem;font-variant-numeric:tabular-nums}
+.distanceList .kept{background:#d8f4f1;color:#006563}
+.distanceList strong{font-size:.98rem}
+.runSheet{margin-top:1.4rem;border-block:1px solid #c7dce8}
+.runSheet button{display:grid;grid-template-columns:145px minmax(176px,1fr) 2.2fr 20px;align-items:center;text-align:left;gap:18px;width:100%;color:#3c536d;padding:20px 9px;font-size:.98rem;line-height:1.72}
+.runSheet button+button{border-top:1px solid #d8e4ed}
+.runSheet button:hover,.runSheet button:focus-visible{background:#e8f6f7}
+.runSheet button span:first-child{color:#006e72;font-weight:630;white-space:nowrap}
+.runSheet button strong{color:#123b5e;font-size:1rem}
+.runSheet button b{color:#007578;font-size:1.23rem}
+@media(max-width:1100px){
+.editions{gap:12px}
+.editions .tabs button{font-size:.94rem;gap:5px}
+.editions .tabs button i svg{width:19px;height:19px}
+.runSheet button{grid-template-columns:125px 1fr 1.7fr 18px;gap:12px}
+}
+@media(min-width:721px) and (max-width:975px){
+.editions .tabs button{flex-direction:column;font-size:.88rem;line-height:1.4}
+.issue a{min-width:49px;padding:9px 8px;font-size:.86rem}
+.editions{gap:7px}
+.hero p{max-width:57%}
+}
+@media(max-width:720px){
+.hero p{max-width:100%}
+.editions{width:100%;display:block}
+.issue{display:flex;justify-content:space-between;padding:6px 5%;border-bottom:1px solid #dfebf3}
+.issue>span{display:block;color:#345673;font-weight:650;font-size:.88rem;letter-spacing:.03em}
+.issue>div{padding:3px;gap:2px}
+.issue a{padding:7px 11px;min-width:63px;font-size:.86rem}
+.editions .tabs{width:100%;display:flex}
+.editions .tabs button{min-height:59px;font-size:clamp(.76rem,2.9vw,.91rem);gap:4px;min-width:0}
+.editions .tabs button i svg{width:20px;height:20px}
+#narrowLayout,#beamAssignment,.guidedNav{scroll-margin-top:119px}
+.runSheet button{grid-template-columns:minmax(0,1fr) 20px;gap:5px 10px;padding:14px 4px;font-size:.93rem}
+.runSheet button span:first-child{font-size:.83rem}
+.runSheet button strong,.runSheet button span{grid-column:1}
+.runSheet button b{grid-column:2;grid-row:1 / 4}
+#distMode button{font-size:.86rem}
+footer .equalend{gap:12px 18px}
+}
+@media(max-width:480px){
+.editions .tabs button span{display:none}
+.editions .tabs button b{display:inline;font-size:.82rem;font-weight:600}
+.distanceList{gap:4px}
+.distanceList span{font-size:.78rem}
+.distanceList span strong{font-size:.81rem}
+.hero h1{font-size:clamp(1.55rem,6.8vw,2.05rem)}
+}

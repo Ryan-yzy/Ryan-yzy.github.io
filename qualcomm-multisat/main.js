@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), all=sel=>[...document.querySelectorAll(sel)];
 const icons={
+ users:'<circle cx="9" cy="7.5" r="3.5"/><path d="M2 20v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2M16 4a3.5 3.5 0 0 1 0 7M18 13a6 5 0 0 1 4 5v2"/>',
  file:'<path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5zM14 3v6h6M8 13h8M8 17h6"/>',
  play:'<path d="M6 3.8 20 12 6 20.2Z" fill="currentColor"/>',
  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
@@ -19,7 +20,8 @@ const R=6371,H=6971,pi=Math.PI,deg=pi/180,rt=Math.sqrt(3),{cos,sin,atan2,hypot,a
 const L30=R*(Math.acos(R/H*cos(pi/6))-pi/6),elev=s=>atan2(H*cos(s/R)-R,H*sin(s/R))/deg
 const teal='#008488',blue='#176ac3',amber='#d97818',navy='#153854',grey='#557088'
 const txt=(id,v)=>$(id).textContent=v,html=(id,v)=>$(id).innerHTML=v,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),num=v=>fmt(v,0),seq=n=>Array.from({length:n},(_,i)=>i)
-const S={tab:0,old:0,n:30,step:0,sat:1,uv:0,round:0,align:0,cell:[4,0]}
+const is126=document.body.dataset.edition==='126bis'
+const S={tab:0,old:is126,n:is126?4:30,step:0,sat:1,uv:0,round:0,align:0,cell:[4,0]}
 const D=()=>S.old?200:25.58, ref=()=>S.old?4:30, nreg=n=>1+3*n*(n+1),corner=(n,d)=>d*sqrt(n*n+n+1/3)
 const polar=(i,r,x=0,y=0,offset=0)=>[x+r*cos(i*pi/3+offset),y+r*sin(i*pi/3+offset)]
 const xy=(q,r,d=1)=>[(q+r/2)*d,r*rt/2*d],hx=(q,r)=>max(abs(q),abs(r),abs(q+r))
@@ -43,7 +45,19 @@ function dimension(x,X,y,s,c){
 function groundPic(){
  const {n,old,step}=S,d=D(),s=n*d,m=corner(n,d),a=old?'宽小区':'区域'
  let g='',legend=[],title=''
- if(step===0){
+ if(step===0&&old){
+  title='从卫星正下方的中心小区开始'
+  const cx=300,cy=181,d=136
+  for(let i=0;i<6;i++){
+   let p=polar(i,d,cx,cy)
+   g+=hex(...p,d/rt,'#dfedfa','#8db4d3',1.6)+dot(...p,4.5,blue)
+  }
+  g+=hex(cx,cy,d/rt,'#bceee6',teal,2.3)+dot(cx,cy,6,teal,'white',1.7)
+  g+=label(cx,cy+32,'星下点',navy,19)
+  g+=line(cx+8,cy,cx+d-6,cy,amber,3)+badge(cx+86,cy-14,'200 km',amber,18)
+  legend=[['中心小区',teal],['第一圈的 6 个小区',blue],['相邻中心距',amber]]
+
+ }else if(step===0){
   title='星下点 · 3 dB 波束轮廓'
   g=poly([[300,58],[168,277],[432,277]],'#25b6b520')+line(300,58,168,277,teal,2.4)+line(300,58,432,277,teal,2.4)+line(300,63,300,277,blue,1.6,'6 5')+bird(300,37,.95)+label(389,40,'36 × 36',navy,18,'start')
   g+=`<path d="M 268 111 Q 300 130 332 111" fill="none" stroke="${amber}" stroke-width="3"/>`+line(337,112,405,90,amber,1.4)+label(414,93,'2.82°',amber,20,'start')
@@ -87,12 +101,12 @@ function groundPic(){
 
 function renderGround(){
  const {n,old,step}=S,d=D(),s=n*d,m=corner(n,d),a=old?'宽小区':'区域'
- document.querySelector('#p0 h2').textContent=old?'200 km 和 25.58 km 量的是同一种间距吗？':'25.58 km 量的是哪一段？';press('walk',step);press('scene',old);value('tiers',n)
- html('intro',old?'前稿按 <strong>200 km 的宽小区中心距</strong>放置小区，再从卫星看各个小区，安排窄波束。对比用的窄波束直径不决定宽小区尺寸。':'卫星正下方的地面点叫作<strong>星下点</strong>。从波束中心向外，到接收功率降为中心一半的地方，画出一圈边界。高通用这个圆的直径（3 dB 波束直径）推算<strong>两个相邻六边形区域的中心距</strong>。两点之间相隔 25.58 km。沿这个间距向外铺 30 圈，可以得到 2,791 个区域。')
+ document.querySelector('#p0 h2').textContent=old?'一颗卫星下方，怎样排出 61 个宽小区？':'25.58 km 量的是哪一段？';press('walk',step);value('tiers',n)
+ html('intro',old?'把一颗卫星服务的地面范围划分成多个六边形宽小区。每个小区内可以用多条较窄的波束传数据。图 11.1-3 以高度 600 km 的卫星为例，宽小区中心间隔 <strong>200 km</strong>，从中心向外排 4 圈。':'卫星正下方的地面点叫作<strong>星下点</strong>。从波束中心向外，到接收功率降为中心一半的地方，画出一圈边界。高通用这个圆的直径（3 dB 波束直径）推算<strong>两个相邻六边形区域的中心距</strong>。两点之间相隔 25.58 km。沿这个间距向外铺 30 圈，可以得到 2,791 个区域。')
  const desc=[
- ['先算星下点的半功率直径','以 600 km 低轨卫星、36 × 36 阵列为例。半功率波束宽度（HPBW）为 2.82°，从波束中心到一侧边界要用半角 1.41°。在星下点用局部平面近似。','2 × 600 × tan(1.41°) ≈ 29.54 km'],
- old?['旧稿直接给出宽小区间距','前稿图 11.1-3 给出 200 km。一个宽小区可以包含多个窄波束。图中的外接圆描述小区几何。','D = 200 km　　D / √3 ≈ 115.47 km']:['在 3 dB 圆内画正六边形','3 dB 圆半径为 14.77 km。六边形中心到一条边的距离等于半径乘 cos 30°。相邻两个区域共用一条边，中心距是这个距离的两倍。','D = 29.54 × √3 / 2 ≈ 25.58 km'],
- ['中心单独计数，再向外逐环相加','第 1 环增加 6 个，第 2 环增加 12 个，第 n 环增加 6n 个。这里 n 不含中心，和高通原图中 30 层对应 2,791 个的计数一致。',`N = 1 + 3 × ${n} × ${n+1} = ${num(nreg(n))}`],
+ old?['先放中心小区，再围一圈','卫星正下方的地面点叫作星下点。先把一个宽小区的中心放在这里。沿着六条相隔 60° 的方向各走 200 km，得到第一圈的六个小区中心。','中心 1 个 ＋ 第一圈 6 个 = 7 个小区']:['先算星下点的半功率直径','以 600 km 低轨卫星、36 × 36 阵列为例。半功率波束宽度（HPBW）为 2.82°，从波束中心到一侧边界要用半角 1.41°。在星下点用局部平面近似。','2 × 600 × tan(1.41°) ≈ 29.54 km'],
+ old?['从中心距画出小区边界','相邻两个小区共用一条边。每个中心到这条边的距离是中心距 D 的一半，即 100 km。由正六边形的形状可以求出中心到一个角的距离。','D = 200 km　　D / √3 ≈ 115.47 km']:['在 3 dB 圆内画正六边形','3 dB 圆半径为 14.77 km。六边形中心到一条边的距离等于半径乘 cos 30°。相邻两个区域共用一条边，中心距是这个距离的两倍。','D = 29.54 × √3 / 2 ≈ 25.58 km'],
+ ['中心单独计数，再向外逐环相加','第 1 环增加 6 个，第 2 环增加 12 个，第 n 环增加 6n 个。这里 n 不含中心。'+(old?'原图四圈分别增加 6、12、18、24 个小区。':'原图的 30 圈共有 2,791 个区域。'),`N = 1 + 3 × ${n} × ${n+1} = ${num(nreg(n))}`],
  ['用球面几何检查最外层','从星下点向外走到一处最远的'+a+'中心，再延伸到六边形最远顶点，分别计算仰角。橙色虚线表示最低仰角 30° 对应的圆。',`中心 ${fmt(elev(s))}°　　最远顶点 ${fmt(elev(m))}°`]
  ][step]
  txt("rTitle",desc[0]);txt("rText",desc[1]);html("rMath",desc[2]);$('back').disabled=step===0;txt('nextStep',step===3?'从头看':'下一步')
@@ -105,18 +119,18 @@ function renderGround(){
  const x=25+L30*k
  g+=line(x,56,x,192,amber,2.5,'5 4')+label(x,218,'30° · 853.47 km',amber,17,x<195?'start':'end')
  svg('edgeChart',510,235,'外圈中心和最远顶点的距离',g)
- txt('edgeTitle',`最远顶点相距 ${fmt(m)} km，仰角 ${fmt(elev(m))}°`);txt('edgeNote',`${old?'前次宽小区':'校准区域'}布局取 ${n} 圈、间距 ${d} km，最远顶点${m<=L30?'在边界以内':'越过边界'} ${fmt(abs(m-L30))} km。`+(n===ref()?(old?'这就是边缘仰角约 28° 的由来。前稿图注标注 30°，未说明如何处理网格超出边界的部分。':'30° 圆内仍有部分面积位于六边形网格以外。'):'当前环数为探索取值。'))
+ txt('edgeTitle',`最远顶点相距 ${fmt(m)} km，仰角 ${fmt(elev(m))}°`);txt('edgeNote',`${old?'宽小区':'校准区域'}布局取 ${n} 圈、间距 ${d} km，最远顶点${m<=L30?'在边界以内':'越过边界'} ${fmt(abs(m-L30))} km。`+(n===ref()?(old?'这就是边缘仰角约 28° 的由来。图 11.1-3 标注 30°，未说明如何处理网格超出边界的部分。':'30° 圆内仍有部分面积位于六边形网格以外。'):'当前环数为探索取值。'))
 }
 let playTimer
 function pause(){clearInterval(playTimer);playTimer=null;txtPlay('自动演示')}
 function txtPlay(t){$('play').querySelector('span').textContent=t;$('play').querySelector('i').hidden=!!playTimer}
 function toStep(i){pause();S.step=(i+4)%4;renderGround()}
-function preset(i){pause();S.old=i;$('satN').max=$('tiers').max=i?9:40;S.n=ref();S.step=i?2:0;renderGround();if(S.tab===1)renderSat()}
-group('scene',preset);group('satScene',preset);group('walk',toStep)
+function preset(){pause();S.n=ref();S.step=0;renderGround()}
+group('walk',toStep)
 $('play').onclick=()=>{if(playTimer)return pause();if(S.step===3)toStep(0);playTimer=setInterval(()=>{S.step++;renderGround();if(S.step===3)pause()},4200);txtPlay('暂停演示')}
 $('tiers').oninput=e=>{S.n=+e.target.value;toStep(max(S.step,2))}
-$('reset').onclick=()=>preset(S.old);$('back').onclick=()=>toStep(S.step-1);$('nextStep').onclick=()=>toStep(S.step+1)
-all('[data-case]').forEach(b=>b.onclick=()=>{preset(+b.dataset.case);toStep(3)})
+$('reset').onclick=()=>preset();$('back').onclick=()=>toStep(S.step-1);$('nextStep').onclick=()=>toStep(S.step+1)
+all('[data-case]').forEach(b=>b.onclick=()=>{preset();toStep(3)})
 function satellites(){
  return coords(S.n).map(([q,r],i)=>{
   let [x,y]=xy(q,r,D()),arc=hypot(x,y),angle=atan2(y,x),a=arc/R,e=[cos(a),sin(a)*cos(angle),sin(a)*sin(angle)]
@@ -125,7 +139,7 @@ function satellites(){
 }
 function renderSat(){
  const n=S.n,d=D(),{q,r,arc,angle,a,g,pos,chord}=satellites()[S.sat],pts=p=>p.map(x=>fmt(x,2)).join('，')
- press('satScene',S.old);press('satPick',S.sat);value("satN",n)
+ press('satPick',S.sat);value("satN",n)
  html('satInfo',`<dl>${[['从 P0 沿网格走',hx(q,r)+' 步'],['距 P0 的地表弧长',fmt(arc)+' km'],['相对 S0 的地心角',fmt(a/deg,3)+'°'],['距 S0 的直线距离',fmt(chord)+' km']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="mini">S${S.sat} 的卫星坐标（km）<br>(${pts(pos)})</p><p class="mini">P${S.sat} 的地面坐标（km）<br>(${pts(g)})</p><p class="mini">三个数依次沿地心指向 P0 的方向、向东和向北。计算方法见下表。</p>`)
  locate()
  drawSat()
@@ -254,11 +268,13 @@ function drawUV(){
  stats('uvStats',[['UV 间距',S.round?'0.043':'0.043301…'],['窄波位',num(cells.length)],['较原文',S.round?'+'+(cells.length-1213):'一致']])
  txt('uvMsg',S.round?'稍微缩小中心距，有 24 个边缘中心进入 30° 边界。提案没有报告 1,237 束，这是本页的舍入对照。':'保留 0.025 × √3，按波束中心的最低仰角裁剪，恰好复现高通图 7-4 对应的 1,213 个窄波位。')
 }
+if(!is126){
 group('precision',i=>{S.round=i;drawUV()});group('uvView',i=>{S.uv=i;drawUV()})
 const grouping=[[37,1],[27,6],[19,12],[12,18],[7,36],[3,78],[1,84]]
 html('groups',`<div class="countrow"><span>每组窄束</span><span></span><span>组数</span><span>窄束总数</span></div>`+grouping.map(([b,n])=>`<div class="countrow"><span>${b}</span><i style="width:${n/84*100}%"></i><span>${n}</span><span>${b*n}</span></div>`).join('')+`<div class="countrow"><span>合计</span><span></span><span>235</span><span>1,213</span></div>`)
 
 
+}
 function replica(){
  const p=+$('rx').value;value('rx',p,' dBm')
  const vv=[[p,-88,-94,-109,-107,-100],[-92,-103,-89,-96,-100,-106],[-103,-84,-99,-91,-93,-107]]
@@ -270,7 +286,8 @@ function replica(){
  })
  html('matrix',matrix);html('winners',rows)
 }
-$('rx').oninput=replica;$('resetRx').onclick=()=>{$('rx').value=-96;replica()}
+if(!is126){$('rx').oninput=replica;$('resetRx').onclick=()=>{$('rx').value=-96;replica()}
+}
 function gateData(q,r,w){
  const ds=coords(4).slice(1).map(([a,b])=>hx(a-q,b-r)),stars=[]
  ds.forEach((d,i)=>{if(d>=5&&d<=4+w)stars.push(i+1)})
@@ -280,22 +297,28 @@ const targetCells=[[0,0],[4,0],[2,2]]
 function gate(){
  const [u,v]=S.cell,w=+$('w').value,{ds,stars}=gateData(u,v,w),dist={}
  value('w',w);press('gateDemo',targetCells.findIndex(([a,b])=>a===u&&b===v))
- const project=(q,r,s)=>{let [x,y]=xy(q,r,s);return [270-y,229-x]}
+ const project=(q,r,s)=>{let [x,y]=xy(q,r,s);return [270+x,229-y]}
  let z=''
  eachCell(4,(q,r)=>{
-  const [x,y]=project(q,r,39),k=gateData(q,r,w).stars.length,selected=q===u&&r===v
+  const [x,y]=project(q,r,38),k=gateData(q,r,w).stars.length,selected=q===u&&r===v
   dist[k]=(dist[k]||0)+1
-  z+=`<g data-pair="${q},${r}">`+hex(x,y,39/rt,selected?'#ffa839':['#e3eaf2','#c2e6e7','#8dd8d4','#4cbbba','#208b96','#0a6478','#174c65'][k],'#fff',1.4,0)+label(x,y+6,k,k>=4&&!selected?'#fff':navy,17)+`</g>`
+  z+=`<g data-pair="${q},${r}">`+hex(x,y,38/rt,selected?'#ffa839':['#e3eaf2','#c2e6e7','#8dd8d4','#4cbbba','#208b96','#0a6478','#174c65'][k],'#fff',1.4,pi/6)+label(x,y+6,k,k>=4&&!selected?'#fff':navy,17)+`</g>`
  })
  coords(4).slice(1).forEach(([q,r],i)=>{
-  let [x,y]=project(q,r,30),on=stars.includes(i+1)
+  let [x,y]=project(q,r,26.5),on=stars.includes(i+1)
   z+=dot(x,y,18,on?teal:'#d4dfeb')+label(x,y+5,'S'+(i+1),on?'#fff':grey,15)
  })
  svg('gate',540,458,'点击任一小区查看保留邻星',z)
- html('gateInfo',`<div class="math">5 ≤ d<sub>hex</sub>(c, z) ≤ ${4+w}<br>当前小区 (${u}, ${v}) 保留 ${stars.length} 颗邻星</div><p>从 S1 到 S6 的网格距离依次是 ${ds.join('、')} 步。${stars.length?'选中 '+stars.map(i=>'S'+i).join('、')+'。':'没有邻星满足条件。'}</p><p class="insight">${Object.keys(dist).map(k=>`${dist[k]} 个小区保留 ${k} 颗`).join('，')}。${[2,5].includes(w)?'与原图的数量一致。':''}</p>`)
+
+ const limits=w===0?'W = 0，忽略邻星':w===9?'W = 9，计入全部六颗邻星':`5 ≤ d ≤ 4 + ${w} = ${4+w} 步`
+ html('gateInfo',`<div class="math">${limits}<br>当前小区保留 <b>${stars.length} 颗邻星</b></div><div class="distanceList">${ds.map((d,i)=>`<span class="${stars.includes(i+1)?'kept':''}">S${i+1}<strong>${d} 步</strong></span>`).join('')}</div><p>${stars.length?'入选的邻星为 '+stars.map(i=>'S'+i).join('、')+'。':'没有邻星满足条件。'}</p><p class="insight">${Object.keys(dist).map(k=>`${dist[k]} 个小区保留 ${k} 颗`).join('，')}。${[2,5].includes(w)?'可对照下方图 11.1-1。':''}</p>`)
+
+
 }
+if(is126){
 $('gate').onclick=e=>{const el=e.target.closest('[data-pair]');if(el){S.cell=el.dataset.pair.split(',').map(Number);gate()}}
 group('gateDemo',i=>{S.cell=targetCells[i];gate()});$('w').oninput=gate
+}
 function timing(){
  let d=+$('shift').value,o=S.align?d:0,t=max(0,1-abs(d-o)),x=v=>214+v*132
  value('shift',d,'',2)
@@ -314,25 +337,65 @@ function timing(){
  txt('timeMsg',d===0?'相对时延为零，两种观测位置重合。':S.align?'本例按已知时延平移，邻星信号完全落入窗口。是否仍能满足服务星的静默条件需要另外检查。':'服务星窗口保持原位。改变 Δτ 可以看到观测窗口和邻星这段信号逐渐错开。')
 }
 group('align',i=>{S.align=i;timing()});$('shift').oninput=timing
+
+const chapters=['grid','seven','beams','users','interference','measurement']
+const alternate=document.querySelector('[data-related]')
+const otherPage=alternate.getAttribute('href')
+let sampleMode=0, batch=0
+function scatter(){
+ // Synthetic within-hexagon positions. The seed is held between views of the same draw.
+ let seed=5324+batch*3503
+ const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+ let z='',count=0,i=0
+ const old=S.old,n=old?4:1,step=old?44:118
+ const wanted=old?[1,4][sampleMode]:10,variation=[6,14,8,20,4,7,11]
+ eachCell(n,(q,r,t)=>{
+  let [x,y]=xy(q,r,step),cx=270+x,cy=187-y,amount=!old&&sampleMode?variation[i]:wanted
+  z+=hex(cx,cy,step/rt,t===0?'#c2f3ed':old||!sampleMode?'#d9eafd':`hsl(205 80% ${97-amount*.85}%)`,t===0?teal:'#75a7c4',1.15)
+  count+=amount;i++
+  for(let m=0;m<amount;m++){
+   let a,b
+   do{a=random()-.5;b=(random()*2-1)/rt}while(abs(a)+rt*abs(b)>1)
+   z+=dot(cx+a*step,cy+b*step,old?3:4.1,old?amber:blue,'#fff',.9)
+  }
+ })
+ svg('dropImage',540,374,'六边形内的终端位置',z)
+ keys('dropKey',[[old?'中心小区':'中心区域',teal],['一个终端',old?amber:blue]])
+ press('distMode',sampleMode)
+ txt('dropTitle',old?'61 个宽小区':'局部放大 · 7 个区域')
+ stats('dropStats',[[old?'宽小区':'图中区域',i],['图中终端',count],[old?'每小区':'每区域',!old&&sampleMode?'4–20':wanted]])
+ txt('dropInfo',old?
+  `中心外 4 圈，每个宽小区随机放 ${wanted} 个终端，得到 ${count} 个位置。重新生成时，各小区的终端数保持不变。`:
+  sampleMode?'每个区域内部仍均匀撒点，但各区域人数不同。此时高通没有规定沿用均匀分布下的干扰副本选择规则。':'图中每个区域画 10 个点。高通给出的实际密度为每平方公里 10 个终端。按 25.58 km 的中心距估算，每个区域约有 5,667 个终端。')
+}
+group('distMode',i=>{sampleMode=i;scatter()})
+$('reshuffle').onclick=()=>{batch++;scatter()}
 function showTab(i,scroll=true){
+ if(i<0||i>=chapters.length)return
  pause();S.tab=i
  all('[role=tab]').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1;$('p'+j).hidden=j!==i})
+ const chapterName=j=>$('t'+j).getAttribute('aria-label')
  $('prev').hidden=i===0
- txt('prev',i?'上一节 · '+$('t'+(i-1)).textContent:'')
- txt('next',i<4?'下一节 · '+$('t'+(i+1)).textContent:'查看版本对照')
- ;[renderGround,renderSat,()=>{aim();assign();drawUV()},()=>{replica();gate()},timing][i]()
+ txt('prev',i?'上一节 · '+chapterName(i-1):'')
+ txt('next',i<5?'下一节 · '+chapterName(i+1):'查看仿真步骤')
+ ;[renderGround,renderSat,()=>{aim();if(S.old)assign();else drawUV()},scatter,S.old?gate:replica,timing][i]()
+ const fragment='#'+chapters[i]
+ alternate.href=otherPage+fragment
  if(scroll){
- history.replaceState(null,'','#'+['grid','seven','beams','interference','measurement'][i])
- $('lab').scrollIntoView({block:'start',behavior:'instant'})
+  history.replaceState(null,'',fragment)
+  $('lab').scrollIntoView({block:'start',behavior:'instant'})
  }
 }
 all('[data-go],[data-view]').forEach(b=>b.onclick=()=>showTab(Number(b.dataset.view??b.dataset.go)))
 all('[role=tab]').forEach((b,i)=>b.onkeydown=e=>{
  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
- e.preventDefault();let j=e.key==='Home'?0:e.key==='End'?4:(i+(e.key==='ArrowRight'?1:4))%5;showTab(j);$('t'+j).focus({preventScroll:true})
+ e.preventDefault()
+ let j=e.key==='Home'?0:e.key==='End'?5:(i+(e.key==='ArrowRight'?1:5))%6
+ showTab(j);$('t'+j).focus({preventScroll:true})
 })
 $('prev').onclick=()=>showTab(S.tab-1)
-$('next').onclick=()=>S.tab<4?showTab(S.tab+1):$('audit').scrollIntoView()
+$('next').onclick=()=>S.tab<5?showTab(S.tab+1):$('audit').scrollIntoView()
+
 const menu=document.querySelector('.toprow nav')
 function openMenu(yes){menu.classList.toggle('open',yes);$('menuToggle').setAttribute('aria-expanded',yes)}
 $('menuToggle').onclick=()=>openMenu(!menu.classList.contains('open'))
@@ -340,11 +403,18 @@ document.addEventListener('click',e=>{if(!e.target.closest('#menuToggle'))openMe
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)})
 all('.zoom').forEach(el=>el.onclick=()=>{let img=el.querySelector('img');$('full').src=img.src;$('full').alt=img.alt;$('lightbox').showModal()})
 $('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('lightbox').close()}
-window.onresize=()=>{if(S.tab===1)drawSat();if(S.tab===2)drawUV()}
+
+window.onresize=()=>{if(S.tab===1)drawSat();if(S.tab===2&&!S.old)drawUV()}
 function fromUrl(){
- let i=['#grid','#seven','#beams','#interference','#measurement'].indexOf(location.hash)
- if(location.hash==='#beamAssignment'){showTab(2,false);$('beamAssignment').scrollIntoView({block:'start',behavior:'instant'})}else if(i>=0)showTab(i);else if(!S.tab)showTab(0,false)
+ const id=location.hash.slice(1),i=chapters.indexOf(id)
+ if(id==='beamAssignment'||id==='narrowLayout'){
+  if(!$(id)){location.replace(otherPage+'#'+id);return}
+  showTab(2,false)
+  $(id).scrollIntoView({block:'start',behavior:'instant'})
+ }else if(i>=0)showTab(i)
+ else if(!S.tab)showTab(0,false)
 }
+
 // R1-2608647, fixed layout in Figs. 11.1-3 to 11.1-5
 function previousLayout(){
  const SQ=rt,DEG=deg,hexDistance=([q,r])=>hx(q,r),sub=(a,b)=>a.map((v,i)=>v-b[i]),unit=a=>a.map(z=>z/Math.hypot(...a))
@@ -487,7 +557,7 @@ function aim(){
  const length=hypot(H-X,Y,Z),u=Y/length,v=Z/length,uv=pairUV([u,v])
  html('directionMath',`ψ = ${fmt(s)} / 6,371 ≈ ${fmt(s/R,6)} 弧度<br>向下 = 6,971 − R cos ψ ≈ ${fmt(H-X)} km<br>横向 = R sin ψ ≈ ${fmt(hypot(Y,Z))} km<br>向东 = 横向 × cos 60° ≈ ${fmt(Y)} km<br>向北 = 横向 × sin 60° ≈ ${fmt(Z)} km`)
  html('unitMath',`L = √(向下² + 横向²) ≈ ${fmt(length)} km<br>u ≈ ${fmt(Y)} / ${fmt(length)} ≈ ${fmt(u,4)}<br>v ≈ ${fmt(Z)} / ${fmt(length)} ≈ ${fmt(v,4)}`)
- $('aimN').max=n;value('aimN',k,' 步');press('aimScene',old)
+ $('aimN').max=n;value('aimN',k,' 步')
  press('aimPicks',k===0?0:k===n?2:k===mid?1:-1)
  $('aimSatControls').hidden=l!==3;press('aimSat',j-1)
  let z='',meta=`${n} 圈 · 每步 ${d} km`
@@ -547,7 +617,7 @@ function aim(){
  press('aimTable',j)
 }
 guideControls('aim',aim)
-group('aimScene',i=>{preset(i);aim()})
+
 group('aimSat',i=>{lessonState.other=i+1;aim()})
 group('aimTable',i=>{lessonState.other=i;lessonState.aim=3;aim();$('aimNav').scrollIntoView({block:'start'})})
 group('aimPicks',i=>{lessonState.walked=[0,Math.round(S.n/2),S.n][i];aim()})
@@ -628,10 +698,12 @@ function assign(){
   if(hit){L.beamId=hit.id;assign()}
  }
 }
+if(is126){
 guideControls('assign',assign)
 group('beamPicks',i=>{lessonState.choice=i;lessonState.beamId=null;assign()})
 
 
+}
 fromUrl()
 window.addEventListener('hashchange',fromUrl)
 
