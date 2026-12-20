@@ -137,3 +137,48 @@ article p strong{color:#0c4656}.learn h3{font-size:1.46rem}.zoom img{aspect-rati
 .tabs button{font-size:clamp(.8rem,3.45vw,.92rem)}
 }
 @media(max-width:370px){.rsrow{font-size:.8rem;gap:3px}.guide .numbers b{font-size:1.02rem}.guide .numbers small{font-size:.79rem}.numbers>div+div{padding-left:6px}.tableouter td{overflow-wrap:anywhere}}
+
+.guidedNav,#beamAssignment{scroll-margin-top:80px}
+.stepIndex{font-size:.9rem;font-weight:680;letter-spacing:.03em;color:#006e71;white-space:nowrap}
+.guidedNav button{min-width:0}
+.lesson .guide{min-width:0}
+.lesson .desc{padding-top:15px;margin-top:14px}
+.lesson .vtop small{font-size:.86rem;font-weight:520;color:#4c6b84;text-align:right}
+.lesson .viz svg{font-family:inherit;overflow:hidden}
+.lesson .math{font-variant-numeric:tabular-nums;line-height:1.65}
+.lesson .picks{margin-top:10px}
+.lesson .guide .mini{font-size:.88rem;line-height:1.6;color:#537089}
+.lesson .param{font-size:.95rem}
+.lesson .plain:disabled{opacity:.48;cursor:default}
+#aimSat{grid-template-columns:repeat(6,minmax(0,1fr))}
+#aimSatControls[hidden]{display:none}
+.positionTable table{width:100%;min-width:625px;table-layout:auto;font-variant-numeric:tabular-nums}
+.positionTable td,.positionTable th{white-space:nowrap;width:auto;line-height:1.5;padding:10px 15px;font-size:.96rem}
+.positionTable td:first-child,.positionTable th:first-child{width:85px}
+.positionTable button[aria-pressed="true"]{background:teal;color:white}
+#beamAssignment>.tag,#narrowLayout>.tag{margin-bottom:12px}
+.selectBeam svg{cursor:crosshair;user-select:none}
+.jumpAssignment{display:inline-block;margin-left:.38rem;font-weight:610;color:#007476;border-bottom:1px solid #68b9b0}
+.jumpAssignment:hover{color:#004d55}
+@media(max-width:900px){
+ .lesson .gridviz .viz{max-width:535px}
+ .lesson .desc h3{font-size:1.22rem}
+ .lesson .guide .equalend{flex-wrap:wrap}
+ .lesson .visual{max-width:100%}
+}
+@media(max-width:620px){
+ .lesson .vtop h3{max-width:65%;font-size:.94rem}
+ .lesson .vtop small{font-size:.76rem}
+ .lesson .gridviz{padding:15px 10px 12px}
+ .lesson .gridviz .viz{margin:6px auto}
+ .lesson .visual .legend{justify-content:center;font-size:.79rem}
+ .lesson .equalend .flex{gap:7px}
+ .lesson .guide .desc h3{font-size:1.16rem}
+ .lesson .picks button{font-size:.84rem;padding-inline:9px}
+ .positionTable th,.positionTable td{font-size:.89rem;padding:8px}
+ .guidedNav button{font-size:clamp(.72rem,3.45vw,.88rem)}
+ .jumpAssignment{margin:6px 0 0}
+ #beamAssignment>.tag span{white-space:normal}
+ #beamAssignment,.guidedNav{scroll-margin-top:64px}
+ .stepIndex{font-size:.84rem}
+}

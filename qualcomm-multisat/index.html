@@ -7,8 +7,8 @@
 <meta name="description" content="从高通 R1-2610487 的区域间距推导七星布局，复算波束数量，对照前次提案理解干扰副本与测量。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
-<link rel="stylesheet" href="style.css">
-<script defer src="main.js"></script>
+<link rel="stylesheet" href="style.css?v=geo2">
+<script defer src="main.js?v=geo2"></script>
 <style>
 .kicker{flex-wrap:wrap;row-gap:6px}
 .kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
@@ -28,7 +28,7 @@ footer .equalend{flex-wrap:wrap}
  <div class="scene">
    <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2610487 <a class="companion" href="../huawei-multisat/" aria-label="查看华为多星仿真详解">华为篇</a></div>
      <h1>高通多星仿真方法详解</h1>
-     <p>从 25.58 km 的地面网格出发，推演七星布局，<br class="desktop">复算 1,213 个窄波位，看看同一小区的多个副本如何计入干扰。</p>
+     <p>从 25.58 km 的地面网格出发，推演七星布局，<br class="desktop">看波束照向哪里、归哪个小区，再看干扰怎样计算。</p>
      <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><a class="ghost" href="#audit"><i data-icon="layers"></i>对比前次提案</a></div>
    </div>
  </div>
@@ -64,49 +64,94 @@ footer .equalend{flex-wrap:wrap}
 <div class="twoUp alignMid">
 <div class="visual"><div class="vtop"><h3>沿角方向的地面距离</h3><small>球面复算</small></div><div id="edgeChart" class="viz"></div><p class="caption">橙线为 30° 边界。切换场景或改变上方环数，距离与仰角会同步更新。</p></div>
 <div><h4 id="edgeTitle"></h4><p id="edgeNote"></p><div id="edgeBtns" class="picks"><button data-case="0">复算 30 层区域</button><button data-case="1">复算 4 层宽小区</button></div>
-<p class="mini">复算沿用旧网页的球面映射，保留中心到各点的弧长与方位。整片六边形和圆形仰角边界形状不同。高通把 30 层写作近似覆盖，未要求每个边缘点恰好达到 30°。</p></div>
+<p class="mini">复算时，把平面上从中心量出的直线距离当作地表弧长，方向保持不变。整片六边形和圆形仰角边界形状不同。高通把 30 层写作近似覆盖，未要求每个边缘点恰好达到 30°。</p></div>
 </div>
-<details><summary>如何从最外层的区域中心推到最远顶点？</summary><div class="detailbody"><p>设相邻中心距为 D，最外层角点的中心坐标为 (nD, 0)。正六边形的外接圆半径为 D/√3。沿该方向最远的两个顶点，横向比中心多走 D/2，纵向再偏移 ±D/(2√3)。</p>
+<details><summary>如何从最外层的区域中心推到最远顶点？</summary><div class="detailbody"><p>把地球半径记为 R，卫星高度记为 h。设相邻中心距为 D，最外层角点的中心坐标为 (nD, 0)。正六边形的外接圆半径为 D/√3。沿该方向最远的两个顶点，横向比中心多走 D/2，纵向再偏移 ±D/(2√3)。</p>
 <div class="math">s<sub>中心</sub> = nD　　s<sub>顶点</sub> = D √(n² + n + 1/3)<br>ψ = s / R　　ε = atan2((R+h) cos ψ − R, (R+h) sin ψ)</div><p>ε 是终端在当地水平面上方看到的卫星仰角，ψ 是地心角。反过来，给定仰角，弧长 s = R [arccos(R cos ε / (R+h)) − ε]，角度按弧度代入。区域边界是网格几何，真实波束轮廓还受扫描方向影响。</p></div></details>
 <details><summary>对照 #127 的区域间距、最低仰角和 30 层布局原图</summary><div class="detailbody"><div class="pair"><figure><button class="zoom" aria-label="放大相邻六边形的中心距"><img loading="lazy" src="qc127-22.png" alt="相邻六边形的中心距"><i data-icon="expand"></i></button><figcaption>相邻六边形的中心距</figcaption></figure><figure><button class="zoom" aria-label="放大地面终端的最低仰角"><img loading="lazy" src="qc127-23.png" alt="地面终端的最低仰角"><i data-icon="expand"></i></button><figcaption>地面终端的最低仰角</figcaption></figure></div><figure><button class="zoom" aria-label="放大R1-2610487 §11.1 · 30 层完整布局，图中标注 2,791 beams"><img loading="lazy" src="qc127-24.png" alt="R1-2610487 §11.1 · 30 层完整布局，图中标注 2,791 beams"><i data-icon="expand"></i></button><figcaption>R1-2610487 §11.1 · 30 层完整布局，图中标注 2,791 beams</figcaption></figure><p>原图以每个网格中心画一条波束。校准表允许单独报告区域到小区、小区到波束的映射，因此 2,791 只在这种画法下同时代表波束数量。</p></div></details>
 </section>
 </article>
 <article role="tabpanel" id="p1" aria-labelledby="t1" hidden>
-<div class="heading"><div><div class="tag">Proposal 11.1-1 <span>球面复制 · 本页几何实现</span></div><h2>怎样确定六颗邻星的位置？</h2></div><div class="switch full" id="satScene"><button data-i="0" aria-pressed="true">#127 校准场景</button><button data-i="1" aria-pressed="false">#126bis 宽小区</button></div></div>
-<p class="lead">高通从参考星 S0 的服务区向外复制。先在六角网格上找到六个相距 <strong>2n + 1 步</strong>的中心，再把它们放回球面，沿各自的地心径向抬升 600 km。这个构造不需要指定轨道面。</p>
+<div class="heading"><div><div class="tag">Proposal 11.1-1 <span>第 11.1 节 · 七星布局</span></div><h2>知道地面间距，怎样放出七颗星？</h2></div><div class="switch full" id="satScene"><button data-i="0" aria-pressed="true">#127 校准场景</button><button data-i="1" aria-pressed="false">#126bis 宽小区</button></div></div>
+<p class="lead">一颗卫星正下方的地面点叫作<strong>星下点</strong>。先把参考星 S0 放在地面网格中心 P0 正上方 600 km。再找出第一颗邻星 S1 的星下点 P1。知道 P1 在哪里，其余五个位置就能依次画出来。每颗星覆盖的一片地面叫服务区。下面按高通给定的步数，演示一种具体排法。</p>
+<div class="walk guidedNav" id="locateNav" aria-label="七星位置推导"><button data-i="0"><b>1</b>数网格步</button><button data-i="1"><b>2</b>找到 P1</button><button data-i="2"><b>3</b>转出六点</button><button data-i="3"><b>4</b>确定星位</button></div>
+<div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="locateFig"></h3><small id="locateMeta"></small></div><div class="viz" id="locateViz"></div><div class="legend" id="locateKey"></div></div>
+<div class="guide">
+<div class="equalend"><span class="stepIndex" id="locateNo"></span><div class="flex"><button class="plain" id="locatePrev">上一步</button><button class="bluebtn" id="locateNext">下一步</button></div></div>
+<div class="desc" aria-live="polite"><h3 id="locateTitle"></h3><p id="locateText"></p><div class="math" id="locateMath"></div></div><label class="param" for="satN">中心以外的环数 n<output id="satNO"></output></label><input type="range" id="satN" min="1" max="40" value="30" step="1">
+<div class="picks" id="nChoices"><button data-i="0">先看 2 圈</button><button data-i="1" id="refN">恢复 30 圈</button></div></div></div>
+<p class="insight"><strong>高通规定了哪些条件？</strong> 把中心外的圈数记为 n。高通给了六个邻星中心到 P0 的网格距离 2n + 1，以及在球面上复制服务区的方法。仅凭步数，无法唯一确定行进方向。为了让两片服务区沿一整侧相邻，本页选取先走 n + 1 步、再转 60° 走 n 步的排法，以下数值都按这套排法复算。</p>
+<section class="learn"><h3>把七个地面中心和七颗卫星放在一起看</h3>
+<p id="posBrief"></p>
 <div class="pairing"><div class="orbPanel">
 <div class="orbBar"><strong>七星与星下点</strong><div class="switch" id="camera"><button data-i="0" aria-pressed="true">斜视</button><button data-i="1" aria-pressed="false">俯视</button></div></div>
 <canvas id="satMap" tabindex="0" aria-label="七星几何视图。拖动或用方向键旋转，单击选择卫星，回车复位"></canvas>
 <div class="equalend"><span class="caption">拖动旋转，点选卫星</span><button class="textbutton" id="home">复位视角</button></div></div>
-<div class="guide"><h3>选一颗星，沿网格推到三维坐标</h3>
+<div class="guide"><h3>选一颗星，查看它和星下点的位置</h3>
 <div class="satbuttons" id="satPick"><button data-i="0" aria-pressed="true">S0</button><button data-i="1" aria-pressed="false">S1</button><button data-i="2" aria-pressed="false">S2</button><button data-i="3" aria-pressed="false">S3</button><button data-i="4" aria-pressed="false">S4</button><button data-i="5" aria-pressed="false">S5</button><button data-i="6" aria-pressed="false">S6</button></div>
-<label class="param" for="satN">中心以外的环数 n<output id="satNO"></output></label><input type="range" id="satN" min="1" max="40" value="30" step="1">
 <div id="satInfo"></div>
 <button class="textbutton" id="export">导出七星坐标 CSV</button></div></div>
-<section class="learn"><h3>为什么不能直接用 (2n + 1) 乘以间距？</h3>
-<div class="twoUp alignMid"><div class="visual"><div class="viz" id="hexPath"></div><div class="legend"><span><b class="dot axial"></b>沿 q 轴</span><span><b class="dot midway"></b>沿 r 轴</span><span><b class="dot origin"></b>两端直连</span></div></div>
-<div><p>两个网格基向量夹角为 60°。本页沿用旧网页的放置方式，从 (n+1, n) 开始，每次旋转 60° 得到下一个邻星中心。只给出六角距离时，端点并不唯一。</p><div class="math" id="pathMath"></div>
-<p>以星下点为参考，将平面向量的长度 s 当作地表弧长。两星的径向夹角为 s/R，空间直线距离为 2(R+h) sin(s/2R)。</p></div></div>
-<details><summary>怎样复制地面用户、波束方向与天线局部坐标系？</summary><div class="detailbody"><p>令 S0 的地心方向为 (1, 0, 0)，初始东向为 +Y，北向为 +Z。设 x = D(q + r/2)、y = √3 Dr/2、α = atan2(y,x)，ψ = s/R。星下点方向向量为 <strong>e = (cos ψ, sin ψ cos α, sin ψ sin α)</strong>。星下点坐标为 Re，卫星坐标为 (R+h)e。</p>
-<p>复制到邻星时，绕 e₀ × e 的单位方向旋转 ψ，不绕新星下方向额外自转。将同一旋转同时作用在地面点、用户和天线局部坐标系上。这样，同一局部波束编号仍对应相同的 (u,v)，但它照向另一块地面。球上不同副本边界可能出现细小缝隙或重叠。</p>
-<p>本页以球面表示地球，坐标使用地心地固系（ECEF），单位 km。所选原点经纬度、东向、六角坐标和立体视角均为演示约定，提案没有给出一张固定的七星 ECEF 坐标表。</p></div></details>
+
+<details><summary>逐颗核对七个星下点和卫星的三维坐标</summary><div class="detailbody">
+<p>先确定坐标的三个方向。以地心为原点，X 轴指向参考星 S0，Y 轴指向 P0 当地的东，Z 轴指向北。地球半径 R 取 6,371 km，卫星高度 h 取 600 km。表中每组三个数依次是 X、Y、Z，单位为 km。</p>
+<div class="tableouter positionTable"><table><thead><tr><th>卫星</th><th>星下点坐标</th><th>卫星坐标</th></tr></thead><tbody id="posTable"></tbody></table></div>
+<h4>怎样从两段步数算出坐标？</h4>
+<p>向东走的步数记为 q，向东偏北 60° 走的步数记为 r，反向走记为负。相邻中心间距记为 D。把两段路各自向东和向北走了多远加起来，分别得到 x 和 y。</p>
+<div class="math">x = D(q + r/2)　　y = D × √3 r/2<br>两端直线距离 s = √(x² + y²)</div>
+<p>将平面上的 s 作为两点之间的地表弧长，地心角 ψ = s/R，按弧度计算。沿原来的方向走到球面上的 P1。下式中 x/s 和 y/s 给出这个方向向东、向北的比例。</p>
+<div class="math">P1 = R × (cos ψ, sin ψ × x/s, sin ψ × y/s)<br>S1 = P1 × (R + h)/R</div>
+<p id="posExample"></p><p>从 S0 朝地心看，把 P1 绕 X 轴每次逆时针转 60°，得到其余五个星下点。每个星下点都乘以相同的比例 (R + h)/R，得到相应卫星的位置。P0 直接取 (6371, 0, 0)。</p>
+</div></details>
 </section>
 </article>
 
 <article role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-<div class="tag">§11.1 与 §7 <span>区域、小区和波束</span></div><h2>2,791 个区域和 1,213 个窄波位有什么关系？</h2>
-<p class="lead">这两个数来自高通的两项独立构造。第 11.1 节在地面等距布点，给撒点与校准一个共同尺度。第 7 节在卫星天线的方向余弦平面（UV 平面）等距布束，使相邻波束在天线方向图上保持近似相同的重叠程度。</p>
+<div class="heading"><div><div class="tag">第 11.1 节 <span>固定波束 · 地面位置与指向</span></div><h2>选定一个地面点，卫星的波束往哪儿指？</h2></div><div class="switch full" id="aimScene"><button data-i="0">#127 校准场景</button><button data-i="1">#126bis 宽小区</button></div></div>
+<p class="lead">先看<strong>卫星照向哪里</strong>。从卫星向地面选定的点连一条直线，就是波束中心的指向。再看<strong>哪几条窄波束属于同一个小区</strong>。小区是发送公共信号的范围，传数据时可以在这个范围内使用多条较窄的波束。<a class="jumpAssignment" href="#beamAssignment">直接看窄波束怎么分给小区 ↓</a></p>
+<div class="walk guidedNav" id="aimNav" aria-label="从地面点到波束方向"><button data-i="0"><b>1</b>选地面点</button><button data-i="1"><b>2</b>连到卫星</button><button data-i="2"><b>3</b>读出方向</button><button data-i="3"><b>4</b>复制到邻星</button></div>
+<div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="aimFig"></h3><small id="aimMeta"></small></div><div class="viz" id="aimViz"></div><div class="legend" id="aimKey"></div></div>
+<div class="guide">
+<div class="equalend"><span class="stepIndex" id="aimNo"></span><div class="flex"><button class="plain" id="aimPrev">上一步</button><button class="bluebtn" id="aimNext">下一步</button></div></div>
+<div class="desc" aria-live="polite"><h3 id="aimTitle"></h3><p id="aimText"></p><div class="math" id="aimMath"></div></div><label class="param" for="aimN">离星下点的网格步数<output id="aimNO"></output></label><input type="range" id="aimN" min="0" max="30" value="15">
+<div class="picks" id="aimPicks"><button data-i="0">正下方</button><button data-i="1">中间一圈</button><button data-i="2">最外圈</button></div>
+<div id="aimSatControls" hidden><p class="mini">查看哪颗邻星上的同一条波束？</p><div class="satbuttons" id="aimSat"><button data-i="0">S1</button><button data-i="1">S2</button><button data-i="2">S3</button><button data-i="3">S4</button><button data-i="4">S5</button><button data-i="5">S6</button></div></div></div></div>
+<p class="insight" id="aimBoundary"></p>
+<details><summary>从地表距离到波束方向，图中的数字是怎么算的？</summary><div class="detailbody">
+<p>从卫星 S0 看过去，P0 在正下方，G0 是选中的地面点。两点间的地表距离记为 s。沿用七星布局中的球面算法，地球半径 R 取 6,371 km，地心到卫星的距离是 6,971 km。用 s 除以 R 得到两点对应的地心角，记为 ψ，单位为弧度。</p>
+<p>先把 S0 到 G0 这条连线分成竖直向下和横向两段。竖直向下的距离是卫星到地心的距离减去 R cos ψ。横向距离是 R sin ψ。沿网格向右上方走的方向与正东相差 60°，将横向距离再分成向东和向北两部分。</p>
+<div id="directionMath" class="math"></div>
+<p>从 S0 连到 G0 的直线长度就是斜距，记作 L。横向的两部分分别除以 L，得到两个数 u 和 v。把 u 画在横轴、v 画在纵轴，就能用一个点表示这条波束的方向。所有方向点组成的图叫 UV 平面。</p>
+<div id="unitMath" class="math"></div>
+</div></details>
+<details><summary>把同一条波束复制给邻星，地面落点有什么变化？</summary><div class="detailbody">
+<p>把参考星、它的星下点和选中的地面点一起绕地心转动。等 P0 到达邻星的星下点就停下，不再绕新的星下方向转动。这对应高通在提议 11.1-1 注 2 里规定的最小旋转。</p>
+<p>表中每行都从该星的星下点出发，沿着随卫星一起转过去的网格，走相同的步数。星下点和落点的坐标都按上一节的 X、Y、Z 顺序给出。点击下方卫星编号，主图会切到相应的复制结果。</p>
+<div class="tableouter positionTable"><table><thead><tr><th>卫星</th><th>星下点坐标（km）</th><th>选中落点坐标（km）</th></tr></thead><tbody id="aimTable"></tbody></table></div>
+</div></details>
+<section class="learn" id="beamAssignment"><div class="tag">#126bis · R1-2608647 <span>固定波束示例 · 图 11.1-3 至 11.1-5</span></div>
+<h3>一条窄波束，怎么分给一个宽小区？</h3>
+<p>高通在 #127 允许各公司说明区域、小区和波束之间的对应关系，没有给出统一的分配表。要看具体做法，可以回到前次提案。下面固定用<strong>中心外 4 圈、中心距 200 km 的 61 个宽小区</strong>。把一条波束的方向用两个数 u 和 v 表示，横向画 u、纵向画 v，这张图就叫 UV 平面。小区中心和窄波束中心都画在这张图上，才能直接比较距离。</p>
+<div class="walk guidedNav" id="assignNav" aria-label="前次固定波束的归属"><button data-i="0"><b>1</b>画宽小区</button><button data-i="1"><b>2</b>看六个角</button><button data-i="2"><b>3</b>铺窄波束</button><button data-i="3"><b>4</b>找最近中心</button></div>
+<div class="pairing lesson"><div class="visual gridviz"><div class="vtop"><h3 id="assignFig"></h3><small id="assignMeta"></small></div><div class="viz" id="assignViz"></div><div class="legend" id="assignKey"></div></div>
+<div class="guide">
+<div class="equalend"><span class="stepIndex" id="assignNo"></span><div class="flex"><button class="plain" id="assignPrev">上一步</button><button class="bluebtn" id="assignNext">下一步</button></div></div>
+<div class="desc" aria-live="polite"><h3 id="assignTitle"></h3><p id="assignText"></p><div class="math" id="assignMath"></div></div><div class="picks" id="beamPicks"><button data-i="0">靠近中心</button><button data-i="1">小区交界</button><button data-i="2">服务区外沿</button></div><p class="mini" id="pickHelp"></p></div></div>
+<details><summary>重算窄波束间距，核对边界外保留的波束</summary><div class="detailbody"><p>前稿用波束的半功率宽度 2.82° 算出两侧边界在 UV 平面上的距离，再乘以 √3/2，得到相邻窄波束中心的间距。服务区边界外再保留半个间距以内的中心。这样，靠近外沿的小区也能分到边界附近的波束。</p><div id="oldCount" class="math"></div><p>本页把每个宽小区的六个顶点投到 UV 平面，按顺序用直线连接。保留下来的每一条窄波束都与 61 个小区中心比较距离。图中的编号只用于跟踪同一小区和同一条波束。</p></div></details>
+</section>
+<section class="learn" id="narrowLayout"><div class="tag">#127 · 第 7 节 <span>另一套独立算例</span></div><h3>2,791 个地面区域和 1,213 个窄波位有什么关系？</h3>
+<p>第 11.1 节的 2,791 个区域是按地面中心距 25.58 km 向外排 30 圈得到的。第 7 节换了一个起点，先在 UV 平面上等距排列窄波束，再只保留地面仰角达到 30° 的中心，得到 1,213 个窄波位。高通没有给出这两组点之间的逐一对应表。</p>
 <div class="pairing">
-<div class="visual"><div class="vtop"><h3>窄波束中心</h3><div class="switch" id="uvView"><button data-i="0" aria-pressed="true">UV 平面</button><button data-i="1" aria-pressed="false">地球表面</button></div></div><div class="viz"><canvas id="uvMap" aria-label="UV 正六角晶格及其地球表面投影"></canvas></div>
+<div class="visual"><div class="vtop"><h3>窄波束中心</h3><div class="switch" id="uvView"><button data-i="0" aria-pressed="true">UV 平面</button><button data-i="1" aria-pressed="false">地球表面</button></div></div><div class="viz"><canvas id="uvMap" aria-label="窄波束的方向和地面落点"></canvas></div>
 <div class="legend"><span><b class="dot midway"></b>共同保留</span><span><b class="dot origin"></b>舍入后额外纳入</span><span><b class="dash"></b>30° 截止边界</span></div></div>
-<div class="guide"><h3>把 UV 间距保留到哪一位？</h3>
-<p>高通取 3 dB 轮廓半径约为 0.025。使三个相邻波束的轮廓交于一点，中心距就是半径的 √3 倍。点击下面两种精度，观察靠近外缘的点。</p>
+<div class="guide"><h3>怎样复算 1,213 个窄波位？</h3>
+<p>这里把各个波束的方向 (u, v) 画在同一张图上，仍用这张 UV 平面图。高通取 3 dB 轮廓半径约为 0.025。使三个相邻波束的轮廓交于一点，中心距就是半径的 √3 倍。点击下面两种精度，观察靠近外缘的点。</p>
 <div class="switch full" id="precision"><button data-i="0" aria-pressed="true">0.025 × √3</button><button data-i="1" aria-pressed="false">简写 0.043</button></div>
-<div class="numbers" id="uvStats"></div><p id="uvMsg" class="insight"></p><p class="caption">本页按波束中心裁剪，保留原点并采用完整六角晶格。此处固定 600 km 与 30°，独立于地面环数。</p></div>
+<div class="numbers" id="uvStats"></div><p id="uvMsg" class="insight"></p><p class="caption">本页按波束中心裁剪，从正下方开始按六角网格排布。此处固定 600 km 与 30°，独立于地面环数。</p></div>
 </div>
 <details><summary>从仰角门限到 UV 半径，再把每个中心投回地表</summary><div class="detailbody">
-<p>设 θ 为波束偏离星下方向的角度，φ 为局部方位角。方向余弦为 u = sin θ cos φ、v = sin θ sin φ。卫星、地心与地面点组成的三角形给出下式。</p><div class="math">ρ = √(u² + v²) ≤ R cos 30° / (R + h) ≈ 0.791486<br>u = d (q + r/2)　　v = d √3 r / 2　　q, r ∈ ℤ</div><p>从卫星沿该方向发出射线，先与地表相交的距离为 L = (R+h)√(1−ρ²) − √(R²−(R+h)²ρ²)。该点到星下点的弧长为 R arcsin(Lρ/R)。地面视图沿原方位展开这段弧长。越接近边缘，径向间距被拉伸得越明显。</p></div></details>
+<p>设 θ 为波束偏离星下方向的角度，φ 是从图中向右的方向逆时针量到目标方向的角度。方向余弦为 u = sin θ cos φ、v = sin θ sin φ。用 ρ 表示方向点到图心的距离，d 是相邻方向点的间距，q、r 是沿两个相差 60° 的方向各走的步数。R 为地球半径，h 为卫星高度。</p><div class="math">ρ = √(u² + v²) ≤ R cos 30° / (R + h) ≈ 0.791486<br>u = d (q + r/2)　　v = d √3 r / 2　　q, r ∈ ℤ</div><p>从卫星沿该方向发出射线，先与地表相交的距离为 L = (R+h)√(1−ρ²) − √(R²−(R+h)²ρ²)。该点到星下点的弧长为 R arcsin(Lρ/R)。地面视图沿原方位展开这段弧长。越接近边缘，径向间距被拉伸得越明显。</p></div></details>
 <details><summary>查看高通图 7-4 的两种投影</summary><div class="detailbody"><figure><button class="zoom" aria-label="放大图 7-4a · UV 平面上的 3 dB 轮廓"><img loading="lazy" src="qc127-12.png" alt="图 7-4a · UV 平面上的 3 dB 轮廓"><i data-icon="expand"></i></button><figcaption>图 7-4a · UV 平面上的 3 dB 轮廓</figcaption></figure><figure><button class="zoom" aria-label="放大图 7-4b · 同一组波束投影到球面"><img loading="lazy" src="qc127-13.png" alt="图 7-4b · 同一组波束投影到球面"><i data-icon="expand"></i></button><figcaption>图 7-4b · 同一组波束投影到球面</figcaption></figure></div></details>
+</section>
 <section class="learn">
 <h3>把窄波束分成 235 组，为什么每组大小不同？</h3>
 <div class="twoUp alignMid"><div><p>在第 7 节的 S 频段 Set 6G-1 算例中，扫描损失约 4 dB、斜距引起的路损差约 5.1 dB。靠近星下点时有更多链路余量可用于展宽，边缘通常只能覆盖较少窄波束。分组还要看附近是否有未分配的相邻波束。</p>
@@ -121,7 +166,7 @@ footer .equalend{flex-wrap:wrap}
 <div><h4>小区 Cell</h4><p>承载公共信号和消息，可以有独立调度器。终端依据小区定义波束的参考信号接收功率（RSRP）选择小区，切换余量取 0 dB。一个小区可以覆盖多个区域。</p></div>
 <div><h4>波束 Beam</h4><p>数据可用更窄的固定波束或终端专用波束。固定方案另报布局。小区内采用比例公平（PF）调度，跨小区调度可另报。提案列出复用因子 1、3、4。</p></div></div>
 <details><summary>10 UE/km² 对应每个区域多少终端？</summary><div class="detailbody"><p>以局部平面近似，中心距为 D 的正六边形面积是 √3 D²/2。取 D = 25.58 km，每个区域面积约为 566.67 km²，乘以表中的均匀密度，每个区域平均约有 5,667 个终端。这个数描述用户空间密度，不代表一次调度需要同时服务这些终端。表中另设 100% 室外，终端朝向沿用 TR 38.821。</p><p>若采用区域间非均匀分布，还应给出各区域的人数或密度规则。此时不能直接套用均匀分布下的最大 RSRP 选副本步骤。</p></div></details><p class="insight">第 11.1 节允许另报区域到小区、小区到波束的映射。仅凭网格数量，推不出每星的小区数、并发波束数或每个时隙的干扰集合。</p>
-<details><summary>旧网页里的 61 个宽小区和 1,303 个窄波束从哪里来？</summary><div class="detailbody"><p>前次固定波束算例把 61 个地面宽小区的顶点投影到 UV 平面，再以间距 k·2sin(HPBW/2) 铺窄束，允许服务区边界外再留 g 倍间距。k = √3/2、g = 0.5 时得到 1,303 束。新版直接按 30° 对另一套 UV 网格裁剪，两个数的差不能解释为节省了 90 束。</p><figure><button class="zoom" aria-label="放大前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><img loading="lazy" src="qc126b-26.png" alt="前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><img loading="lazy" src="qc126b-27.png" alt="前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><img loading="lazy" src="qc126b-28.png" alt="前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-5 · 1,303 个窄波束的地面轮廓</figcaption></figure></div></details>
+<details><summary>对照前次提案的宽小区、窄波束及保护带原图</summary><div class="detailbody"><p>前次固定波束算例把 61 个地面宽小区的顶点投影到 UV 平面，再以间距 k·2sin(HPBW/2) 铺窄束，允许服务区边界外再留 g 倍间距。k = √3/2、g = 0.5 时得到 1,303 束。新版直接按 30° 对另一套 UV 网格裁剪，两个数的差不能解释为节省了 90 束。</p><figure><button class="zoom" aria-label="放大前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><img loading="lazy" src="qc126b-26.png" alt="前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-3 · 61 个宽小区的地面和 UV 投影</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><img loading="lazy" src="qc126b-27.png" alt="前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-4 · 间距与保护带对边缘覆盖的影响</figcaption></figure><figure><button class="zoom" aria-label="放大前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><img loading="lazy" src="qc126b-28.png" alt="前稿图 11.1-5 · 1,303 个窄波束的地面轮廓"><i data-icon="expand"></i></button><figcaption>前稿图 11.1-5 · 1,303 个窄波束的地面轮廓</figcaption></figure></div></details>
 </section>
 </article>
 <article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
@@ -182,3 +227,4 @@ footer .equalend{flex-wrap:wrap}
 <footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../huawei-multisat/">华为多星仿真详解</a><a href="#overview">返回顶部</a></div></footer>
 <dialog id="lightbox"><form method="dialog"><button aria-label="关闭原图">关闭</button></form><img id="full" alt="高通原图"></dialog>
 <noscript>请启用 JavaScript 查看交互图与复算结果。</noscript></body></html>
+
