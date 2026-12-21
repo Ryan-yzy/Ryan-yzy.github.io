@@ -7,8 +7,8 @@
 <meta name="description" content="高通 R1-2608647。从 61 个宽小区出发，确定 1,303 条窄波束的归属，再看保留哪些邻星会影响终端的信干比。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
-<link rel="stylesheet" href="style.css?v=meetings">
-<script defer src="main.js?v=meetings"></script>
+<link rel="stylesheet" href="style.css?v=focus5">
+<script defer src="main.js?v=focus5"></script>
 <style>
 .kicker{flex-wrap:wrap;row-gap:6px}
 .kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
@@ -26,24 +26,23 @@ footer .equalend{flex-wrap:wrap}
    <button id="menuToggle" class="smallmenu" aria-label="展开导航" aria-expanded="false"><i data-icon="menu"></i></button>
  </div></div>
  <div class="scene">
-   <div class="wrap hero"><div class="kicker">3GPP RAN1 #126bis <em></em> R1-2608647 <a class="companion" href="../huawei-multisat/" aria-label="查看华为多星仿真详解">华为篇</a></div>
+   <div class="wrap hero"><div class="kicker">3GPP RAN1 #126bis <em></em> R1-2608647 <a class="companion" href="../huawei-multisat/?v=focus5" aria-label="查看华为多星仿真详解">华为篇</a></div>
 <h1>高通多星仿真 <span>#126bis</span></h1><p>从 61 个宽小区出发，确定 1,303 条窄波束的归属，<br class="desktop">再看保留哪些邻星会影响终端的信干比。</p>
-     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><a class="ghost" href="./?v=meetings"><i data-icon="layers"></i>查看 #127</a></div>
+     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><a class="ghost" href="./?v=focus5"><i data-icon="layers"></i>查看 #127</a></div>
    </div>
  </div>
 </header>
 <main>
 <div id="lab">
 <div class="chapbar"><div class="wrap editions"><nav class="issue" aria-label="选择高通提案"><span>高通 · RAN1</span><div>
-<a href="126bis.html" aria-current="page">#126bis</a>
-<a href="./?v=meetings" data-related>#127</a>
+<a href="126bis.html?v=focus5" aria-current="page">#126bis</a>
+<a href="./?v=focus5" data-related>#127</a>
 </div></nav><div class="tabs" role="tablist" aria-label="仿真流程">
 <button role="tab" data-view="0" aria-label="宽小区网格" aria-selected="true" id="t0" aria-controls="p0"><i data-icon="grid"></i><span>宽小区网格</span><b aria-hidden="true">网格</b></button>
 <button role="tab" data-view="1" aria-label="七星布局" aria-selected="false" id="t1" aria-controls="p1"><i data-icon="sat"></i><span>七星布局</span><b aria-hidden="true">七星</b></button>
 <button role="tab" data-view="2" aria-label="波束映射" aria-selected="false" id="t2" aria-controls="p2"><i data-icon="layers"></i><span>波束映射</span><b aria-hidden="true">波束</b></button>
 <button role="tab" data-view="3" aria-label="终端关联" aria-selected="false" id="t3" aria-controls="p3"><i data-icon="users"></i><span>终端关联</span><b aria-hidden="true">终端</b></button>
 <button role="tab" data-view="4" aria-label="邻星筛选" aria-selected="false" id="t4" aria-controls="p4"><i data-icon="signal"></i><span>邻星筛选</span><b aria-hidden="true">干扰</b></button>
-<button role="tab" data-view="5" aria-label="干扰测量" aria-selected="false" id="t5" aria-controls="p5"><i data-icon="hop"></i><span>干扰测量</span><b aria-hidden="true">测量</b></button>
 </div></div></div>
 <div class="wrap flow">
 <article role="tabpanel" id="p0" aria-labelledby="t0" >
@@ -161,32 +160,16 @@ footer .equalend{flex-wrap:wrap}
 <p>图 11.1-2 使用固定波束，只考虑视距传播，重复生成 10 批终端位置。横轴是信干比，纵轴是信干比不超过该值的终端比例，即累积分布（CDF）。</p>
 <p>沿纵轴 0.1 的高度横向读图，可以比较信干比较低的 10% 终端。蓝线 W = 0 在右侧，说明完全忽略邻星会高估这些终端的信干比。W = 2、4、5 的曲线与全量计算的 W = 9 很接近。</p>
 <p class="insight">这张图支持在本算例中按距离减少需要计算的邻星。它没有证明换一套波束布局或终端分布后，同一个 W 仍然适用。</p></div></div></section></article>
-<article role="tabpanel" id="p5" aria-labelledby="t5" hidden>
-<div class="tag">Observation 6.3 · Proposal 6.3 <span>第 6.3 节 · 终端测量</span></div><h2>仿真里选到了干扰星，终端就测得到吗？</h2>
-<p class="lead">系统级仿真可以直接读取每条链路的状态。终端只能在配置的时频资源上观测。高通指出，星间传播时延和多普勒不同，可能让干扰测量资源（CSI-IM）上的结果偏离接收数据时实际遇到的干扰。</p>
-<div class="pairing"><div class="visual"><div class="vtop"><h3>接收时序示意</h3><small>仅考虑相对时延</small></div>
-<div class="viz" id="timing"></div><div class="legend"><span><b class="dot axial"></b>观测窗口</span><span><b class="dot origin"></b>邻星短时信号</span><span><b class="dot midway"></b>交叠部分</span></div></div>
-<div class="guide"><h3>改变到达时间，比较两种观测位置</h3><p>以窗口长度 T 为单位。假设邻星发来持续 T 的一段信号，相对服务星窗口晚到 Δτ。负值代表早到。</p>
-<label class="param" for="shift">相对时延 Δτ / T<output id="shiftO"></output></label><input type="range" id="shift" min="-1.5" max="1.5" value="0.65" step="0.05">
-<div class="switch full" id="align"><button data-i="0" aria-pressed="true">服务星定时</button><button data-i="1" aria-pressed="false">跟随邻星到达</button></div>
-<div id="timeStats" class="numbers"></div><p id="timeMsg" class="mini"></p></div></div>
-<section class="learn"><h3>这项提议具体说到了哪一步？</h3>
-<div class="twoUp"><div><h4>高通提出的研究方向</h4><p>研究多星干扰测量流程，包括可能的时频补偿，以及对 CSI-IM 和相关信道状态信息参考信号（CSI-RS）设计的增强。这里讨论终端怎样测量，和第 11.1 节的系统级仿真分开。</p>
-<p>第 6.3 项没有指定终端必须平移快速傅里叶变换（FFT）窗口，也没有给出两种接收定时的性能对比。</p></div>
-<div class="worked"><h4>本页示意的边界</h4><div class="math">时间交叠率 = max(0, 1 − |Δτ − δ| / T)</div><p>δ 是窗口相对服务星的移动量。交叠率只描述两个等长时段的重合程度。即使完全重合，移动后也可能离开服务星预留的静默资源。真实测量还涉及频偏、符号边界和资源映射，不能把交叠率换算为测得的干扰功率。</p></div>
-</div>
-<details><summary>查看高通 Proposal 6.3 原文</summary><div class="detailbody"><p lang="en">For 6GR NTN, study interference measurement procedures for multi-satellite operation, including possible time-frequency compensation and enhancements to CSI-IM and CSI-RS design.</p><p class="mini">Qualcomm Incorporated · R1-2608647，Inter-satellite interference measurement</p></div></details>
-</section></article>
 <div class="pagefoot"><button class="plain" id="prev"></button><button class="bluebtn" id="next"></button></div>
 </div></div>
 <section id="audit" class="audit"><div class="wrap">
-<div class="tag">RAN1 #126bis <span>R1-2608647</span></div><h2>仿真步骤速查</h2><p>选择任一步，回到对应的图和参数。</p><div class="runSheet"><button data-go="0"><span>01　宽小区网格</span><strong>定出一颗卫星的服务区</strong><span>算例取 600 km 高度，宽小区中心距 200 km，4 圈共 61 个小区。</span><b aria-hidden="true">→</b></button><button data-go="1"><span>02　七星布局</span><strong>在周围复制 6 颗星</strong><span>各邻星中心距参考中心 9 个网格步。采用球面时按最小旋转复制小区与波束。</span><b aria-hidden="true">→</b></button><button data-go="2"><span>03　波束映射</span><strong>从宽小区找到窄波束</strong><span>将宽小区画到方向图上。按间距铺窄波束并保留外沿，按最近中心归属，共 1,303 条。</span><b aria-hidden="true">→</b></button><button data-go="3"><span>04　终端关联</span><strong>生成终端并确定服务小区</strong><span>在小区内均匀放置终端，按位置或窄波束计算的无线距离关联，说明调度方式。</span><b aria-hidden="true">→</b></button><button data-go="4"><span>05　邻星筛选</span><strong>比较筛选前后的干扰</strong><span>选择全部活动干扰小区，或按 W 筛选邻星后取近端小区。图 11.1-2 对比 10 次撒点的信干比分布。</span><b aria-hidden="true">→</b></button><button data-go="5"><span>06　干扰测量</span><strong>另看终端如何测量</strong><span>第 6.3 节提出研究卫星间时频偏差对干扰测量的影响。</span><b aria-hidden="true">→</b></button></div>
+<div class="tag">RAN1 #126bis <span>R1-2608647</span></div><h2>仿真步骤速查</h2><p>选择任一步，回到对应的图和参数。</p><div class="runSheet"><button data-go="0"><span>01　宽小区网格</span><strong>定出一颗卫星的服务区</strong><span>算例取 600 km 高度，宽小区中心距 200 km，4 圈共 61 个小区。</span><b aria-hidden="true">→</b></button><button data-go="1"><span>02　七星布局</span><strong>在周围复制 6 颗星</strong><span>各邻星中心距参考中心 9 个网格步。采用球面时按最小旋转复制小区与波束。</span><b aria-hidden="true">→</b></button><button data-go="2"><span>03　波束映射</span><strong>从宽小区找到窄波束</strong><span>将宽小区画到方向图上。按间距铺窄波束并保留外沿，按最近中心归属，共 1,303 条。</span><b aria-hidden="true">→</b></button><button data-go="3"><span>04　终端关联</span><strong>生成终端并确定服务小区</strong><span>在小区内均匀放置终端，按位置或窄波束计算的无线距离关联，说明调度方式。</span><b aria-hidden="true">→</b></button><button data-go="4"><span>05　邻星筛选</span><strong>比较筛选前后的干扰</strong><span>选择全部活动干扰小区，或按 W 筛选邻星后取近端小区。图 11.1-2 对比 10 次撒点的信干比分布。</span><b aria-hidden="true">→</b></button></div>
 </div></section>
 <section class="wrap sources" id="sources"><h2>资料来源</h2>
-<p class="mini">本页解读高通提交的《NTN specific requirements》。提案中的参数和算例仅代表该公司的建议。七星坐标、波束复算、终端分布示意和时序演示由本页生成。信干比分布采用原文图 11.1-2。下方链接指向 3GPP 归档。</p>
+<p class="mini">本页解读高通提交的 R1-2608647。提案中的参数和算例仅代表该公司的建议。七星坐标、波束复算和终端分布示意由本页生成。信干比分布采用原文图 11.1-2。下方链接指向 3GPP 归档。</p>
 <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2608647.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2608647 · RAN1 #126bis · 高通修订稿</strong><small>§11.1 与图 11.1-1 至 11.1-5，筛星、SIR 分布和固定波束构造</small></span><b>ZIP</b></a>
 <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2608437.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2608437 · RAN1 #126bis · 初稿</strong><small>高通初稿，修订稿沿用其中的 61 个宽小区和 1,303 个窄波束</small></span><b>ZIP</b></a>
 </section></main>
-<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../huawei-multisat/">华为多星仿真详解</a><a href="./?v=meetings">高通 #127</a><a href="#overview">返回顶部</a></div></footer>
+<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../huawei-multisat/?v=focus5">华为多星仿真详解</a><a href="./?v=focus5">高通 #127</a><a href="#overview">返回顶部</a></div></footer>
 <dialog id="lightbox"><form method="dialog"><button aria-label="关闭原图">关闭</button></form><img id="full" alt="高通原图"></dialog>
 <noscript>请启用 JavaScript 查看交互图与复算结果。</noscript></body></html>

@@ -156,7 +156,7 @@ article p strong{color:#0c4656}.learn h3{font-size:1.46rem}.zoom img{aspect-rati
 .positionTable td,.positionTable th{white-space:nowrap;width:auto;line-height:1.5;padding:10px 15px;font-size:.96rem}
 .positionTable td:first-child,.positionTable th:first-child{width:85px}
 .positionTable button[aria-pressed="true"]{background:teal;color:white}
-#beamAssignment>.tag,#narrowLayout>.tag{margin-bottom:12px}
+#beamAssignment>.tag{margin-bottom:12px}
 .selectBeam svg{cursor:crosshair;user-select:none}
 .jumpAssignment{display:inline-block;margin-left:.38rem;font-weight:610;color:#007476;border-bottom:1px solid #68b9b0}
 .jumpAssignment:hover{color:#004d55}
@@ -198,7 +198,7 @@ article p strong{color:#0c4656}.learn h3{font-size:1.46rem}.zoom img{aspect-rati
 .editions .tabs button{font-size:1rem;gap:8px;white-space:nowrap}
 .editions .tabs button b{display:none}
 .editions .tabs button i svg{width:22px;height:22px}
-#narrowLayout,#beamAssignment,.guidedNav{scroll-margin-top:89px}
+#beamAssignment,.guidedNav{scroll-margin-top:89px}
 #dropImage{max-width:570px}
 #dropInfo{margin:1.15rem 0 1rem}
 #distMode{margin:1.1rem 0}
@@ -239,7 +239,7 @@ article p strong{color:#0c4656}.learn h3{font-size:1.46rem}.zoom img{aspect-rati
 .editions .tabs{width:100%;display:flex}
 .editions .tabs button{min-height:59px;font-size:clamp(.76rem,2.9vw,.91rem);gap:4px;min-width:0}
 .editions .tabs button i svg{width:20px;height:20px}
-#narrowLayout,#beamAssignment,.guidedNav{scroll-margin-top:119px}
+#beamAssignment,.guidedNav{scroll-margin-top:119px}
 .runSheet button{grid-template-columns:minmax(0,1fr) 20px;gap:5px 10px;padding:14px 4px;font-size:.93rem}
 .runSheet button span:first-child{font-size:.83rem}
 .runSheet button strong,.runSheet button span{grid-column:1}
@@ -255,3 +255,21 @@ footer .equalend{gap:12px 18px}
 .distanceList span strong{font-size:.81rem}
 .hero h1{font-size:clamp(1.55rem,6.8vw,2.05rem)}
 }
+
+.sourceRule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,50px);margin-top:1.55rem}
+.sourceRule h3{font-size:1.2rem}
+.sourceRule p[lang]{background:#f0f6fb;color:#153c5d;border-left:3px solid #1876a7;border-radius:0 9px 9px 0;margin:14px 0;padding:15px 19px;font:1.08rem/1.55 Georgia,serif}
+.sourceRule strong{color:#006764}
+.sourceRef{color:#526c85;font-size:.92rem;margin:1rem 0 0;overflow-wrap:anywhere}
+.sourceRef a{color:#00757a;text-decoration:underline;text-underline-offset:3px}
+.copyRow{display:grid;grid-template-columns:.85fr repeat(3,1fr);align-items:stretch;gap:9px;margin:12px 0}
+.copyRow b{align-self:center;color:#173e62;text-align:center}
+.copyRow span{display:flex;flex-direction:column;align-items:center;gap:6px;background:#dfedf7;color:#294b70;padding:12px 4px;border-radius:9px;font-variant-numeric:tabular-nums}
+.copyRow span.picked{background:#007475;color:white}
+.copyRow:first-child span:first-of-type{outline:2px solid #d77b13;outline-offset:1px}
+.copyRow strong{font:650 1.44rem/1.2 Arial,sans-serif;color:inherit}
+.copyRow small{font-size:.85rem;color:inherit;white-space:nowrap}
+#whyPicked{margin:1rem 0}
+#replicaExample{scroll-margin-top:120px}
+@media(max-width:800px){.sourceRule{grid-template-columns:1fr;gap:1.25rem}.sourceRule p[lang]{font-size:1rem}.copyRow{gap:7px}}
+@media(max-width:460px){#replicaExample .visual{padding:14px 11px}.copyRow b{font-size:.8rem}.copyRow span{padding:10px 2px}.copyRow strong{font-size:1.12rem}.copyRow small{font-size:.76rem}.copyRow{gap:5px}#replicaExample .vtop small{font-size:.8rem}}

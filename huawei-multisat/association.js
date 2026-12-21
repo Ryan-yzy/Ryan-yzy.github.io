@@ -8,10 +8,9 @@ function associationLesson(){
  const zones=['#258b9a','#c79046','#7382d5','#369acb','#ae759a','#7973b2','#659480'];
  const colors=['#344761','#73ccac','#4a99ed','#ee7469','#ac83e2'];
  const legend=(c,v)=>v.map((t,k)=>'<span><b class="swatch" style="background:'+c[k]+'"></b>'+t+'</span>').join('');
- let stage=0,focus=0,inspect=null,coordinates=[];
+ let stage=0,focus=0,coordinates=[];
  for(const g of sets){
   g.edge=g.d.findIndex((r,i)=>g.idx[i]===0&&r[0]===g.base);
-  g.one=calc(g,1);
   g.first=ids.map(j=>g.idx.reduce((s,n)=>s+(n===j),0));
  }
  function mark(id,k){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)))}
@@ -23,22 +22,11 @@ function associationLesson(){
  bind('mapSteps',k=>pickStage(k));
  $('assocBack').onclick=()=>pickStage(stage-1);
  $('assocNext').onclick=()=>pickStage((stage+1)%5);
- bind('rangeStars',j=>{inspect=j;focus=j;drawMap()});
- bind('footStars',j=>{focus=j;inspect=j;drawMap()});
+ bind('footStars',j=>{focus=j;drawMap()});
  const places=()=>[91,0,sets[scene].edge,sets[scene].far];
- for(let id of ['placePicks','checkPicks'])bind(id,k=>chooseSpot(places()[k]));
- $('showMany').onclick=()=>pickStage(4,true);
- $('showOne').onclick=()=>pickStage(3,true);
- const pickRow=()=>{
-  const el=$('rownum');
-  if(!el.value||!el.reportValidity())return;
-  stage=4;chooseSpot(+el.value-2);$('mapSteps').scrollIntoView({block:'start'})
- };
- $('chooseRow').onclick=pickRow;
- $('rownum').onkeydown=e=>{if(e.key==='Enter')pickRow()};
- for(let id of ['unitF','barOne','cutOne'])$(id).onclick=()=>setSlider('factor',1);
- for(let id of ['resetF','barReset','cutReset'])$(id).onclick=()=>setSlider('factor',1.25);
- for(let id of ['barF','cutF'])slider(id,v=>setSlider('factor',v));
+ bind('placePicks',k=>chooseSpot(places()[k]));
+ $('unitF').onclick=()=>setSlider('factor',1);
+ $('resetF').onclick=()=>setSlider('factor',1.25);
  slider('factor',drawMap);
  $('mapViz').addEventListener('click',e=>{
   if(stage===0)return;
@@ -110,7 +98,7 @@ function associationLesson(){
   const ok=row[focus]<=limit,old=g.first[focus],removed=g.d.filter((r,i)=>g.idx[i]===focus&&r[focus]>limit).length;
   const added=nIn-old+removed;
   const stages=[
-   ['同一个 G，连向七颗星','先只看一个波位','从地面中心 G 到每颗卫星各连一条直线。金色实线最短，表示 G 离 '+which+' 最近。','最近的两颗星',order.slice(0,2).map(j=>'S'+j+'　'+fmt(row[j])+' km').join('<br>'),'这七条线表示待比较的距离。真正发射时，波束从卫星指向地面。'],
+   ['同一个 G，连向七颗星','先只看一个波位','从地面中心 G 连到每颗卫星，直线长度就是斜距。金色实线最短，表示 G 离 '+which+' 最近。','最近的两颗星',order.slice(0,2).map(j=>'S'+j+'　'+fmt(row[j])+' km').join('<br>'),'这七条线表示待比较的距离。真正发射时，波束从卫星指向地面。'],
    ['每种颜色表示一颗最近星','每个波位先分给一颗星','把刚才的比较重复 '+num(g.count)+' 次。取每个波位的最短距离，按对应的卫星编号上色。','G 暂时分给 '+which,which+' 分到 '+num(g.first[nearest])+' 个波位','现在每个点只有一个归属。下一步先单独看中央星 S0 分到的区域。'],
    ['只保留 S0 最初分到的中心','从 S0 的分区里找 E','这里换个视角。固定 S0，比较它到青色区域内 '+num(g.refcount)+' 个中心的斜距。最远的一个记作 E。','共同的基准距离','d = S0 到 E 的斜距<br>≈ '+fmt(g.base)+' km','E 由整个初始分区决定。换一个 G，基准距离 d 仍然不变。'],
    [ref+' 的候选波位','放宽斜距，重画 '+ref+' 的范围','所有卫星共用 S0 给出的基准 d。把它乘以 F，得到允许的最大斜距。现在让 '+ref+' 重新检查全部波位。','门限 '+fmt(f)+' × '+fmt(g.base)+' km','≈ '+fmt(limit)+' km　·　'+num(nIn)+' 个波位','相比初分，新增 '+num(added)+' 个'+(removed?'，移出 '+num(removed)+' 个':'')+'。'+ref+' 到 G 为 '+fmt(row[focus])+' km，'+(ok?'在门限内。':'超出门限。')],
@@ -133,77 +121,19 @@ function associationLesson(){
    legend(['#248da6','#51dfbd',dark,...(removed?['#e97974']:[])],['保留','新增','范围外',...(removed?['移出']:[])]),
    legend(colors,['无','1 星','2 星','3 星','≥ 4 星'])
   ][stage];
-  txt('mapHint',stage===0?'上下两层分开展示，距离按三维坐标计算。可用下方按钮换一个 G。':(stage===2?'虚线连接星下点 P 和 E，斜距 d 见下方截面图。':'S0 等标记对应星下点，金色圆环标出 G。')+'点按地图可更换 G。');
+  txt('mapHint',stage===0?'上下两层分开展示，距离按三维坐标计算。可用下方按钮换一个 G。':(stage===2?'虚线连接星下点 P 和 E，两点间的地表距离与卫星到 E 的斜距不同。':'S0 等标记对应星下点，金色圆环标出 G。')+'点按地图可更换 G。');
   $('mapViz').style.cursor=stage?'crosshair':'default';
   if(stage===0)links(g,nearest,order[1]);else footprint(g,hits);
- }
- // Meridian through the reference subpoint and E. Infer the intersection with an ideal sphere.
- function cut(g,f,limit){
-  const R=6378,H=600,a=R+H,angle=d=>Math.acos((a*a+R*R-d*d)/(2*a*R));
-  const e=angle(g.base),t=angle(limit),mx=angle(g.base*1.5);
-  const w=494,h=324,x=51,y=47,zoom=Math.min(.347,396/(R*Math.sin(mx)));
-  const surf=b=>[x+zoom*R*Math.sin(b),y+zoom*(H+R*(1-Math.cos(b)))];
-  const E=surf(e),T=surf(t),P0=surf(0),same=f===1;
-  const curve=(x0,x1)=>range(52).map(i=>surf(x0+(x1-x0)*i/51));
-  const earth=curve(-.06,.37);
-  let s=poly([...earth,[earth[51][0],h],[earth[0][0],h]],'#123c55','none');
-  s+='<polyline points="'+earth.map(pair).join(' ')+'" fill="none" stroke="#527e9a" stroke-width="2"/>';
-  s+='<polyline points="'+curve(0,t).map(pair).join(' ')+'" stroke="'+sea+'" stroke-width="4" fill="none"/>';
-  s+=line(x,y,...P0,'#b5cadd',1.7,'4 4')+line(x,y,...T,gold,3.4)+line(x,y,...E,sky,2.6,same?'6 5':'');
-  s+=sat(x,y,white)+stroked(x,22,'S0',white,18);
-  s+=dot(...P0,5,white)+stroked(x,P0[1]+24,'P',white,18);
-  s+='<g transform="translate('+(x-13)+' '+((y+P0[1])/2)+') rotate(-90)">'+stroked(0,0,'h = 600 km',white,17)+'</g>';
-  s+=dot(...E,5,sky,'#051a32',1.5)+stroked(E[0]-5,E[1]+26,same?'E = T':'E',sky,18,same?'middle':'end');
-  if(!same)s+=dot(...T,5,gold,'#051a32',1.5)+stroked(T[0]+7,T[1]+22,'T',gold,18,'start');
-  const [dx,dy]=[x+(E[0]-x)*.59,y+(E[1]-y)*.59];
-  s+=stroked(dx-10,dy+16,'d',sky,19);
-  const tx=x+(T[0]-x)*.43,ty=y+(T[1]-y)*.43;
-  s+=line(tx,ty,tx+33,ty-32,gold,1.1,'3 3')+stroked(tx+35,ty-37,'F × d',gold,18,'start');
-  svg('refCut',w,h,'从卫星 S0 到 P 是 600 km，到 E 为 '+fmt(g.base)+' km，到 T 为 '+fmt(limit)+' km。',s);
-  $('refLegend').innerHTML='<span>蓝线 S0E　'+fmt(g.base)+' km</span><span>黄线 S0T　'+fmt(limit)+' km</span><span>绿弧 PT　'+fmt(R*t)+' km</span>';
-  txt('arcChange','F 从 1 变到 '+fmt(f)+' 时，地面弧长从约 '+fmt(R*e)+' km 变为 '+fmt(R*t)+' km，增加约 '+pct(t/e-1)+'。')
  }
  function render(){
   const g=sets[scene],f=+$('factor').value,hits=calc(g,f),{limit,counts}=hits;
   const row=g.d[spot],near=g.idx[spot],order=range(7).sort((a,b)=>row[a]-row[b]||a-b);
   const chosen=order.filter(j=>row[j]<=limit),nIn=g.d.reduce((s,r)=>s+(r[focus]<=limit),0);
-  const totalMany=g.count-counts[0]-counts[1],pLabel='第 '+(ring(spot)+1)+' 层',key=places().indexOf(spot);
+  const pLabel='第 '+(ring(spot)+1)+' 层',key=places().indexOf(spot);
   txt('livePoint','G · '+pLabel+(spot===91?'的 +Y 拐点':spot===0?' · 星下点 P':spot===g.edge?' · 基准点 E':spot===g.far?' · 区域边缘':'')+'　|　'+(chosen.length?stars(chosen)+' 入选':'无候选星'));
   txt('rowinfo','附件第 '+(spot+2)+' 行 · ECEF '+vec(P[spot])+' km');
-  $('rownum').max=g.count+1;$('rownum').value=spot+2;
-  mark('placePicks',key);mark('checkPicks',key);
-  for(const id of ['cutF','barF']){$(id).value=f;tint($(id));txt(id+'Value',fmt(f))}
+  mark('placePicks',key);$('saveMap').hidden=stage!==4;
   txt('facVal',fmt(f));story(g,f,hits,row,near,order,chosen,nIn);
-  const j=inspect??near,sv=S[scene][j],v=P[spot].map((p,k)=>p-sv[k]),unit=v.map(q=>q/row[j]);
-  mark('rangeStars',j);
-  $('rayValues').innerHTML=[['卫星 S'+j+' 的位置 sⱼ',vec(sv)+' km'],['波位 G 的位置 bᵢ',vec(P[spot])+' km'],['G 减去 S'+j+'，得到 vⱼᵢ',vec(v)+' km'],['斜距 dᵢⱼ',fmt(row[j],3)+' km'],['单位方向 uⱼᵢ',vec(unit,5)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
-  txt('slantExample',j===near?'S'+j+' 是距离 G 最近的卫星。换一颗星，地面目标保持不动，波束指向随出发位置改变。':'这条链路比最近星 S'+near+' 到 G 的斜距长 '+fmt(row[j]-row[near])+' km。两颗星指向同一波位，各自需要不同的方向。');
-  txt('baseRead','在 '+num(g.refcount)+' 个波位中取最大值，d ≈ '+fmt(g.base,3)+' km。');
-  cut(g,f,limit);
-  txt('thresholdExample','S0 的最远点 E 位于第 '+(ring(g.edge)+1)+' 层。'+(spot===g.edge?'当前 G 恰好选在 E。':'当前 G 到 S0 的斜距为 '+fmt(row[0])+' km，E 到 S0 的斜距为 '+fmt(g.base)+' km。')+'无论你查看哪一个 G，这套星座都用同一个 d。改变星座或卫星位置时，需要重新分区并计算 d。');
-  txt('pointTitle','波位 G　·　'+pLabel+'　·　最近星 S'+near);
-  txt('localScene',(scene?'稠密 · 45 × 90':'稀疏 · 22 × 45')+'　|　S0 的基准距离 d ≈ '+fmt(g.base)+' km');
-  $('thEq').innerHTML='d<sub>th</sub> = F × d = '+fmt(f)+' × '+fmt(g.base,3)+'<br>≈ '+fmt(limit,3)+' km';
-  txt('pointReadout',chosen.length?'G 有 '+chosen.length+' 颗候选星，按距离从近到远为 '+stars(chosen)+'。':'离 G 最近的 S'+near+' 也超过门限 '+fmt(row[near]-limit)+' km，本轮没有候选星。');
-  const max=Math.max(1.5*g.base,...row)*1.035;
-  $('bars').innerHTML=order.map(k=>'<div class="bar"><strong>S'+k+'</strong><div class="track" style="--mark:'+pct(limit/max)+'"><i class="'+(row[k]<=limit?'ok':'')+'" style="width:'+pct(row[k]/max)+'"></i></div><span>'+fmt(row[k])+' km</span><span class="'+(row[k]<=limit?'yes':'')+'">'+(row[k]>limit?'超出':k===near?'最近 · 入选':'入选')+'</span></div>').join('');
-  const next=order.find(k=>row[k]>limit),crit=next===undefined?Infinity:row[next]/g.base,reachable=next!==undefined&&crit<=1.50;
-  const advance=reachable?Math.min(1.5,Math.ceil(crit*100)/100):1;
-  const gain=order.filter(k=>row[k]>limit&&row[k]<=advance*g.base);
-  txt('nextReason',next===undefined?'七颗星均通过门限。降低 F，可以观察较远的星依次退出。':'下一颗是 S'+next+'。由 dᵢⱼ ≤ F × d 可知，要让它入选，F 至少要达到 '+fmt(row[next])+' / '+fmt(g.base)+' ≈ '+fmt(crit,4)+'。'+(reachable?'滑块按 0.01 递增。':'这个值超出本页滑块范围。'));
-  txt('nextAssociation',reachable?'调到 '+fmt(advance)+'，加入 '+stars(gain):'回到 F = 1');
-  $('nextAssociation').disabled=!reachable&&f===1;
-  $('nextAssociation').onclick=()=>setSlider('factor',advance);
-  const standard=g.d[91];
-  txt('fContrast',scene?'稠密星座中，第 7 层示例离 S4 最近。S0 在 F = 1 时也达标。把 F 调到 1.16，等距的 S3、S5 会一起入选。由此可见，F 控制斜距上限，入选数量取决于星位和波位。':'看第 7 层的 +Y 拐点。若误用最近距离 '+fmt(standard[0])+' km 乘 1.25，门限只有 '+fmt(standard[0]*1.25)+' km，会漏掉 '+fmt(standard[4])+' km 外的 S4。华为用 S0 分区的最大斜距 '+fmt(g.base)+' km 乘 1.25，得到 '+fmt(g.base*1.25)+' km，S4 也能入选。');
-  txt('gapsExplained','当前星座在 F = 1 时有 '+num(g.count-g.one.counts[0]-g.one.counts[1])+' 个波位可选多颗星，另有 '+num(g.one.counts[0])+' 个没有候选星。例如边缘示例的最近星为 S'+g.idx[g.far]+'，斜距为 '+fmt(g.d[g.far][g.idx[g.far]])+' km，超过了 '+fmt(g.base)+' km。');
-  txt('directionExample','固定波位编号 i，收集过门限的卫星编号 j。当前 G '+(chosen.length?'可以选 '+stars(chosen)+'，一共 '+chosen.length+' 颗。':'没有候选星，集合为空。'));
-  txt('satRead','固定卫星编号 j，收集过门限的波位编号 i。S'+focus+' 初分到 '+num(g.first[focus])+' 个波位，现在有 '+num(nIn)+' 个候选波位，'+(row[focus]<=limit?'其中包括 G。':'其中不含 G。'));
-  txt('showOne','看 S'+focus+' 的范围或换一颗星 ↑');
-  txt('statTitle',(scene?'稠密 · 20 层':'稀疏 · 40 层')+'　F = '+fmt(f));
-  txt('nTotal',num(g.count));txt('nocand',num(counts[0]));txt('overlap',pct(totalMany/g.count));
-  $('mapLegend').innerHTML=legend(colors,counts.map((n,i)=>['无','1 星','2 星','3 星','≥ 4 星'][i]+' · '+num(n)));
-  txt('statNote','多星可选占比 = 至少有两颗候选星的波位数 / 所有波位数 = '+num(totalMany)+' / '+num(g.count)+' ≈ '+pct(totalMany/g.count)+'。每个地面波位只计一次。')
  }
  return {render};
 }

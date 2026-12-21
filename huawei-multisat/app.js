@@ -31,13 +31,13 @@ function fromRing(total){return Math.ceil((Math.sqrt(12*total-3)+3)/6-1e-10)}
 function ring(i){return fromRing(i+1)-1}
 const blue='#1767d2',mint='#008b8b',orange='#e67c26',navy='#103153';
 let section=0, mode='3d',stage=3,scene=0,spot=91,hopTimer=null,algo='dynamic',distrib='mixed',other=-1;
-const names=['星座部署','地面网格','波位映射','动态跳波束','星间干扰'],slugs=['constellation','grid','mapping','hopping','timing'];
+const names=['星座部署','地面网格','波位映射','动态跳波束','星间干扰'],slugs=['constellation','grid','mapping','hopping','interference'];
 function go(k,scroll=true){
- if(k===5){$('audit').scrollIntoView();return}
+ if(k===5){$('sources').scrollIntoView();return}
  pause();if(k!==1)ground.stop();if(k!==0)flights.stop();section=k;
  all('[role="tabpanel"]').forEach((a,i)=>a.hidden=k!==i);
  all('[role="tab"]').forEach((a,i)=>{a.setAttribute('aria-selected',String(i===k));a.tabIndex=i===k?0:-1});
- $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看复算核对':'下一节 · '+names[k+1]);
+ $('prev').hidden=k===0;txt('prev','上一节 · '+(names[k-1]||''));txt('next',k===4?'查看资料来源':'下一节 · '+names[k+1]);
  draw();if(scroll){history.replaceState(null,'','#'+slugs[k]);$('lab').scrollIntoView({block:'start'})}
 }
 // The interference chapter is an illustrated reading of the contribution.
@@ -141,7 +141,7 @@ function calc(g,f){
  const lv=g.d.map(row=>{let x=row.filter(v=>v<=limit).length;counts[Math.min(x,4)]++;return x});
  return {limit,counts,lv}
 }
-const assocLinks=['map-walk','map-distance','map-reference','map-limit','map-meaning'];
+const assocLinks=['map-walk'];
 const assoc=associationLesson();
 function drawMap(){assoc.render()}
 function chooseSpot(i){spot=i;other=-1;drawMap()}
@@ -151,7 +151,6 @@ $('saveMap').onclick=()=>{
  g.d.forEach((row,i)=>csv.push([i+2,ring(i)+1,...g.pts[i],'S'+g.idx[i],F,limit.toFixed(7),lv[i],row.map((q,j)=>q<=limit?'S'+j:'').filter(Boolean).join('|'),...row.map(x=>x.toFixed(7))].join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='NTN_'+(scene?'45x90':'22x45')+'_F'+F.toFixed(2)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
-$('auditTable').innerHTML=sets.map((g,i)=>{let t=calc(g,1.25);return '<tr><td>'+(i?'稠密 · 20 层':'稀疏 · 40 层')+'</td><td>'+t.limit.toFixed(2)+'</td>'+t.counts.map(n=>'<td>'+num(n)+'</td>').join('')+'</tr>'}).join('');
 const mixed=[5,0,1,8,3,9,0,6,2,4,8,7,0,10,5,3,0,6,1];
 function schedule(load,k,kind){
  const hits=Array(19).fill(0),slots=[];
@@ -188,9 +187,11 @@ const radio=radioLesson();
 let lastWidth=window.innerWidth;
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastWidth){lastWidth=window.innerWidth;draw()}});
 const hopLinks=['hop-scope','hop-evidence','hop-rule','hop-demo'];
-const interferenceLinks=['rf-start','rf-space','rf-active','rf-time','rf-drift','rf-measure'];
+const interferenceLinks=['rf-start','rf-space','rf-active'];
 // Bookmarks from the former demonstration now open the relevant part of the proposal.
-const oldRadioLinks=new Map([['rf-beam','rf-space'],['rf-link','rf-space'],['rf-sum','rf-active']]);
+const oldRadioLinks=new Map([['rf-beam','rf-space'],['rf-link','rf-space'],['rf-sum','rf-active'],['timing','interference'],
+ ['rf-time','interference'],['rf-drift','interference'],['rf-measure','interference'],
+ ['map-distance','mapping'],['map-reference','mapping'],['map-limit','mapping'],['map-meaning','mapping'],['audit','sources']]);
 function lessonPanel(id){
  const k=[lessonIds,gridLinks,assocLinks,hopLinks,interferenceLinks].findIndex(group=>group.includes(id));
  return k>=0?k:id==='planes'?0:slugs.indexOf(id)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>华为多星仿真方法详解 · NTN Lab</title>
-<meta name="description" content="根据华为与海思 R1-2609325 推演两组七星几何与波位映射，结合提案原图解读跳波束和星间干扰测量。">
+<meta name="description" content="根据华为与海思 R1-2609325 推演两组七星几何与波位映射，结合提案原图解读跳波束和星间干扰评估。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="orbit.png">
 <link rel="stylesheet" href="style.css?v=project1">
@@ -17,10 +17,10 @@
 <link rel="stylesheet" href="ground.css?v=angles2">
 <script defer src="ground.js?v=angles2"></script>
 <link rel="stylesheet" href="association.css?v=map3">
-<script defer src="association.js?v=map3"></script>
+<script defer src="association.js?v=map5only"></script>
 <link rel="stylesheet" href="radio.css?v=hw127a">
 <script defer src="radio.js?v=hw127a"></script>
-<script defer src="app.js?v=hw127a"></script>
+<script defer src="app.js?v=focus5"></script>
 <style>
 .kicker{flex-wrap:wrap;row-gap:6px}
 .kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
@@ -34,15 +34,15 @@ footer .equalend{flex-wrap:wrap}
 <header class="sky" id="overview">
  <div class="headline"><div class="wrap toprow">
    <a class="brand" href="#overview"><img src="icon.svg" alt="">NTN <span>Lab</span></a>
-   <nav aria-label="网站导航"><a href="#overview">方法概览</a><a href="#lab">交互推演</a><a href="#audit">复算核对</a><a href="#sources">资料来源</a></nav>
+   <nav aria-label="网站导航"><a href="#overview">方法概览</a><a href="#lab">交互推演</a><a href="#sources">资料来源</a></nav>
    <a class="paper" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i>提案原文</a>
    <button id="menuToggle" class="smallmenu" aria-label="展开导航" aria-expanded="false"><i data-icon="menu"></i></button>
  </div></div>
  <div class="scene">
-   <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325 <a class="companion" href="../qualcomm-multisat/" aria-label="查看高通多星仿真详解">高通篇</a></div>
+   <div class="wrap hero"><div class="kicker">3GPP RAN1 #127 <em></em> R1-2609325 <a class="companion" href="../qualcomm-multisat/?v=focus5" aria-label="查看高通多星仿真详解">高通篇</a></div>
      <h1>华为多星仿真方法详解</h1>
      <p>转动地球，沿轨道找出中央星和六颗邻星，<br class="desktop">逐步推演波位映射，结合华为与海思的提案理解跳波束和星间干扰。</p>
-     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>看七星怎么选</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看七星覆盖</button></div>
+     <div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>看七星怎么选</button><button class="ghost" data-go="2"><i data-icon="layers"></i>查看波位映射</button></div>
    </div>
  </div>
 </header>
@@ -518,6 +518,7 @@ footer .equalend{flex-wrap:wrap}
       <div class="assocLine"><button class="textbutton" id="unitF">F = 1</button><button class="textbutton" id="resetF">恢复提案示例 1.25</button></div>
      </div>
      <p id="assocReason"></p>
+     <button class="textbutton" id="saveMap" hidden><i data-icon="table"></i>导出当前映射 CSV</button>
      <div class="assocMove"><button class="textbutton" id="assocBack">← 上一步</button><button class="bluebtn" id="assocNext"></button></div>
     </div>
    </div>
@@ -527,101 +528,6 @@ footer .equalend{flex-wrap:wrap}
      <button id="samplePoint">第 7 层示例</button><button id="centerPoint">中心 P</button><button id="edgePoint">S0 分区最远点 E</button><button id="boundaryPoint">区域边缘</button>
     </div>
    </div>
-   <div class="groundNav" aria-label="映射推导">
-    <a href="#map-distance">01　斜距和波束方向</a><a href="#map-reference">02　基准距离从哪来</a><a href="#map-limit">03　谁能通过门限</a><a href="#map-meaning">04　关联后做什么</a>
-   </div>
-  </section>
-  <section class="learn assocNotes steps">
-   <div class="stephead" id="map-distance"><span>01</span><h3>从星上看 G，往哪里指？有多远？</h3></div>
-   <p>第 1 节给出卫星坐标，第 2 节给出地面中心坐标。两者都在地心地固坐标系（ECEF）里。将卫星与 G 连成一条直线，就得到一条星地链路。<strong>线段长度是斜距，从卫星指向 G 的方向是波束轴的目标方向。</strong>上一节沿地表走的弧长用于排布波位，这一步用的是空间直线长度。</p>
-   <div class="assocTwo">
-    <div>
-     <h4>坐标相减得到指向，取长度得到斜距</h4>
-     <p>波位编号 i 从 0 开始，卫星编号 j 取 0 到 6。把 G 的坐标写成 bᵢ = (Xᵢ, Yᵢ, Zᵢ)，把卫星 Sⱼ 的坐标写成 sⱼ = (xⱼ, yⱼ, zⱼ)，单位均为 km。从卫星出发，终点减起点得到向量 vⱼᵢ。</p>
-     <div class="math">vⱼᵢ = bᵢ − sⱼ<br>dᵢⱼ = ‖vⱼᵢ‖ = √[(Xᵢ − xⱼ)² + (Yᵢ − yⱼ)² + (Zᵢ − zⱼ)²]<br>uⱼᵢ = vⱼᵢ / dᵢⱼ</div>
-     <p>三个轴互相垂直，所以用勾股定理求长度。再除以自身长度，得到只保留方向的单位向量 uⱼᵢ。它给出地固系中的波束指向。计算天线增益时还需换到星载天线坐标系。</p>
-    </div>
-    <div class="assocWork">
-     <h4>固定 G，换一颗卫星试试</h4>
-     <div class="satbuttons" id="rangeStars" role="group" aria-label="计算这颗星到 G 的斜距"><button>S0</button><button>S1</button><button>S2</button><button>S3</button><button>S4</button><button>S5</button><button>S6</button></div>
-     <div id="rayValues"></div>
-     <p id="slantExample"></p>
-    </div>
-   </div>
-   <div class="stephead" id="map-reference"><span>02</span><h3>为什么先找最近星，再找 S0 的最远点？</h3></div>
-   <p>只用“最近”这个条件，每个波位都能分到一颗星，但看不出两颗星的覆盖范围能重叠多少。华为先用七星的位置划出自然分区，再从中央分区量出一个基准距离 d。这样换一套星座，基准距离也会跟着星间距变化。</p>
-   <div class="assocTwo">
-    <div>
-     <h4>先对每个波位做一次最小值比较</h4>
-     <div class="math">j*(i) = arg min<sub>j = 0,…,6</sub> dᵢⱼ<br>A₀ = { i | j*(i) = 0 }</div>
-     <p>把同一波位的七条斜距放在一起比较。arg min 返回最短那条线对应的卫星编号 j*(i)。把最近星为 S0 的所有波位放在一起，得到初始集合 A₀。精确等距时本页取编号较小者。</p>
-     <h4>然后只在 A₀ 内取一次最大值</h4>
-     <div class="math">d = max<sub>i ∈ A₀</sub> dᵢ₀<br><span id="baseRead"></span></div>
-     <p>把达到最大值的一个波位记为 E。E 是地面上的波位中心。用 S0 到 E 的斜距作基准，就能在 F = 1 时保留 S0 原分区内的全部中心。直接拿全图最远的点来算，会把本来靠近邻星的外圈波位也算进 S0 的基准范围。</p>
-    </div>
-    <figure class="assocCut">
-     <div class="assocLine"><b>沿 S0、P、E 所在的平面切开</b><span>局部截面</span></div>
-     <div id="refCut"></div>
-     <figcaption id="refLegend"></figcaption>
-     <div class="param"><label for="cutF">拖动 F，看门限落点 T 怎么移动</label><output id="cutFValue" for="cutF"></output></div>
-     <input id="cutF" type="range" step=".01" min="1" max="1.5" value="1.25">
-     <div class="assocLine"><button id="cutOne" class="textbutton">让 T 回到 E</button><button id="cutReset" class="textbutton">恢复 F = 1.25</button></div>
-    </figure>
-   </div>
-   <p class="insight" id="thresholdExample"></p>
-   <details><summary>25 km、600 km、d 和门限各量在哪里？为什么放宽 25% 后地面半径不会同步增大 25%？</summary>
-    <div class="detailbody">
-     <p>25 km 是一个小六边形中心到顶点的参考半径。600 km 是中央星 S0 到星下点 P 的高度 h。d 是 S0 到初始边界波位 E 的斜距。乘上 F 后的 d<sub>th</sub> 是 S0 到门限落点 T 的斜距。T 可以落在两个网格中心之间。</p>
-     <p>把局部截面向下延伸到地心 O。三角形 OS0T 的三条边长已知，OS0 = R<sub>E</sub> + h，OT = R<sub>E</sub>，S0T = d<sub>th</sub>。用余弦定理求出 P 和 T 所对的地心角 β，再用上一节的弧长公式换回地面距离。这里 R<sub>E</sub> = 6,378 km。</p>
-     <div class="math">β = arccos { [(R<sub>E</sub> + h)² + R<sub>E</sub>² − d<sub>th</sub>²] / [2R<sub>E</sub>(R<sub>E</sub> + h)] }<br>弧 PT 长度 = R<sub>E</sub> β　（β 用弧度）<br><span id="arcChange"></span></div>
-     <p>这个截面用于解释门限在地球表面圈出多大范围。实际判定直接比较各波位的三维斜距，保留附件坐标精度。</p>
-    </div>
-   </details>
-   <div class="stephead" id="map-limit"><span>03</span><h3>用同一条门限，重新判断七颗星</h3></div>
-   <p>现在回到 G。让所有卫星使用同一个斜距上限 d<sub>th</sub> = F × d。每颗星独立比较一次，小于或等于门限就入选。这里 F 是无量纲的覆盖重叠因子，提案取 F ≥ 1，图 20 用 1.25。滑块上限 1.50 仅用于演示。</p>
-   <div class="assocTwo decision">
-    <div>
-     <h4 id="pointTitle"></h4><p class="mini" id="localScene"></p>
-     <div class="picks" id="checkPicks" role="group" aria-label="切换波位并比较斜距"><button>第 7 层示例</button><button>中心 P</button><button>最远点 E</button><button>区域边缘</button></div>
-     <div class="param"><label for="barF">覆盖重叠因子 F</label><output id="barFValue" for="barF"></output></div>
-     <input id="barF" type="range" step=".01" min="1" max="1.5" value="1.25">
-     <div class="assocLine"><button id="barOne" class="textbutton">F = 1</button><button id="barReset" class="textbutton">恢复 F = 1.25</button></div>
-     <div class="math" id="thEq"></div>
-     <p id="pointReadout" aria-live="polite"></p>
-     <button class="bluebtn" id="nextAssociation"></button>
-    </div>
-    <div class="assocWork">
-     <h4>从近到远排好，看哪几条线达标</h4>
-     <p class="mini">橙线是共同门限，绿色条是已入选的卫星。</p>
-     <div id="bars" class="barset"></div>
-     <p id="nextReason" class="mini"></p>
-    </div>
-   </div>
-   <p class="insight" id="fContrast"></p>
-   <details><summary>为什么 F = 1 时也会有重叠，甚至有的波位一颗星都选不到？</summary><div class="detailbody">
-    <p>最近星分区的边界由相邻卫星共同决定。按相同斜距截出的范围在理想球面上是以各星下点为中心的圆形区域。这些区域叠在一起，边界不会刚好拼成原来的分区。</p>
-    <p id="gapsExplained"></p>
-    <p>本页对全部七颗星重新比较，不强制保留最近星，也不截断候选星数量。零颗表示在这组七星和当前门限下没有中心映射，无法据此认定真实系统在此没有信号。</p>
-   </div></details>
-   <div class="stephead" id="map-meaning"><span>04</span><h3>把同一组结果，从地面和星上各读一次</h3></div>
-   <p>想象每次通过门限，就从卫星到波位画一条线。固定地面一点，数连到它的卫星。固定一颗卫星，数它能够指向的地面波位。两种读法用的是同一批线。</p>
-   <div class="assocTwo assocRead">
-    <div><h4>从 G 看，哪些星是候选？</h4><div class="math">Cᵢ = { j | dᵢⱼ ≤ d<sub>th</sub> }</div><p id="directionExample"></p><button class="textbutton" id="showMany">在全图看候选星数量 ↑</button></div>
-    <div><h4>从一颗星看，哪些波位组成它的覆盖范围？</h4><div class="math">Bⱼ = { i | dᵢⱼ ≤ d<sub>th</sub> }</div><p id="satRead"></p><button class="textbutton" id="showOne"></button></div>
-   </div>
-   <div class="assocLine"><strong id="statTitle"></strong><button class="textbutton" id="saveMap"><i data-icon="table"></i>导出当前映射 CSV</button></div>
-   <div class="numbers"><div><small>波位总数</small><b id="nTotal"></b></div><div><small>多星可选占比</small><b id="overlap"></b></div><div><small>无候选星</small><b id="nocand"></b></div></div>
-   <div id="mapLegend" class="legend"></div>
-   <p id="statNote" class="mini"></p>
-   <details><summary>按附件行号定位其他波位</summary><div class="detailbody">
-    <p>波位编号 i 从 0 起，附件第一张表第 1 行是标题，第 i + 2 行对应波位 i。选择后会回到七星叠加图。</p>
-    <div class="rowjump"><label for="rownum">附件行号</label><input type="number" min="2" max="4682" value="93" id="rownum" required><button id="chooseRow" class="bluebtn">定位到图上</button></div>
-   </div></details>
-   <h4>到这一步，仿真还缺哪些决定？</h4>
-   <p><strong>候选映射</strong>给每颗星一组可以瞄准的中心，集合中所有六边形合在一起就是这里所说的卫星覆盖范围（footprint）。卫星移动时，固定地面网格不动，用新星位重新计算距离和映射。</p>
-   <p><strong>终端关联</strong>决定一个具体用户由谁服务。会议纪要草案中，用户设备（UE）按参考信号接收功率（RSRP）关联。用户可以偏离六边形中心，接收功率也受波束增益等因素影响，因此仿真中还要根据终端处的接收功率选择服务小区。</p>
-   <p><strong>波束激活</strong>决定当前时刻哪些方向真正发射。即使两颗卫星都能指向 G，也要结合调度、时频资源和天线增益，才能算终端收到的干扰。下一节先统计每颗卫星的候选总数，再用局部示例解释如何分配点亮时间。</p>
-   <p class="mini">依据华为、海思 R1-2609325 的 Proposal 32、33 和图 20，以及 RAN1 #127 会议纪要草案第 10.7.1 节。图中使用附件的 25 km 波位网格与两套七星坐标。数值、门限截面和临界 F 均为本页复算。稠密场景只取原图黑框对应的 20 层。与原图的差异见<a href="#audit">复算核对</a>。</p>
   </section>
  </article>
  <article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
@@ -670,7 +576,7 @@ footer .equalend{flex-wrap:wrap}
    <div class="rfFlow">
     <div><b>1　找可用波位</b><p>对卫星 j，从上一节的集合 Bⱼ 开始。Mⱼ = |Bⱼ| 是候选总数。每个地面格只撒一次用户，多星重叠时也不重复生成。先确定用户由谁服务，再统计各星的待发业务。</p></div>
     <div><b>2　分配波束与时间</b><p>固定轮询按预定顺序反复访问。华为倾向按用户分布、业务量、负载和服务要求动态选窄波束，并调整每束服务时长。低负载波位可以少发或静默，资源可以向热点倾斜。</p></div>
-    <div><b>3　检查同频冲突</b><p>可协调邻星的跳波束图案，减少重叠区同频波束同时工作。华为建议按各时刻实际激活的波束评估干扰。下一节结合提案原图说明终端何时测量、网络如何协调。</p></div>
+    <div><b>3　检查同频冲突</b><p>可协调邻星的跳波束图案，减少重叠区同频波束同时工作。华为建议按各时刻实际激活的波束评估干扰。下一节结合提案图 5，说明一颗邻星会对哪些波位产生干扰。</p></div>
    </div>
    <p class="insight"><strong>华为给了调度原则。</strong>图 20 后的正文倾向动态跳波束，Proposal 33 建议评估动态激活，Proposal 35 同时保留静态和动态选项。未给出唯一排序公式、固定驻留时长、逐星激活序列或干扰门限。#127 纪要草案把波束占空比和频率复用因子列为各公司报告项。</p>
    <details><summary>公共信号、窄波束开关和星位更新各受什么约束？</summary><div class="detailbody">
@@ -716,10 +622,10 @@ footer .equalend{flex-wrap:wrap}
  <article role="tabpanel" id="p4" aria-labelledby="t4" hidden>
   <section class="rf" id="rf-start">
    <div class="tag">R1-2609325 <span>华为、海思 · RAN1 #127</span></div>
-   <h2>星间干扰如何评估，终端又该在何时测量？</h2>
-   <p class="assocLead">华为建议在仿真中按<strong>每个时刻实际激活的波束</strong>评估干扰。在终端侧，邻星信号可能比服务星信号晚到，测量时机还要考虑<strong>相对传播时延、频偏及其变化</strong>。</p>
+   <h2>哪些波束会在同一时刻造成星间干扰？</h2>
+   <p class="assocLead">华为建议在仿真中按<strong>每个时刻实际激活的波束</strong>评估干扰。先看邻星同频波束落在地面的哪个范围，再检查这个时刻哪些波束正在发射。</p>
    <div class="groundNav" aria-label="星间干扰章节">
-    <a href="#rf-space">01　空间分布</a><a href="#rf-active">02　激活与评估</a><a href="#rf-time">03　测量时机</a><a href="#rf-drift">04　漂移调整</a><a href="#rf-measure">05　上报与协调</a>
+    <a href="#rf-space">01　空间分布</a><a href="#rf-active">02　激活与评估</a>
    </div>
   </section>
   <section class="imBlock" id="rf-space">
@@ -752,68 +658,12 @@ footer .equalend{flex-wrap:wrap}
     <p><a class="imLink" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener">查看 #126bis 提案原文（ZIP）↗</a></p>
    </div></details>
   </section>
-  <section class="imBlock" id="rf-time">
-   <div class="stephead"><span>03</span><h3>按服务星的时序测量，为什么可能错过邻星干扰？</h3></div>
-   <div class="imPair">
-    <figure>
-     <button class="zoom" data-img="original6.png" aria-label="放大图 6 相对传播时延与测量时机"><img loading="lazy" src="original6.png" width="1764" height="1102" alt="图 6，服务信道测量位于 n 加 X ch，邻星干扰晚到 Δ，干扰测量机会相应后移"><i data-icon="expand"></i></button>
-     <figcaption>图 6　邻星信号晚到时的干扰测量资源配置 <a href="original6.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
-    </figure>
-    <div>
-     <p class="imSource">图 6　·　Proposal 11</p>
-     <h4>沿着图中的时间轴看两个时机</h4>
-     <p>终端（UE）在 <var>n</var> + <var>X</var><sub>ch</sub> 测量服务信道。图中的邻星干扰晚到 Δ，如果干扰测量资源只跟随服务信道测量时序，UE 可能错过邻星信号。</p>
-     <div class="imEq"><var>X</var><sub>int</sub> = <var>X</var><sub>ch</sub> + Δ</div>
-     <p>图中以时隙 <var>n</var> 为参考。<var>X</var><sub>ch</sub> 是服务信道测量偏移，Δ 是两星到该 UE 的相对传播时延。<var>X</var><sub>int</sub> 是干扰测量偏移，对应图中右侧的测量时机。</p>
-    </div>
-   </div>
-   <p>华为建议网络配置候选干扰测量资源（CSI-IM）或零功率信道状态信息参考信号（ZP CSI-RS）资源，在需要时按相对传播时延选择并激活合适的资源或时机，同时考虑相对频偏。与非零功率 CSI-RS 的关联为 UE 提供接收波束方向的准共址（QCL）假设。</p>
-   <details><summary>查看 Proposal 11 英文原文</summary><div class="detailbody"><p lang="en">Proposal 11: RAN1 should study beam-level inter-satellite interference measurement and report considering the relative propagation delay and frequency offset between the serving and interfering satellites to assist with coordinated multi-satellite dynamic beam hopping in LEO constellations.</p></div></details>
-  </section>
-  <section class="imBlock" id="rf-drift">
-   <div class="stephead"><span>04</span><h3>初次对齐后，为什么还要调整后续测量时机？</h3></div>
-   <p class="imSource">图 7　·　Proposal 12</p>
-   <p>卫星移动会改变两条传播路径的时延差。对于周期性或半持续的 CSI-IM，首次测量即使正好遇到干扰，后续测量也可能逐渐偏离干扰到达时刻。</p>
-   <figure class="imWide">
-    <button class="zoom" data-img="original7.png" aria-label="放大图 7 周期测量的累计时差与漂移调整"><img loading="lazy" src="original7.png" width="1424" height="367" alt="图 7，第一行按初始时延配置测量，中间一行显示实际干扰到达，最下一行按漂移率调整测量时机"><i data-icon="expand"></i></button>
-    <figcaption>图 7　沿同一列从上往下看初始配置、实际到达和调整后的时机 <a href="original7.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption>
-   </figure>
-   <dl class="imList">
-    <div><dt>上排 · 固定初始时差</dt><dd>图中第 <var>q</var> 个周期的参考时刻为 <var>t</var><sub>q</sub> = <var>t</var><sub>0</sub> + <var>qP</var>，其中 <var>P</var> 为周期，<var>q</var> 从 0 开始。红色虚框沿用初始时差 Δτ(<var>t</var><sub>0</sub>)，即初始时刻干扰星到 UE 的时延减去服务星到 UE 的时延。</dd></div>
-    <div><dt>中排 · 实际到达</dt><dd>两星的相对传播时延变为 Δτ(<var>t</var><sub>q</sub>)。图中累计时差 <var>e</var><sub>q</sub> = Δτ(<var>t</var><sub>q</sub>) − Δτ(<var>t</var><sub>0</sub>)。示例中干扰越来越晚到，与初始测量安排逐渐错开。</dd></div>
-    <div><dt>下排 · 跟踪漂移</dt><dd>图 7 用相对时延漂移率预测第 <var>q</var> 次测量时的时差。<div class="imEq">Δτ̂<sub>q</sub> = Δτ(<var>t</var><sub>0</sub>) + (<var>t</var><sub>q</sub> − <var>t</var><sub>0</sub>) Δτ̇</div>Δτ̂<sub>q</sub> 是预计时差，括号中为经过的时间，Δτ̇ 是相对时延漂移率。漂移率为正时推迟测量，为负时提前测量。华为建议根据网络提供的相对定时、频率及漂移参数调整测量时机，并在适用时调整频率。</dd></div>
-   </dl>
-   <details><summary>查看 Proposal 12 英文原文</summary><div class="detailbody"><p lang="en">Proposal 12: RAN1 should study drift-aware adjustment of periodic/semi-persistent interference measurement resources to account for time-varying relative propagation delay and frequency offset between the serving and interfering satellites.</p></div></details>
-  </section>
-  <section class="imBlock" id="rf-measure">
-   <div class="stephead"><span>05</span><h3>网络怎样用测量结果协调跳波束？</h3></div>
-   <p class="imSource">图 5、6 后的正文　·　Proposal 11</p>
-   <p>物理层信干噪比（L1-SINR）能反映单个 UE 的服务波束质量，但对各波束之间的干扰关系提供的信息有限。多星场景中，网络需要更明确的波束级干扰信息来协调跳波束。</p>
-   <p>华为建议 UE 将干扰指示与所选的<strong>测量资源和测量时机</strong>关联上报，补充信道质量指示（CQI）和 L1-SINR。网络据此可以协调不同卫星的跳波束图案，减少重叠区域内同频波束同时激活的机会，也可以在强干扰波位或区域采用更高的频率复用因子。</p>
-   <p class="insight"><strong>图 6、7 说明测量时机如何调整。</strong>提案没有给出不同测量方法的误差或增益对比，也未指定终端必须采用哪一种 FFT 窗口。</p>
-   <a class="imLink" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener">华为、海思 R1-2609325　·　提案原文及附件（ZIP）↗</a>
-  </section>
  </article>
  <div class="pagefoot"><button id="prev" class="plain"></button><button class="bluebtn" id="next"></button></div>
  </div>
 </div>
-<section id="audit" class="audit">
- <div class="wrap">
-  <div class="tag">复算核对 <span>R1-2609325 · Table 10</span></div>
-  <h2>按正文公式，能完全复现原图吗？</h2>
-  <p class="lead">使用相同的重叠因子 F = 1.25，比较华为提供的覆盖示意与按附件坐标得到的结果。下方固定为七星基线，不随上方滑块改变。</p>
-  <div class="pair">
-    <figure><button class="zoom" data-img="original18.png" aria-label="放大稀疏星座原图"><img loading="lazy" src="original18.png" alt="华为 22 × 45 星座覆盖原图"><i data-icon="expand"></i></button><figcaption>华为原图 · 稀疏星座，40 层</figcaption></figure>
-    <figure><button class="zoom" data-img="original19.png" aria-label="放大稠密星座原图"><img loading="lazy" src="original19.png" alt="华为 45 × 90 星座覆盖原图"><i data-icon="expand"></i></button><figcaption>华为原图 · 稠密星座，黑框对应七星范围</figcaption></figure>
-  </div>
-  <p class="mini">原图以绿、蓝、红分别表示 1、2、3 星覆盖。右图使用相同的 40 层区域展示更多卫星，黑框内才是提案选取的 20 层七星区域。上方交互图另设了无候选星及 4 星以上分类。</p>
-  <div class="tableouter"><table><thead><tr><th>独立复算</th><th>门限 / km</th><th>无候选</th><th>1 星</th><th>2 星</th><th>3 星</th><th>≥ 4 星</th></tr></thead><tbody id="auditTable"></tbody></table></div>
-  <p>稀疏星座的外两圈有 22 个波位超出了共同门限。稠密星座在 20 层内有 333 个波位同时满足至少四颗卫星的门限。原图和正文不足以确定差异来自何种处理。复现时应先核实距离定义、入选星集、边界处理及是否限制关联数量。</p>
-  <details><summary>查看复算假设、仿真校准和会议结论</summary><div class="detailbody"><p><strong>坐标与顺序</strong>　附件第一张表给出 4,681 个波位中心。中心占第 2 行，后续按环排列，20 层使用前 1,141 个数据点。其余两张表包含 19 和 61 颗候选星。以表 10 确认七星编号，计算保留附件坐标精度。</p><p><strong>基线校准</strong>　华为提议先以卫星接入节点和终端各自的单天线阵元计算耦合损耗与几何指标，关闭波束赋形增益，再引入阵列、调度与业务负载进行系统级评估。</p><p><strong>会议结论</strong>　#127 会议纪要草案记录了七星、地球球面均匀六边形区域、固定布局、按 RSRP 关联以及 0 dB 切换余量等假设。卫星位置、区域间距、最小仰角、复用因子与波束占空比由公司报告。两套星座、25 km 半径和 F = 1.25 是华为的示例。</p></div></details>
- </div>
-</section>
-<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置，附录给出地面波位生成方法。两角构造、投影动画、球面插值图解和局部调度分数为本页推导与演示。星间干扰一节采用华为与海思提案中的图 5、6、7 及正文。</p>
- <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 11–16、30–35，图 5–9、20，表 1–3、10，LBT.xlsx 及卫星坐标附件</small></span><b>ZIP</b></a>
+<section id="sources" class="wrap sources"><h2>资料来源</h2><p class="mini">表 10 和附件提供卫星位置，附录给出地面波位生成方法。两角构造、投影动画、球面插值图解和局部调度分数为本页推导与演示。星间干扰一节采用华为与海思提案中的图 5 及正文。</p>
+ <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2609325.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2609325 · 华为、海思</strong><small>RAN1 #127，10.7.1。提议 30–35，图 5、16、18、20，表 1–3、10，LBT.xlsx 及卫星坐标附件</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_126b/Docs/R1-2607480.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2607480 · 前次提案</strong><small>RAN1 #126bis，提议 29、表 9 载荷参数及注 4 的波束间干扰建模假设</small></span><b>ZIP</b></a>
  <a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 会议纪要草案 v0.2.0</strong><small>第 10.7.1 节，6GR NTN 多星系统级仿真假设</small></span><b>ZIP</b></a>
  <a href="https://math.umd.edu/~immortal/MATH431/book/ch_quaternions.pdf#page=31" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>University of Maryland · Spherical Linear Interpolation</strong><small>球面线性插值的几何构造与正弦权重</small></span><b>PDF</b></a>
@@ -823,7 +673,7 @@ footer .equalend{flex-wrap:wrap}
  <a href="https://help.agi.com/stk/Content/stk/tools-12.htm" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>STK · Walker 星座参数</strong><small>对照理解轨道面分布与相位。这些参数不代表华为选择了某种 Walker 构型。</small></span><b>网页</b></a>
 </section>
 </main>
-<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../qualcomm-multisat/">高通多星仿真详解</a><a href="#overview">返回顶部</a></div></footer>
+<footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../qualcomm-multisat/?v=focus5">高通多星仿真详解</a><a href="#overview">返回顶部</a></div></footer>
 <dialog id="lightbox"><form method="dialog"><button aria-label="关闭原图">关闭</button></form><img alt="华为提案覆盖原图" id="full"></dialog>
 <noscript>请启用 JavaScript，以使用逐步推演和坐标复算功能。</noscript>
 </body></html>

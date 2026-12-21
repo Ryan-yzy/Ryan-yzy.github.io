@@ -21,7 +21,7 @@ const L30=R*(Math.acos(R/H*cos(pi/6))-pi/6),elev=s=>atan2(H*cos(s/R)-R,H*sin(s/R
 const teal='#008488',blue='#176ac3',amber='#d97818',navy='#153854',grey='#557088'
 const txt=(id,v)=>$(id).textContent=v,html=(id,v)=>$(id).innerHTML=v,fmt=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),num=v=>fmt(v,0),seq=n=>Array.from({length:n},(_,i)=>i)
 const is126=document.body.dataset.edition==='126bis'
-const S={tab:0,old:is126,n:is126?4:30,step:0,sat:1,uv:0,round:0,align:0,cell:[4,0]}
+const S={tab:0,old:is126,n:is126?4:30,step:0,sat:1,cell:[4,0]}
 const D=()=>S.old?200:25.58, ref=()=>S.old?4:30, nreg=n=>1+3*n*(n+1),corner=(n,d)=>d*sqrt(n*n+n+1/3)
 const polar=(i,r,x=0,y=0,offset=0)=>[x+r*cos(i*pi/3+offset),y+r*sin(i*pi/3+offset)]
 const xy=(q,r,d=1)=>[(q+r/2)*d,r*rt/2*d],hx=(q,r)=>max(abs(q),abs(r),abs(q+r))
@@ -242,52 +242,25 @@ map.onpointerup=e=>{if(drag&&hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
 }drag=null}
 map.onpointercancel=()=>drag=null
 map.onkeydown=e=>{if(e.key==='Enter')return setView(0);if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=(e.key==='ArrowRight')*.12-(e.key==='ArrowLeft')*.12;pitch=max(.3,min(pi/2,pitch+(e.key==='ArrowUp')*.08-(e.key==='ArrowDown')*.08));press('camera',-1);drawSat()}
-function uvCells(round){
- let out=[],limit=R/H*cos(pi/6),step=round ? .043 : .025*rt
- for(let q=-26;q<=26;q++)for(let r=-26;r<=26;r++){
-  let [u,v]=xy(q,r,step),rho=hypot(u,v)
-  if(rho>limit)continue
-  const L=H*sqrt(1-rho*rho)-sqrt(R*R-H*H*rho*rho),arc=R*Math.asin(L*rho/R)
-  out.push({u,v,rho,arc,extra:hypot(...xy(q,r,.025*rt))>limit})
- }
- return out
-}
-function drawUV(){
- const g=setup('uvMap');if(!g)return
- const {w,h,ctx,text,path,mark}=g, cx=w/2,cy=h/2-2,radius=min(cx,cy)-27,lim=R/H*cos(pi/6),cells=uvCells(S.round)
- const circ=(r,c,thick)=>{ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=thick;ctx.arc(cx,cy,r,0,2*pi);ctx.stroke()}
- for(let i=1;i<4;i++)circ(radius*i/4,'#c8dfee',1)
- for(let i=0;i<6;i++)path([polar(i,radius,cx,cy),polar(i+3,radius,cx,cy)],'#ccdfec',.8)
- ctx.setLineDash([4,4]);circ(radius,teal,1.25);ctx.setLineDash([])
- cells.forEach(({u,v,rho,arc,extra})=>{
-  const k=rho===0?0:radius*(S.uv?arc/L30/rho:1/lim)
-  mark([cx+u*k,cy-v*k],(extra?1.9:1)*min(2.8,radius*.014),extra?'#f38b2d':teal)
- })
- text([cx,cy-radius-9],S.uv?'853.47 km':'v = 0.79149',grey,13)
- text([cx,cy+radius+21],S.uv?'地表弧长 (km)':'u',grey,14)
- stats('uvStats',[['UV 间距',S.round?'0.043':'0.043301…'],['窄波位',num(cells.length)],['较原文',S.round?'+'+(cells.length-1213):'一致']])
- txt('uvMsg',S.round?'稍微缩小中心距，有 24 个边缘中心进入 30° 边界。提案没有报告 1,237 束，这是本页的舍入对照。':'保留 0.025 × √3，按波束中心的最低仰角裁剪，恰好复现高通图 7-4 对应的 1,213 个窄波位。')
-}
-if(!is126){
-group('precision',i=>{S.round=i;drawUV()});group('uvView',i=>{S.uv=i;drawUV()})
-const grouping=[[37,1],[27,6],[19,12],[12,18],[7,36],[3,78],[1,84]]
-html('groups',`<div class="countrow"><span>每组窄束</span><span></span><span>组数</span><span>窄束总数</span></div>`+grouping.map(([b,n])=>`<div class="countrow"><span>${b}</span><i style="width:${n/84*100}%"></i><span>${n}</span><span>${b*n}</span></div>`).join('')+`<div class="countrow"><span>合计</span><span></span><span>235</span><span>1,213</span></div>`)
 
-
-}
 function replica(){
  const p=+$('rx').value;value('rx',p,' dBm')
- const vv=[[p,-88,-94,-109,-107,-100],[-92,-103,-89,-96,-100,-106],[-103,-84,-99,-91,-93,-107]]
- let matrix='<div class="rsrow"><b>小区</b>'+seq(6).map(i=>`<b>S${i+1}</b>`).join('')+'</div>',rows=''
+ const vv=[[p,-88,-94],[-92,-103,-89]]
+ let matrix='',rows=''
  vv.forEach((row,i)=>{
-  const win=row.indexOf(max(...row))
-  matrix+=`<div class="rsrow"><b>${'ABC'[i]}</b>`+row.map((p,j)=>`<span class="${j===win?'on':''}">${p}</span>`).join('')+'</div>'
-  rows+=`<div class="rscell"><span>小区 ${'ABC'[i]}</span><strong>保留 S${win+1}</strong><span>${row[win]} dBm</span></div>`
+  const name=i?'B':'A',win=row.indexOf(max(...row))
+  matrix+=`<div class="copyRow"><b>小区 ${name}</b>`+row.map((x,j)=>`<span class="${j===win?'picked':''}"><small>${name}${j+1}</small><strong>${String(x).replace('-','−')}</strong><small>${j===win?'✓ 保留':'不选'}</small></span>`).join('')+'</div>'
+  rows+=`<div class="rscell"><span>小区 ${name}</span><strong>保留 ${name}${win+1}</strong><span>${String(row[win]).replace('-','−')} dBm</span></div>`
  })
  html('matrix',matrix);html('winners',rows)
+ txt('whyPicked',p===-88?'A1 和 A2 同为 −88 dBm。原表未规定并列时怎样选，本例取编号靠前的 A1。B 仍选 B3。':(p>-88?'A1 高于 A2 的 −88 dBm，所以选 A1。':'A2 的 −88 dBm 高于 A1 和 A3，所以选 A2。')+'B 组的三个数没有变化，仍选 B3。')
 }
-if(!is126){$('rx').oninput=replica;$('resetRx').onclick=()=>{$('rx').value=-96;replica()}
+if(!is126){
+ $('rx').oninput=replica
+ $('resetRx').onclick=()=>{$('rx').value=-96;replica()}
+ $('raiseRx').onclick=()=>{$('rx').value=-85;replica()}
 }
+
 function gateData(q,r,w){
  const ds=coords(4).slice(1).map(([a,b])=>hx(a-q,b-r)),stars=[]
  ds.forEach((d,i)=>{if(d>=5&&d<=4+w)stars.push(i+1)})
@@ -319,26 +292,7 @@ if(is126){
 $('gate').onclick=e=>{const el=e.target.closest('[data-pair]');if(el){S.cell=el.dataset.pair.split(',').map(Number);gate()}}
 group('gateDemo',i=>{S.cell=targetCells[i];gate()});$('w').oninput=gate
 }
-function timing(){
- let d=+$('shift').value,o=S.align?d:0,t=max(0,1-abs(d-o)),x=v=>214+v*132
- value('shift',d,'',2)
- let z=''
- for(let i=-1.5;i<=2.5;i+=.5){
-  z+=line(x(i),53,x(i),322,i===0||i===1?'#86a0b6':'#c7d7e6',1.25,'5 4')+label(x(i),349,i===0?'0':i+'T',grey,15)
- }
- ;[['服务星参考窗口',0,blue],['邻星信号到达',d,amber],['实际观测窗口',o,blue]].forEach(([name,v,c],i)=>{
-  let y=55+100*i
-  z+=label(16,y-15,name,navy,18,'start')+`<rect x="${x(v)}" y="${y}" width="132" height="36" rx="4" fill="${c}23" stroke="${c}" stroke-width="1.8"/>`
-  if(i&&t)z+=`<rect x="${x(max(d,o))}" y="${y}" width="${132*t}" height="36" fill="${teal}a0" rx="2"/>`
- })
- z+=line(10,322,550,322,grey,1.2)
- svg('timing',560,365,'服务星与邻星接收时序',z)
- stats('timeStats',[['窗口移动量',o.toFixed(2),'T'],['时间交叠率',Math.round(t*100)+'%']])
- txt('timeMsg',d===0?'相对时延为零，两种观测位置重合。':S.align?'本例按已知时延平移，邻星信号完全落入窗口。是否仍能满足服务星的静默条件需要另外检查。':'服务星窗口保持原位。改变 Δτ 可以看到观测窗口和邻星这段信号逐渐错开。')
-}
-group('align',i=>{S.align=i;timing()});$('shift').oninput=timing
-
-const chapters=['grid','seven','beams','users','interference','measurement']
+const chapters=['grid','seven','beams','users','interference' ]
 const alternate=document.querySelector('[data-related]')
 const otherPage=alternate.getAttribute('href')
 let sampleMode=0, batch=0
@@ -377,8 +331,8 @@ function showTab(i,scroll=true){
  const chapterName=j=>$('t'+j).getAttribute('aria-label')
  $('prev').hidden=i===0
  txt('prev',i?'上一节 · '+chapterName(i-1):'')
- txt('next',i<5?'下一节 · '+chapterName(i+1):'查看仿真步骤')
- ;[renderGround,renderSat,()=>{aim();if(S.old)assign();else drawUV()},scatter,S.old?gate:replica,timing][i]()
+ txt('next',i<chapters.length-1?'下一节 · '+chapterName(i+1):'查看仿真步骤')
+ ;[renderGround,renderSat,()=>{aim();if(S.old)assign()},scatter,S.old?gate:replica][i]()
  const fragment='#'+chapters[i]
  alternate.href=otherPage+fragment
  if(scroll){
@@ -390,11 +344,11 @@ all('[data-go],[data-view]').forEach(b=>b.onclick=()=>showTab(Number(b.dataset.v
 all('[role=tab]').forEach((b,i)=>b.onkeydown=e=>{
  if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
  e.preventDefault()
- let j=e.key==='Home'?0:e.key==='End'?5:(i+(e.key==='ArrowRight'?1:5))%6
+ let j=e.key==='Home'?0:e.key==='End'?chapters.length-1:(i+(e.key==='ArrowRight'?1:-1)+chapters.length)%chapters.length
  showTab(j);$('t'+j).focus({preventScroll:true})
 })
 $('prev').onclick=()=>showTab(S.tab-1)
-$('next').onclick=()=>S.tab<5?showTab(S.tab+1):$('audit').scrollIntoView()
+$('next').onclick=()=>S.tab<chapters.length-1?showTab(S.tab+1):$('audit').scrollIntoView()
 
 const menu=document.querySelector('.toprow nav')
 function openMenu(yes){menu.classList.toggle('open',yes);$('menuToggle').setAttribute('aria-expanded',yes)}
@@ -404,10 +358,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)})
 all('.zoom').forEach(el=>el.onclick=()=>{let img=el.querySelector('img');$('full').src=img.src;$('full').alt=img.alt;$('lightbox').showModal()})
 $('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('lightbox').close()}
 
-window.onresize=()=>{if(S.tab===1)drawSat();if(S.tab===2&&!S.old)drawUV()}
+window.onresize=()=>{if(S.tab===1)drawSat()}
 function fromUrl(){
  const id=location.hash.slice(1),i=chapters.indexOf(id)
- if(id==='beamAssignment'||id==='narrowLayout'){
+ if(id==='measurement'){showTab(4);return}
+ if(id==='narrowLayout'){showTab(2);return}
+ if(id==='beamAssignment'){
   if(!$(id)){location.replace(otherPage+'#'+id);return}
   showTab(2,false)
   $(id).scrollIntoView({block:'start',behavior:'instant'})
