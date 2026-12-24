@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七星仿真方法 · 从单星覆盖到 UE 关联 | NTN Lab</title>
+<meta name="description" content="从最低仰角和地面波位出发，推导六颗邻星的星下点与卫星位置，在共同地面网格上撒点并按 RSRP 选择服务波束。">
+<link rel="icon" href="../qualcomm-multisat/icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="../qualcomm-multisat/orbit.png">
+<link rel="stylesheet" href="../qualcomm-multisat/style.css?v=focus5">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="model.js?v=1"></script>
+<script defer src="figures.js?v=1"></script>
+<script defer src="guide.js?v=1"></script>
+</head><body><header class="sky" id="overview">
+ <div class="headline"><div class="wrap toprow">
+   <a class="brand" href="#overview"><img src="../qualcomm-multisat/icon.svg" alt="">NTN <span>Lab</span></a>
+   <nav aria-label="网站导航"><a href="#overview">方法概览</a><a href="#lab">交互推演</a><a href="#audit">仿真步骤</a><a href="#sources">资料来源</a></nav>
+   <a class="paper" href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" target="_blank" rel="noopener"><i data-icon="file"></i>会议纪要</a>
+   <button id="menuToggle" class="smallmenu" aria-label="展开导航" aria-expanded="false"><i data-icon="menu"></i></button>
+ </div></div>
+ 
+<div class="scene"><div class="wrap hero">
+<div class="kicker">3GPP RAN1 #127 <em></em> NTN 仿真方案 <a class="companion" href="../qualcomm-multisat/126bis.html">高通 #126bis</a></div>
+<h1>七星仿真方法</h1><p>在单星覆盖圈内排出地面波位，推导七颗卫星的位置，<br class="desktop">再看同一区域的用户为什么会选中不同的服务星。</p>
+<div class="heroactions"><button class="primary" data-go="0"><i data-icon="play"></i>开始推演</button><button class="ghost" data-go="3"><i data-icon="sat"></i>查看七星位置</button></div>
+</div></div></header>
+<main><div id="lab"><div class="chapbar"><div class="wrap editions">
+<div class="tabs" role="tablist" aria-label="仿真流程"><button role="tab" data-go="0" id="t0" aria-selected="true" aria-controls="p0" aria-label="单星覆盖"><i data-icon="signal"></i><span>单星覆盖</span><b>覆盖</b></button><button role="tab" data-go="1" id="t1" aria-selected="false" aria-controls="p1" aria-label="单星波位"><i data-icon="grid"></i><span>单星波位</span><b>波位</b></button><button role="tab" data-go="2" id="t2" aria-selected="false" aria-controls="p2" aria-label="七个星下点"><i data-icon="layers"></i><span>七个星下点</span><b>星下点</b></button><button role="tab" data-go="3" id="t3" aria-selected="false" aria-controls="p3" aria-label="卫星位置"><i data-icon="sat"></i><span>卫星位置</span><b>星位</b></button><button role="tab" data-go="4" id="t4" aria-selected="false" aria-controls="p4" aria-label="撒点与关联"><i data-icon="users"></i><span>撒点与关联</span><b>关联</b></button></div></div></div><div class="wrap flow"><div id="changed" hidden></div>
+<article role="tabpanel" id="p0" aria-labelledby="t0" >
+<section>
+<div class="heading"><div><div class="tag">01 / 05 <span>最低仰角与地球曲率</span></div><h2>从卫星向外看，地面服务范围有多大？</h2></div></div>
+<p class="lead">先选定参考星 S₀ 的星下点 P₀。沿地表从 P₀ 向外走，卫星在天空中的仰角逐渐变小。到达最低仰角的位置 Q₀ 后，沿各方位连接同样的边界点，就得到单星覆盖圈。</p><div class="walk" id="walk0"><button data-step="0" aria-pressed="true"><b>1</b>定轨高</button><button data-step="1" aria-pressed="false"><b>2</b>量仰角</button><button data-step="2" aria-pressed="false"><b>3</b>求地心角</button><button data-step="3" aria-pressed="false"><b>4</b>画覆盖圈</button></div>
+<div class="pairing lesson">
+ <div class="visual gridviz"><div class="vtop"><h3 id="fig0"></h3><button class="textbutton" data-reset>恢复基准</button></div>
+ <div class="viz" id="viz0"></div><div id="key0" class="legend"></div><p class="caption" id="caption0"></p></div>
+ <div class="guide"><div class="equalend"><button class="textbutton" data-play><i data-icon="play"></i><span>自动演示</span></button><div class="flex"><button class="plain" data-prev>上一步</button><button class="bluebtn" data-next>下一步</button></div></div>
+ <div class="desc" aria-live="polite"><h3 id="title0"></h3><p id="body0"></p><div class="math" id="math0"></div></div>
+ <label class="param" for="h">轨道高度 h<output id="hO">600</output></label><input id="h" type="range" min="400" max="800" step="50" value="600"><label class="param" for="e">最低仰角 e<output id="eO">30</output></label><input id="e" type="range" min="25" max="40" step="1" value="30"><div class="numbers" id="metrics0"></div></div>
+</div>
+</section>
+<section class="learn"><h3>仰角、地心角和扫描角各从哪里量？</h3>
+<div class="explain"><div><h4>地面仰角 e</h4><p>观测者站在 Q₀，从当地水平线量到卫星视线。星下点处仰角为 90°。</p></div><div><h4>地心角 ψ</h4><p>在地心量取 OP₀ 与 OQ₀ 的夹角。将弧度值乘以地球半径 R，得到地表覆盖半径 r。</p></div><div><h4>扫描角 θ</h4><p>站在卫星上，从星下方向量到目标方向。指向边界时 θ = 90° − e − ψ。</p></div></div>
+<p class="note"><strong>参数依据</strong>　#127 多星仿真表要求报告最低仰角。本例选 R = 6,371 km、h = 600 km、e = 30°。改变参数后，后面四步会一起更新。</p></section>
+<div class="pagefoot"><button class="plain" data-go="-1">← 方法概览</button>
+<button class="bluebtn" data-go="1">单星波位 →</button></div></article>
+<article role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+<section>
+<div class="heading"><div><div class="tag">02 / 05 <span>Thales · R1-2400303 · 图 7</span></div><h2>一颗卫星下方，为什么能排出约 1,058 个波位？</h2></div></div>
+<p class="lead">在星下点附近先放一个中心，再沿六个方向向外铺开。每个六边形表示一个地面区域，中心 B 是波束瞄准的位置。中心是否进入候选表，由它对参考星的仰角决定。</p><div class="walk" id="walk1"><button data-step="0" aria-pressed="true"><b>1</b>单个六边形</button><button data-step="1" aria-pressed="false"><b>2</b>向外排布</button><button data-step="2" aria-pressed="false"><b>3</b>按仰角裁剪</button><button data-step="3" aria-pressed="false"><b>4</b>放大边界</button></div>
+<div class="pairing lesson">
+ <div class="visual gridviz"><div class="vtop"><h3 id="fig1"></h3><button class="textbutton" data-reset>恢复基准</button></div>
+ <div class="viz" id="viz1"></div><div id="key1" class="legend"></div><p class="caption" id="caption1"></p></div>
+ <div class="guide"><div class="equalend"><button class="textbutton" data-play><i data-icon="play"></i><span>自动演示</span></button><div class="flex"><button class="plain" data-prev>上一步</button><button class="bluebtn" data-next>下一步</button></div></div>
+ <div class="desc" aria-live="polite"><h3 id="title1"></h3><p id="body1"></p><div class="math" id="math1"></div></div>
+ <h4>地面波位中心距 D</h4><div class="picks" id="dist"><button data-choice="0">50 km</button><button data-choice="1">25.58 km</button></div><div class="numbers" id="metrics1"></div></div>
+</div>
+</section>
+<section class="learn"><h3>1,058 和 1,057 分别从哪里来？</h3><div class="compare">
+<div><h4>1,058　提案中的总波束数</h4><p>Thales 在 <a href="#thales">R1-2400303</a> 图 7 和 Observation 6 中给出 LEO 600 km、FR1 场景下的 1,058 个波束。表 2 的 50 km 指波束直径。Proposal 2 中三组同时激活数为 106、212 和 424，均小于总数。</p></div>
+<div><h4>1,057　本页基准的离散中心数</h4><p>本页另选 50 km 为中心距，以 P₀ 为网格原点，保留中心仰角至少 30° 的波位。下一组 12 个中心等距，仰角约 29.967°。只加其中一个会破坏对称性，因此保留 1,057 个。</p></div></div>
+<p>中国信通院 <a href="#caict">R1-2610567</a> 图 2、3 选取离星下点最近的 1,058 个中心。本页用仰角截断，不把总数写死。若选 25.58 km，只借用高通 #127 提议的间距，仍沿用本页的截断条件。</p>
+<details><summary>实现细节　如何将规则六边形映射到球面？</summary><p>整数对 (q, k) 标识区域，在 P₀ 处建立向东的 x 轴、向北的 y 轴。中心为 x = D(q + k/2)，y = √3 Dk/2。令 a = √(x² + y²)/R，将其投影到地表。</p><div class="math">B = (R cos a,　x sin a / a,　y sin a / a)</div><p>原点处取 sin a / a = 1。径向弧距保持不变，横向略有压缩。六边形用来划分撒点区域，真实半功率轮廓取决于阵列和扫描方向。</p></details></section>
+<div class="pagefoot"><button class="plain" data-go="0">← 单星覆盖</button>
+<button class="bluebtn" data-go="2">七个星下点 →</button></div></article>
+<article role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+<section>
+<div class="heading"><div><div class="tag">03 / 05 <span>自选布局 · 三颗星的共同边界</span></div><h2>一个覆盖圈，怎样确定六个邻星的星下点？</h2></div></div>
+<p class="lead">单星半径决定每个圈有多大。要知道几个圈相隔多远，还需规定重叠程度。本例让参考星和相邻两颗邻星的最低仰角边界恰好经过同一个地面点 Q。</p><div class="walk" id="walk2"><button data-step="0" aria-pressed="true"><b>1</b>六个方向</button><button data-step="1" aria-pressed="false"><b>2</b>取边界点 Q</button><button data-step="2" aria-pressed="false"><b>3</b>求球面间距</button><button data-step="3" aria-pressed="false"><b>4</b>排出七圈</button></div>
+<div class="pairing lesson">
+ <div class="visual gridviz"><div class="vtop"><h3 id="fig2"></h3><button class="textbutton" data-reset>恢复基准</button></div>
+ <div class="viz" id="viz2"></div><div id="key2" class="legend"></div><p class="caption" id="caption2"></p></div>
+ <div class="guide"><div class="equalend"><button class="textbutton" data-play><i data-icon="play"></i><span>自动演示</span></button><div class="flex"><button class="plain" data-prev>上一步</button><button class="bluebtn" data-next>下一步</button></div></div>
+ <div class="desc" aria-live="polite"><h3 id="title2"></h3><p id="body2"></p><div class="math" id="math2"></div></div>
+ <label class="param" for="alpha">间距系数 α<output id="alphaO">100</output></label><input id="alpha" type="range" min="85" max="110" step="1" value="100"><div class="picks" id="spacing"><button data-choice="0">0.85 · 靠近</button><button data-choice="1">1.00 · 共点</button><button data-choice="2">1.10 · 远离</button></div><div class="numbers" id="metrics2"></div></div>
+</div>
+</section>
+<section class="learn"><h3>把“重叠多少”变成一个可计算的距离</h3>
+<p>P₁ 和 P₂ 的方位相差 60°，从 P₀ 向它们中间走一个半径 r，得到 Q。在基准构型中，Q 到 P₀、P₁ 和 P₂ 的地表距离都等于 r。取球面三角形 P₀P₁Q，设 P₀ 到 P₁ 对应的地心角为 δ₀。</p>
+<div class="math">cos ψ = cos ψ cos δ₀ + sin ψ sin δ₀ cos 30°<br>δ₀ = 2 arctan(cos 30° · tan ψ)　，　d = R · αδ₀</div>
+<p>上式取非零解。这里的 30° 是两个邻星方位夹角的一半，和第一步的最低仰角相互独立。α = 1 时三圈共点。改变 α 只调整邻星距离，单星半径不变。</p>
+<div class="compare"><div><h4>地面弧距 d</h4><p id="arcInfo"></p></div><div><h4>点 Q 的实际仰角</h4><p id="angleInfo"></p></div></div>
+<p class="note"><strong>参数依据</strong>　#127 以七星为基线，星位由公司报告。六等分方位和三圈共点均由本例选择。七个星下点由覆盖尺度确定，不依赖宽小区数或每个小区的窄波束数。</p></section>
+<div class="pagefoot"><button class="plain" data-go="1">← 单星波位</button>
+<button class="bluebtn" data-go="3">卫星位置 →</button></div></article>
+<article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+<section>
+<div class="heading"><div><div class="tag">04 / 05 <span>球面坐标 · 地心地固坐标系 ECEF</span></div><h2>地上有了七个点，天上的卫星分别在哪里？</h2></div></div>
+<p class="lead">从地心 O 向每个星下点 Pⱼ 作射线，再沿各自的射线向外延长轨高 h。七颗星位于同一球壳上。拖动图形改变视角，选择卫星查看具体坐标。</p><div class="walk" id="walk3"><button data-step="0" aria-pressed="true"><b>1</b>选星下点</button><button data-step="1" aria-pressed="false"><b>2</b>沿径向升高</button><button data-step="2" aria-pressed="false"><b>3</b>核对星间距</button><button data-step="3" aria-pressed="false"><b>4</b>指向波位</button></div>
+<div class="pairing lesson">
+ <div class="visual gridviz"><div class="vtop"><h3 id="fig3"></h3><button class="textbutton" data-reset>恢复基准</button></div>
+ <div class="viz" id="viz3"></div><div id="key3" class="legend"></div><div id="cam" class="switch full"><button data-choice="0">斜视</button><button data-choice="1">俯视</button><button data-choice="2">侧视</button></div><p class="caption" id="caption3"></p></div>
+ <div class="guide"><div class="equalend"><button class="textbutton" data-play><i data-icon="play"></i><span>自动演示</span></button><div class="flex"><button class="plain" data-prev>上一步</button><button class="bluebtn" data-next>下一步</button></div></div>
+ <div class="desc" aria-live="polite"><h3 id="title3"></h3><p id="body3"></p><div class="math" id="math3"></div></div>
+ <h4>选择要查看的卫星</h4><div class="picks" id="sats"><button data-choice="0">S0</button><button data-choice="1">S1</button><button data-choice="2">S2</button><button data-choice="3">S3</button><button data-choice="4">S4</button><button data-choice="5">S5</button><button data-choice="6">S6</button></div><div class="numbers" id="metrics3"></div></div>
+</div>
+</section>
+<section class="learn"><h3>逐颗核对卫星坐标</h3><p>将参考星下点 P₀ 放在赤道与零度经线的交点。+X 轴穿过 P₀，+Y 轴指向当地正东，+Z 轴指向北极。以正东为 0°，向北逆时针量方位角 φ。下表可点选，图中同步突出对应的星下点与卫星。</p>
+<div class="scrolltable"><table><caption>星下点经纬度与卫星 ECEF 坐标</caption><thead><tr><th>卫星</th><th>方位 φ</th><th>纬度 (°)</th><th>经度 (°)</th><th>X (km)</th><th>Y (km)</th><th>Z (km)</th><th>候选波位</th></tr></thead><tbody id="xyz"></tbody></table></div>
+<div class="equalend export"><small>经纬度对应地面点 Pⱼ，三维坐标对应卫星 Sⱼ。</small><button class="textbutton" id="csv">导出七星坐标 CSV ↓</button></div>
+<h3>从方位角到波束方向</h3>
+<div class="math">φⱼ = 30° + 60°(j − 1)，j = 1,…,6　　δ = αδ₀<br>nⱼ = (cos δ,　sin δ cos φⱼ,　sin δ sin φⱼ)<br>Pⱼ = R nⱼ　　Sⱼ = (R + h)nⱼ　　S₀ = (R + h, 0, 0)</div>
+<p id="worked"></p><p>每颗星都在第二步的同一张地面网格上重新筛选波位。对中心 B，视线单位向量 l = (Sⱼ − B)/‖Sⱼ − B‖。如果 arcsin[l · (B/R)] 达到门限，就为这颗星生成一条方向为 −l 的候选波束。相同 B 可以出现在多颗星的指向表里。</p>
+<p class="note" id="counts"></p></section>
+<div class="pagefoot"><button class="plain" data-go="2">← 七个星下点</button>
+<button class="bluebtn" data-go="4">撒点与关联 →</button></div></article>
+<article role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+<section>
+<div class="heading"><div><div class="tag">05 / 05 <span>共同地面网格 · RSRP</span></div><h2>同一个地面区域的 10 个 UE，一定由同一颗星服务吗？</h2></div></div>
+<p class="lead">每个地面六边形只生成一批 UE。先看区域中心能被哪些卫星指向，再逐个检查 UE 自身的仰角。最后在合格卫星的所有候选波束中，按参考信号接收功率（RSRP）选出服务束。</p><div class="walk" id="walk4"><button data-step="0" aria-pressed="true"><b>1</b>选地面区域</button><button data-step="1" aria-pressed="false"><b>2</b>撒 10 个点</button><button data-step="2" aria-pressed="false"><b>3</b>按仰角筛星</button><button data-step="3" aria-pressed="false"><b>4</b>按功率选束</button></div>
+<div class="pairing lesson">
+ <div class="visual gridviz"><div class="vtop"><h3 id="fig4"></h3><button class="textbutton" data-reset>恢复基准</button></div>
+ <div class="viz" id="viz4"></div><div id="key4" class="legend"></div><div class="points" id="points"></div><p class="caption" id="caption4"></p></div>
+ <div class="guide"><div class="equalend"><button class="textbutton" data-play><i data-icon="play"></i><span>自动演示</span></button><div class="flex"><button class="plain" data-prev>上一步</button><button class="bluebtn" data-next>下一步</button></div></div>
+ <div class="desc" aria-live="polite"><h3 id="title4"></h3><p id="body4"></p><div class="math" id="math4"></div></div>
+ <h4>示例区域</h4><div class="picks" id="area"><button data-choice="0">星下点</button><button data-choice="1">两星之间</button><button data-choice="2">S0 边缘</button></div><div class="equalend"><label for="ue">选择 UE</label><select id="ue"><option value="0">UE 1</option><option value="1">UE 2</option><option value="2">UE 3</option><option value="3">UE 4</option><option value="4">UE 5</option><option value="5">UE 6</option><option value="6">UE 7</option><option value="7">UE 8</option><option value="8">UE 9</option><option value="9">UE 10</option></select><button id="drop" class="textbutton">重新撒点</button></div><div class="numbers" id="metrics4"></div></div>
+</div>
+</section>
+<section class="learn"><h3 id="uehead">逐星比较同一个 UE 的候选波束</h3>
+<p id="choice"></p><div class="scrolltable"><table><caption>各卫星的服务资格与最优波束</caption><thead><tr><th>卫星</th><th>中心合格</th><th>UE 仰角</th><th>候选波束数</th><th>本星最优波束</th><th>相对 RSRP</th><th>结果</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p class="mini">每颗星只列该星最强的一条波束。0 dB 表示所有合格星中的最强值，负值表示相对差距。波束编号由卫星号和所指地面区域号组成。</p>
+<details><summary>关联依据　波束增益、斜距与 RSRP 怎样计算？</summary>
+<p>假设所有候选波束在一轮扫描内都发过等功率的参考信号，UE 天线增益恒定，采用视距自由空间传播。对每颗合格星搜索其全部候选波束。设 ρ 是卫星到 UE 的斜距，θ 是波束中心的扫描角，Δu、Δv 是目标中心与 UE 两个方向在该星阵面轴上的方向余弦差。</p>
+<div class="math">F(z) = |sin(36πz/2) / [36 sin(πz/2)]|²<br>RSRP ∝ cos<sup>1.5</sup>(θ) · F(Δu) · F(Δv) / ρ²</div>
+<p>本例选 36 × 36 等幅平面阵，阵元间距为半波长。各星阵面由参考星的东、北轴随当地径向最短旋转得到。上式为线性功率，分母为零时 F 取极限 1。同分时按卫星号、区域号顺序取第一条。无合格星的 UE 记为不可服务。</p></details>
+<p class="note"><strong>本页的统计单位</strong>　#127 使用 RSRP 关联，均匀分布基线为每个地面区域 10 个 UE。这里先生成一次地理样本，再选星、选束。暂不定义小区、宽窄波束分组或跳波束时序。</p></section>
+<div class="pagefoot"><button class="plain" data-go="3">← 卫星位置</button>
+<button class="bluebtn" data-go="5">步骤速查 →</button></div></article></div></div><section id="audit" class="audit"><div class="wrap">
+<div class="tag">RAN1 #127 <span>基准算例</span></div><h2>仿真步骤速查</h2>
+<p>下列数字对应基准参数。选择任一步回到交互图，保留当前设置。</p><div class="runSheet"><button data-go="0"><span>01　单星覆盖</span><strong>仰角门限给出半径</strong><span>轨高 600 km、最低仰角 30°，地表覆盖半径约 853.47 km。</span><b>→</b></button><button data-go="1"><span>02　单星波位</span><strong>按区域中心逐个筛选</strong><span>中心距 50 km，以参考星下点为原点，共保留 1,057 个中心。</span><b>→</b></button><button data-go="2"><span>03　七个星下点</span><strong>三圈共点确定间距</strong><span>六颗邻星相邻方位差 60°，中心至邻星的星下点弧距约 1,480.46 km。</span><b>→</b></button><button data-go="3"><span>04　卫星位置</span><strong>沿七条地心射线升高</strong><span>从地表沿当地径向升高 600 km，参考星与任一邻星直线相距约 1,616.24 km。</span><b>→</b></button><button data-go="4"><span>05　撒点与关联</span><strong>先撒点，再选星选束</strong><span>6,673 个独立区域，每区只撒 10 个 UE。按实际仰角筛星，再比较 RSRP。</span><b>→</b></button></div></div></section>
+<section class="wrap sources" id="sources"><h2>资料来源与假设</h2>
+<p class="mini">以下链接指向 3GPP 归档。本页以 #127 多星仿真约定为起点，采用自选的静态七星几何、地面投影和阵列示例。图形由当前参数生成，不对应实际运行的卫星星历。</p><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Report/Draft_Minutes_report_RAN1%23127_v020.zip" id="agreement" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>RAN1 #127 · 纪要草案 v0.2.0</strong><small>§10.7.1 的多星仿真 Agreement 和 Note 1，卫星数、地面区域、UE 分布与关联。</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_116/Docs/R1-2400303.zip" id="thales" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2400303 · Thales · RAN1 #116</strong><small>表 2、图 7、Observation 6 和 Proposal 2，核对波束直径、总数和同时激活数。</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2610567.zip" id="caict" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2610567 · 中国信通院 · RAN1 #127</strong><small>§2.5 图 2、3 和 Observation 12，单星 50 km 间距与最近的 1,058 个中心。</small></span><b>ZIP</b></a><a href="https://www.3gpp.org/ftp/tsg_ran/WG1_RL1/TSGR1_127/Docs/R1-2610487.zip" id="qc" target="_blank" rel="noopener"><i data-icon="file"></i><span><strong>R1-2610487 · 高通 · RAN1 #127</strong><small>§11.1 的校准提议，最低仰角 30°、中心距 25.58 km、30 层。</small></span><b>ZIP</b></a></section></main><footer><div class="wrap equalend"><a href="../">个人主页</a><a href="../ntn/">NTN Lab</a><a href="../qualcomm-multisat/126bis.html">高通 #126bis</a><a href="../huawei-multisat/">华为篇</a><a href="#overview">返回顶部</a></div></footer>
+<noscript>请启用 JavaScript 查看动态几何图和交互推演。</noscript></body></html>

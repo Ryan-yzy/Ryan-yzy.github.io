@@ -1,0 +1,75 @@
+/* Shared typography, hero artwork and teaching controls come from the #126bis reader. */
+.kicker{flex-wrap:wrap;row-gap:6px}
+.kicker .companion{display:inline-flex;align-items:center;min-height:30px;padding:2px 11px;border:1px solid #6fe3db8c;border-radius:6px;letter-spacing:0;color:#adfff3;background:#07253688;font-weight:600}
+.kicker .companion:hover,.kicker .companion:focus-visible{background:#65e2d6;color:#06243b}
+footer .equalend{flex-wrap:wrap}
+#lab{scroll-margin-top:0}
+.visual .caption{margin-top:12px;font-size:.87rem;line-height:1.72}
+.visual .textbutton{font-size:.9rem}
+.viz svg{user-select:none;-webkit-user-select:none}
+#viz3{cursor:grab;touch-action:none}
+#viz3:active{cursor:grabbing}
+#viz4{cursor:crosshair}
+#sats{flex-wrap:nowrap;gap:5px}
+#sats button,.points button{padding:0;flex:1}
+#area button,#spacing button{padding-inline:.67rem}
+.guide select{border:1px solid #bacfdf;border-radius:7px;padding:6px 10px;font-size:.92rem;background:white}
+.points{display:flex;gap:5px;margin:13px auto 0;max-width:460px}
+.points button{border:1px solid #c8d9e4;border-radius:6px;font-weight:600;font-size:.9rem;min-height:32px;background:white}
+.points button[aria-pressed=true]{border-color:#9a410e;background:#b04b10;color:white}
+.gridviz .legend .swatch{border-radius:100%}
+.explain,.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:1.4rem 0}
+.compare{grid-template-columns:1fr 1fr}
+.learn h4{font-size:1.11rem;margin-bottom:7px;color:#105671}
+.learn p{max-width:none}
+.learn p a{color:#006a77;font-weight:600;border-bottom:1px solid #77c1be}
+.learn .note{border-left:3px solid #12928b;background:#f2f9fa;padding:12px 20px;margin-top:20px}
+.learn{margin-bottom:28px}
+details{margin:1.35rem 0 0;border-block:1px solid var(--line);padding:14px 2px}
+details p{margin:12px 0}
+summary{cursor:pointer;font-weight:620;color:#07516d}
+.scrolltable{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:1.2rem 0 .6rem}
+.scrolltable table{width:100%;white-space:nowrap;text-align:right;font-size:.945rem;border-collapse:collapse}
+.scrolltable caption{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+.scrolltable :is(th,td){padding:11px 14px;border-bottom:1px solid var(--line)}
+.scrolltable tr:last-child td,.scrolltable tbody tr:last-child th{border-bottom:0}
+.scrolltable thead{background:#f2f7fb;color:#344f6b}
+.scrolltable tr :first-child:is(th,td){text-align:left}
+#xyz tr{cursor:pointer}
+#xyz button{font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+.scrolltable .chosen,#xyz tr:hover{background:#e3f7f4;color:#00605e;font-weight:610}
+.export{margin-bottom:30px;flex-wrap:wrap}
+.guide .numbers small{white-space:normal}
+.guide .math{line-height:1.7}
+#cam{margin-top:15px}
+#sources a:target{background:#e3f7f4}
+@media(max-width:900px){
+ .compare,.explain{display:block}.compare>div+div,.explain>div+div{margin-top:1rem}
+ .editions .tabs button{min-height:63px}
+ .walk{scroll-margin-top:74px}
+}
+@media(max-width:630px){
+ .kicker{column-gap:8px;letter-spacing:.035em}.kicker .companion{font-size:.78rem;padding-inline:8px}
+ .editions .tabs button span{display:inline!important;font-size:clamp(.73rem,3vw,.87rem)}
+ .editions .tabs button b{display:none!important}
+ .heroactions .primary,.heroactions .ghost{padding-inline:13px}
+ .visual.gridviz{padding:15px 11px}
+ .vtop h3{font-size:.95rem}
+ .gridviz .visual .caption,.visual .caption{font-size:.84rem}
+ .gridviz .legend{font-size:.78rem}
+ .walk button{font-size:clamp(.71rem,3.04vw,.9rem)}
+ .guide .equalend{gap:6px}
+ .guide .picks{gap:6px}
+ #spacing button,#area button{padding-inline:.58rem;font-size:.83rem}
+ .scrolltable table{font-size:.85rem}
+ .scrolltable :is(th,td){padding:9px}
+ .scrolltable :is(td,th):first-child{position:sticky;left:0;background:#f0f7fb}
+ .scrolltable .chosen th:first-child{background:#cbf0ec}
+ .points{gap:3px}.points button{font-size:.8rem}
+ .pagefoot .plain,.pagefoot .bluebtn{padding-inline:10px}
+ footer .equalend{font-size:.85rem;gap:9px}
+}
+@media(max-width:370px){.kicker:before{display:none}.editions .tabs button span{display:none!important}.editions .tabs button b{display:inline!important}.heroactions{gap:7px}.heroactions .primary,.heroactions .ghost{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#changed{font-size:.91rem;color:#15546b;margin-bottom:1.2rem;background:#eff8f9;border-left:3px solid var(--teal);padding:9px 14px}
+@media(max-width:630px){#changed{font-size:.79rem;padding:6px 10px;margin-bottom:.8rem}}

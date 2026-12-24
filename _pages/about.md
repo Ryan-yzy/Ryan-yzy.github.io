@@ -25,6 +25,7 @@ redirect_from:
         <div role="group" aria-label="多星仿真详解" style="display:flex;flex-wrap:wrap;gap:0.65rem">
           <a class="btn home-btn home-btn--secondary" href="{{ '/huawei-multisat/' | relative_url }}" lang="zh-CN">华为多星仿真详解</a>
           <a class="btn home-btn home-btn--secondary" href="{{ '/qualcomm-multisat/' | relative_url }}" lang="zh-CN">高通多星仿真详解</a>
+          <a class="btn home-btn home-btn--secondary" href="{{ '/seven-multisat/' | relative_url }}" lang="zh-CN">七星仿真方法详解</a>
         </div>
       </div>
     </div>
